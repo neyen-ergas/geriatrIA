@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState, useEffect, useState } from "react";
 import { X, Calendar, UserCheck, AlertTriangle } from "lucide-react";
 import { Button, Input, Label, Textarea, Select } from "@/components/ui";
@@ -125,6 +126,7 @@ export function ModalTurno({
         {estadoCancelar.error && (
           <p role="alert" className="mt-3 text-base text-oxido-700">
             {estadoCancelar.error}
+            <BotonRecargar mensaje={estadoCancelar.error} />
           </p>
         )}
         {modo === "asignar" ? (
@@ -234,6 +236,7 @@ export function ModalTurno({
                 className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-700"
               >
                 {estadoAsignar.error}
+                <BotonRecargar mensaje={estadoAsignar.error} />
               </p>
             )}
 
@@ -338,6 +341,7 @@ export function ModalTurno({
                 className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-700"
               >
                 {estadoCubrir.error}
+                <BotonRecargar mensaje={estadoCubrir.error} />
               </p>
             )}
 
