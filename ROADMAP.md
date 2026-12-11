@@ -69,6 +69,10 @@ empleados antes de lo previsto, roles y permisos pasan a P0.
       contraseña con sesión verificada. Ver `docs/recuperacion-acceso.md`.
 - [ ] Validar URLs de recuperación y entrega de correo en la instalación; el
       titular completa el cambio y comprueba un ingreso con la contraseña nueva.
+- [x] Invitación de cuentas desde Accesos con perfil asignado y bienvenida.
+      Ver `docs/invitaciones.md`.
+- [ ] Desplegar `invitar-cuenta`, cargar la plantilla y configurar SMTP propio en
+      la instalación; invitar a una persona real y completar su primer ingreso.
 
 ## Fase 2 — Admisión, primera entrega ✅
 

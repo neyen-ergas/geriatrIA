@@ -12,8 +12,8 @@ laboral sigue siendo un dato de contacto independiente del inicio de sesión.
 
 ## Operación
 
-1. Crear la cuenta por el procedimiento administrativo de Supabase y asignarle
-   un perfil desde Accesos. Puede permanecer suspendida mientras se prepara.
+1. Invitar a la persona desde Accesos con su correo y perfil
+   ([invitaciones](invitaciones.md)). Después puede suspenderse mientras se prepara.
 2. Abrir la ficha del empleado activo y elegir esa cuenta. Vincular conserva el
    perfil y la habilitación; no crea usuarios ni concede acceso adicional.
 3. Antes de registrar una baja, suspender la cuenta vinculada desde Accesos.

@@ -1,0 +1,37 @@
+<!-- Invitación desde Accesos. Las invitaciones no admiten PKCE: el enlace usa
+     token_hash y lo verifica /auth/confirmar. No reemplazar por {{ .ConfirmationURL }}. -->
+<div
+  style="
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #1f1d1a;
+    max-width: 560px;
+  "
+>
+  <h1 style="font-size: 24px">Te invitaron a geriatrIA</h1>
+  <p>
+    La residencia te creó un usuario para entrar al sistema. Para empezar, tocá el botón y
+    elegí tu contraseña.
+  </p>
+  <p style="margin: 28px 0">
+    <a
+      href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=invite"
+      style="
+        background: #2f5d4a;
+        color: #ffffff;
+        padding: 14px 24px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+      "
+      >Elegir mi contraseña</a
+    >
+  </p>
+  <p>Tu usuario es este correo: <strong>{{ .Email }}</strong></p>
+  <p style="font-size: 16px; color: #57534e">
+    Si el botón no funciona o el enlace venció, entrá a {{ .SiteURL }}/recuperar y pedí
+    uno nuevo con este mismo correo. Si no esperabas esta invitación, podés ignorar este
+    mensaje.
+  </p>
+</div>

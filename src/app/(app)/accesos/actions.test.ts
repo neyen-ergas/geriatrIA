@@ -1,5 +1,5 @@
-import { beforeEach, expect, it, vi } from "vitest";
-import { guardarAcceso } from "./actions";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { guardarAcceso, invitarCuenta } from "./actions";
 
 const mocks = vi.hoisted(() => ({
   sesion: vi.fn(),
@@ -56,4 +56,70 @@ it.each([
   expect(resultado.error).not.toContain("DATO PRIVADO");
   expect(mocks.rpc).toHaveBeenCalledTimes(1);
   expect(mocks.revalidar).not.toHaveBeenCalled();
+});
+
+describe("invitarCuenta", () => {
+  const INICIAL_INVITACION = { error: null, enviadaA: null };
+  const invocar = vi.fn();
+  function datos(correo = "Ana@Ejemplo.com", rol = "readonly") {
+    const formulario = new FormData();
+    formulario.set("correo", correo);
+    formulario.set("rol", rol);
+    return formulario;
+  }
+  beforeEach(() => {
+    invocar.mockReset();
+    mocks.cliente.mockResolvedValue({ functions: { invoke: invocar } });
+    invocar.mockResolvedValue({ data: { codigo: "invitada" }, error: null });
+  });
+
+  it("exige administración antes de llamar a la función", async () => {
+    mocks.sesion.mockRejectedValue(new Error("DENEGADO"));
+    await expect(invitarCuenta(INICIAL_INVITACION, datos())).rejects.toThrow("DENEGADO");
+    expect(mocks.sesion).toHaveBeenCalledWith("administration");
+    expect(invocar).not.toHaveBeenCalled();
+  });
+
+  it("valida antes de invitar", async () => {
+    const resultado = await invitarCuenta(INICIAL_INVITACION, datos("ana"));
+    expect(resultado.error).toContain("correo válido");
+    expect(invocar).not.toHaveBeenCalled();
+  });
+
+  it("invita con el correo normalizado y avisa a quién", async () => {
+    const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
+    expect(invocar).toHaveBeenCalledWith("invitar-cuenta", {
+      body: { correo: "ana@ejemplo.com", rol: "readonly" },
+    });
+    expect(resultado).toEqual({ error: null, enviadaA: "ana@ejemplo.com" });
+    expect(mocks.revalidar).toHaveBeenCalledWith("/accesos");
+  });
+
+  it("traduce el código que devuelve la función", async () => {
+    invocar.mockResolvedValue({
+      data: null,
+      error: {
+        context: new Response(JSON.stringify({ codigo: "correo_existente" }), {
+          status: 409,
+        }),
+      },
+    });
+    const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
+    expect(resultado.error).toContain("ya tiene una cuenta");
+    expect(mocks.revalidar).not.toHaveBeenCalled();
+  });
+
+  it("no muestra detalles internos si la función falla sin código", async () => {
+    invocar.mockResolvedValue({ data: null, error: new Error("DATO PRIVADO") });
+    const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
+    expect(resultado.error).toContain("No se pudo mandar la invitación");
+    expect(resultado.error).not.toContain("DATO PRIVADO");
+  });
+
+  it("avisa si la invitación salió pero falta el perfil", async () => {
+    invocar.mockResolvedValue({ data: { codigo: "perfil_pendiente" }, error: null });
+    const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
+    expect(resultado.error).toContain("Asignáselo");
+    expect(mocks.revalidar).toHaveBeenCalledWith("/accesos");
+  });
 });
