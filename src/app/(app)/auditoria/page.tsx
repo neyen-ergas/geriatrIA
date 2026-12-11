@@ -29,7 +29,7 @@ export default async function AuditoriaPage({
     error ? Promise.resolve(null) : listarAuditoria(filtros, parametros.pagina),
   ]);
   const select =
-    "h-10 w-full rounded-md border border-piedra-200/90 bg-white px-3 text-sm font-medium text-piedra-700 outline-none transition-colors focus:border-casona-500 focus:ring-2 focus:ring-casona-500/20";
+    "min-h-11 w-full rounded-md border border-piedra-200/90 bg-white px-3 text-base font-medium text-piedra-700 outline-none transition-colors focus:border-casona-500 focus:ring-2 focus:ring-casona-500/20";
   return (
     <div className="space-y-6">
       <div>
@@ -38,7 +38,7 @@ export default async function AuditoriaPage({
           Quién cambió cada registro, cuándo y qué valores quedaron guardados. Fechas y
           horarios de Argentina.
         </p>
-        <p className="mt-1 text-sm text-piedra-500">
+        <p className="mt-1 text-base text-piedra-500">
           El historial previo incluye únicamente la información que ya se conservaba. Los
           cambios completos se registran desde la activación de Auditoría.
         </p>
@@ -138,7 +138,7 @@ export default async function AuditoriaPage({
         </p>
       )}
       {error ? (
-        <p role="alert" className="mt-5 text-sm text-oxido-700">
+        <p role="alert" className="mt-5 text-base text-oxido-700">
           {error}
         </p>
       ) : (

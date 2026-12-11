@@ -157,7 +157,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
             </div>
           </SoloGestion>
           {resCancelar.error && (
-            <p role="alert" className="mt-2 text-sm text-oxido-600">
+            <p role="alert" className="mt-2 text-base text-oxido-600">
               {resCancelar.error}
               <BotonRecargar mensaje={resCancelar.error} />
             </p>
@@ -210,7 +210,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
           </div>
           <FechaLegible id={`visita-fecha-${consulta.id}`} />
           {resAgenda.error && (
-            <p role="alert" className="mt-2 text-sm text-oxido-600">
+            <p role="alert" className="mt-2 text-base text-oxido-600">
               {resAgenda.error}
               <BotonRecargar mensaje={resAgenda.error} />
             </p>
@@ -276,7 +276,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
           </form>
         </SoloGestion>
         {resEstado.error && (
-          <p role="alert" className="mt-2 text-sm text-oxido-600">
+          <p role="alert" className="mt-2 text-base text-oxido-600">
             {resEstado.error}
             <BotonRecargar mensaje={resEstado.error} />
           </p>
@@ -308,7 +308,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
               <span className="text-sm text-casona-700">Guardado.</span>
             )}
             {resNotas.error && (
-              <span role="alert" className="text-sm text-oxido-600">
+              <span role="alert" className="text-base text-oxido-600">
                 {resNotas.error}
                 <BotonRecargar mensaje={resNotas.error} />
               </span>

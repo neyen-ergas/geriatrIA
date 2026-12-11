@@ -3,7 +3,7 @@
 import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState, useId } from "react";
 import Link from "next/link";
-import { Button, Card, Label } from "@/components/ui";
+import { Button, Card, Label, Select } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ETIQUETAS_ROL, ROLES, esRol } from "@/lib/permisos";
 import type { Acceso } from "@/lib/accesos-datos";
@@ -69,34 +69,28 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
         <fieldset disabled={pendiente} className="flex flex-wrap items-end gap-3.5">
           <div>
             <Label htmlFor={`${id}-rol`}>Perfil</Label>
-            <select
-              id={`${id}-rol`}
-              name="rol"
-              defaultValue={acceso.role || "readonly"}
-              className="h-10 rounded-md border border-piedra-200/90 bg-white px-3.5 text-sm text-piedra-900 hover:border-piedra-300 focus:outline-none focus:ring-2 focus:ring-piedra-400 transition-colors"
-            >
+            <Select id={`${id}-rol`} name="rol" defaultValue={acceso.role || "readonly"}>
               {ROLES.map(rol => (
                 <option key={rol} value={rol}>
                   {ETIQUETAS_ROL[rol]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <Label htmlFor={`${id}-estado`}>Acceso</Label>
-            <select
+            <Select
               id={`${id}-estado`}
               name="habilitado"
               defaultValue={acceso.enabled ? "si" : "no"}
-              className="h-10 rounded-md border border-piedra-200/90 bg-white px-3.5 text-sm text-piedra-900 hover:border-piedra-300 focus:outline-none focus:ring-2 focus:ring-piedra-400 transition-colors"
             >
               <option value="si" disabled={Boolean(acceso.employee_terminated_at)}>
                 Habilitado
               </option>
               <option value="no">Suspendido</option>
-            </select>
+            </Select>
           </div>
-          <Button type="submit" disabled={pendiente} className="h-10">
+          <Button type="submit" disabled={pendiente} className="min-h-11">
             {pendiente ? "Guardando…" : "Guardar acceso"}
           </Button>
         </fieldset>
@@ -107,7 +101,7 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
           </p>
         )}
         {estado.error && (
-          <p role="alert" className="mt-3 text-sm text-oxido-700">
+          <p role="alert" className="mt-3 text-base text-oxido-700">
             {estado.error}
             <BotonRecargar mensaje={estado.error} />
           </p>

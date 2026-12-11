@@ -61,7 +61,7 @@ export function FormularioPrimerIngreso({
       {estado.mensaje && (
         <div
           role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-sm text-oxido-700"
+          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-base text-oxido-700"
         >
           {estado.mensaje}
           <BotonRecargar mensaje={estado.mensaje} />
@@ -75,7 +75,7 @@ export function FormularioPrimerIngreso({
           </div>
           <div>
             <h2 className="font-semibold text-piedra-900">Datos personales</h2>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Información propia de la persona que permanecerá en su ficha.
             </p>
           </div>
@@ -190,7 +190,7 @@ export function FormularioPrimerIngreso({
               rows={3}
               defaultValue={estado.valores.resident_notes}
             />
-            <p className="mt-1.5 text-sm text-piedra-500">
+            <p className="mt-1.5 text-base text-piedra-500">
               No incluyas indicaciones médicas; tendrán su sección específica.
             </p>
           </div>
@@ -204,7 +204,7 @@ export function FormularioPrimerIngreso({
           </div>
           <div>
             <h2 className="font-semibold text-piedra-900">Contacto familiar</h2>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Para el primer ingreso necesitamos al menos una persona de contacto.
             </p>
           </div>
@@ -328,7 +328,7 @@ export function FormularioPrimerIngreso({
           </div>
           <div>
             <h2 className="font-semibold text-piedra-900">Datos del ingreso</h2>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Condiciones administrativas acordadas para esta estadía.
             </p>
           </div>

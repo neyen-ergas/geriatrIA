@@ -44,7 +44,7 @@ export function ListaMovimientos({
               Pago del {formatearFechaPago(pago.paid_on)} ·{" "}
               {etiquetaMedio(pago.payment_method)}
             </p>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Registrado {formatearMomentoPago(pago.created_at)}
             </p>
             {pago.reference && (

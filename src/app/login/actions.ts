@@ -38,3 +38,12 @@ export async function logout() {
   revalidatePath("/", "layout");
   redirect("/login");
 }
+
+/** Lo llama el aviso de inactividad: cierra la sesión y explica el motivo al volver. */
+export async function cerrarPorInactividad() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+
+  revalidatePath("/", "layout");
+  redirect("/login?motivo=inactividad");
+}

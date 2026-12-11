@@ -50,7 +50,7 @@ export function FormularioReingreso({
       {estado.mensaje && (
         <div
           role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-sm text-oxido-700"
+          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-base text-oxido-700"
         >
           {estado.mensaje}
           <BotonRecargar mensaje={estado.mensaje} />
@@ -59,7 +59,7 @@ export function FormularioReingreso({
 
       <Card className="p-6">
         <h2 className="font-semibold text-piedra-900">Nuevo ingreso</h2>
-        <p className="mt-1 text-sm text-piedra-500">
+        <p className="mt-1 text-base text-piedra-500">
           Estos datos pertenecen a la nueva estadía. La ficha personal y los contactos
           existentes se conservan.
         </p>

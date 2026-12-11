@@ -10,7 +10,7 @@ import { enlaceContabilidad, formatearFechaPago } from "@/lib/pagos";
 import { cn } from "@/lib/utils";
 import { busquedaPersonas } from "@/lib/busqueda-personas";
 
-export const metadata: Metadata = { title: "Contabilidad · geriatrIA" };
+export const metadata: Metadata = { title: "Pagos · geriatrIA" };
 
 export default async function ContabilidadPage({
   searchParams,
@@ -47,7 +47,7 @@ export default async function ContabilidadPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-piedra-950">Contabilidad</h1>
+          <h1 className="text-3xl font-bold text-piedra-950">Pagos</h1>
           <p className="mt-1 text-base text-piedra-700">
             Elegí una estadía para consultar sus cuotas, pagos acumulados y saldos.
           </p>
@@ -63,7 +63,7 @@ export default async function ContabilidadPage({
       {!bajas && (errorCuotas || sinCrear.size > 0) && (
         <p
           role="alert"
-          className="rounded-md border border-ocre-200 bg-ocre-50 p-4 text-sm font-semibold text-ocre-900"
+          className="rounded-md border border-ocre-200 bg-ocre-50 p-4 text-base font-semibold text-ocre-900"
         >
           {errorCuotas
             ? "No pudimos comprobar si faltan cuotas por crear este mes. Revisá cada cuenta."

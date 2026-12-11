@@ -11,7 +11,7 @@ const inicial: ResultadoConsultaManual = {
   telefonoDuplicado: null,
 };
 const campo =
-  "mt-1 block w-full rounded-md border border-piedra-300 bg-white px-3 py-2.5 text-sm text-piedra-900 focus:border-casona-600 focus:outline-none focus:ring-2 focus:ring-casona-100";
+  "mt-1 block w-full rounded-md border border-piedra-300 bg-white px-3 py-2.5 text-base text-piedra-900 focus:border-casona-600 focus:outline-none focus:ring-2 focus:ring-casona-100";
 
 export function FormularioConsultaManual(): React.ReactElement {
   const [estado, enviar, pendiente] = useActionState(crearConsultaManual, inicial);
@@ -32,7 +32,7 @@ export function FormularioConsultaManual(): React.ReactElement {
       {estado.error && (
         <p
           role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-sm text-oxido-800"
+          className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-800"
         >
           {estado.error}
           <BotonRecargar mensaje={estado.error} />
@@ -41,7 +41,7 @@ export function FormularioConsultaManual(): React.ReactElement {
       {duplicadoVigente && (
         <div
           role="alert"
-          className="rounded-md border border-ocre-300 bg-ocre-50 p-4 text-sm text-ocre-950"
+          className="rounded-md border border-ocre-300 bg-ocre-50 p-4 text-base text-ocre-950"
         >
           <p className="font-bold">Ya hay una consulta abierta con este teléfono.</p>
           <p className="mt-1">

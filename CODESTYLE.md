@@ -117,6 +117,14 @@ módulo viven junto a su `page.tsx`; los que comparten dos o más suben a
 - Una función que no entra en pantalla es candidata a partirse.
 - Los helpers privados van al final del archivo, después de lo exportado.
 
+### Texto en pantalla
+
+Parte del equipo usa el sistema desde el celular y sin práctica. Etiquetas,
+textos de ayuda bajo un campo, la bajada de cada página y los mensajes de error
+van en `text-base`; `text-sm` queda para datos secundarios de una fila o tarjeta.
+Los campos de formulario usan `Input`, `Select` y `Textarea` de `ui.tsx`, que ya
+traen tamaño de letra y altura táctil (`min-h-11`).
+
 ### Orden de los imports
 
 1. React y Next.

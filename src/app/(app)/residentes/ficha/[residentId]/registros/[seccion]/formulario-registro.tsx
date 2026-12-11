@@ -1,7 +1,7 @@
 "use client";
 import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
-import { Button, Card, Input, Label } from "@/components/ui";
+import { Button, Card, Input, Label, Select } from "@/components/ui";
 import {
   camposRegistro,
   type EstadoRegistro,
@@ -79,12 +79,12 @@ export function FormularioRegistro({
                         className="w-full rounded-md border border-piedra-300 p-3 text-sm"
                       />
                     ) : campo.opciones ? (
-                      <select
+                      <Select
                         id={campo.nombre}
                         name={campo.nombre}
                         required
                         defaultValue={estado.valores[campo.nombre] || ""}
-                        className="h-10 w-full rounded-md border border-piedra-300 px-3 text-sm"
+                        className="w-full"
                       >
                         <option value="">Elegí una opción</option>
                         {Object.entries(campo.opciones).map(([valor, etiqueta]) => (
@@ -92,7 +92,7 @@ export function FormularioRegistro({
                             {etiqueta}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     ) : (
                       <Input
                         id={campo.nombre}
@@ -132,7 +132,7 @@ export function FormularioRegistro({
                     accept={TIPOS_COMPROBANTE}
                     required
                   />
-                  <p className="mt-1 text-sm text-piedra-500">
+                  <p className="mt-1 text-base text-piedra-500">
                     Si ocurre un error, volvé a seleccionar el archivo.
                   </p>
                   {estado.errores.archivo && (
@@ -144,7 +144,7 @@ export function FormularioRegistro({
           )}
         </fieldset>
         {estado.mensaje && (
-          <p role="alert" className="mt-4 text-sm text-oxido-700">
+          <p role="alert" className="mt-4 text-base text-oxido-700">
             {estado.mensaje}
             <BotonRecargar mensaje={estado.mensaje} />
           </p>

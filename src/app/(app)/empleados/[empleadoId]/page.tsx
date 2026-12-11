@@ -47,7 +47,7 @@ export default async function EmpleadoPage({
       <h1 className="mt-4 text-3xl font-bold text-piedra-950">
         {empleado.last_name}, {empleado.first_name}
       </h1>
-      <p className="mt-2 text-sm text-piedra-600">
+      <p className="mt-2 text-base text-piedra-600">
         {empleado.terminated_at ? "Baja · Ficha de consulta" : "Empleado activo"}
       </p>
       <Card className="mt-5 p-6">

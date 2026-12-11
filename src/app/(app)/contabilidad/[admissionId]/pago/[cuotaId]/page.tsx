@@ -25,7 +25,7 @@ export default async function NuevoPagoPage({
       <p className="mt-2 text-piedra-600">
         {cuenta.residents.last_name}, {cuenta.residents.first_name}
       </p>
-      <p className="mt-1 text-sm text-piedra-600">
+      <p className="mt-1 text-base text-piedra-600">
         {formatearFechaPago(cuota.period, true)} · Saldo{" "}
         {formatearImporte(cuota.balance, cuota.currency)}
       </p>
