@@ -105,3 +105,4 @@ El archivo generado no se edita a mano.
 - [docs/auditoria.md](auditoria.md): Registro transaccional de auditoría operativa.
 - [docs/autenticacion.md](autenticacion.md): Mecanismos de autenticación y renovación de sesión.
 - [docs/comprobantes-privados.md](comprobantes-privados.md): Especificación técnica del bucket de comprobantes de pago.
+- [docs/backup-restauracion.md](backup-restauracion.md): Copia y restauración de la base y los archivos de una residencia.

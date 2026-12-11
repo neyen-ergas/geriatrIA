@@ -8,6 +8,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Procedimiento de backup y restauración por residencia: `scripts/backup-residencia.mjs`
+  copia roles, esquema, datos, historial de migraciones, políticas y archivos de
+  Storage, y los cifra con GnuPG; `scripts/restaurar-residencia.mjs` los restaura
+  solo en un proyecto vacío, con verificación de integridad y de cada archivo.
+  Frecuencia, resguardo y pasos manuales en `docs/backup-restauracion.md`.
 - Disponibilidad de Turnos por intervalos para titulares y reemplazantes, protegida
   también ante escrituras simultáneas. Guardias de 12 horas con inicio explícito,
   noches hasta el día siguiente y francos de día completo. Versiones al editar,

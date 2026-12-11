@@ -21,3 +21,7 @@ dev.log
 /.impeccable/review/
 /.impeccable/hook.cache.json
 /.impeccable/questions/
+
+# Copias de seguridad: contienen datos de residentes, nunca van al repositorio.
+*.tar.gz.gpg
+/geriatria-*/
