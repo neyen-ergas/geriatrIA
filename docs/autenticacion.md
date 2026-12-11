@@ -11,6 +11,20 @@ control de acceso basado en roles (RBAC) vinculado a las fichas del personal de 
 - **Sesiones en Node.js:** El middleware de renovación de sesión (`src/middleware.ts`) se ejecuta en el runtime de Node.js, garantizando compatibilidad con clientes de Supabase y soporte de WebSockets sin depender de Edge runtime.
 - **Sin clave administrativa en el CRM:** El CRM no utiliza `SUPABASE_SERVICE_ROLE_KEY`; la única operación que la necesita, invitar cuentas, vive en la Edge Function `invitar-cuenta`. Todas las consultas y acciones se ejecutan bajo la identidad del usuario conectado, sujetas a las políticas RLS y funciones RPC autorizadas.
 
+## Cierre por inactividad
+
+En las pantallas del CRM, `CierreInactividad` (`src/components/cierre-inactividad.tsx`)
+avisa «¿Seguís ahí?» a los 25 minutos sin uso y cierra la sesión a los 30 con
+`cerrarPorInactividad`. El ingreso muestra entonces el motivo (`/login?motivo=inactividad`).
+Cuenta como actividad tocar, escribir o desplazarse; la última actividad se comparte
+entre pestañas por `localStorage`, así que trabajar en una mantiene abiertas las demás.
+Los tiempos están en `src/lib/inactividad.ts`.
+
+Esto protege una computadora que queda encendida con el sistema abierto. Si el
+navegador se cierra, la sesión sigue vigente hasta que venza en Supabase; para
+limitarla también allí puede configurarse **Authentication → Sessions → Inactivity
+timeout** (por ejemplo, 8 horas).
+
 ## Niveles de acceso y roles
 
 El sistema define tres perfiles con alcance claramente delimitado:

@@ -42,7 +42,7 @@ export function FormularioEmpleado({
   return (
     <form action={enviar} noValidate className="mt-6 space-y-5">
       {estado.mensaje && (
-        <p role="alert" className="rounded-md bg-oxido-50 p-4 text-sm text-oxido-800">
+        <p role="alert" className="rounded-md bg-oxido-50 p-4 text-base text-oxido-800">
           {estado.mensaje}
         </p>
       )}

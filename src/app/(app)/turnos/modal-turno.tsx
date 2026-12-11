@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { X, Calendar, UserCheck, AlertTriangle } from "lucide-react";
-import { Button, Input, Label, Textarea } from "@/components/ui";
+import { Button, Input, Label, Textarea, Select } from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import {
   FRANJAS_TURNO,
@@ -123,7 +123,7 @@ export function ModalTurno({
           </form>
         )}
         {estadoCancelar.error && (
-          <p role="alert" className="mt-3 text-sm text-oxido-700">
+          <p role="alert" className="mt-3 text-base text-oxido-700">
             {estadoCancelar.error}
           </p>
         )}
@@ -143,12 +143,12 @@ export function ModalTurno({
 
             <div>
               <Label htmlFor="employee_id">Empleado</Label>
-              <select
+              <Select
                 id="employee_id"
                 name="employee_id"
                 required
                 defaultValue={empleadoIdInicial || turnoExistente?.employee_id || ""}
-                className="h-10 w-full rounded-md border border-piedra-300 bg-white px-3 text-sm focus:border-piedra-500 focus:outline-none focus:ring-2 focus:ring-piedra-200"
+                className="w-full"
               >
                 <option value="" disabled>
                   Seleccioná un empleado
@@ -158,7 +158,7 @@ export function ModalTurno({
                     {emp.last_name}, {emp.first_name} ({emp.job_title})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -176,20 +176,20 @@ export function ModalTurno({
 
               <div>
                 <Label htmlFor="shift_type">Franja horaria</Label>
-                <select
+                <Select
                   id="shift_type"
                   name="shift_type"
                   required
                   value={franja}
                   onChange={evento => setFranja(evento.target.value)}
-                  className="h-10 w-full rounded-md border border-piedra-300 bg-white px-3 text-sm focus:border-piedra-500 focus:outline-none focus:ring-2 focus:ring-piedra-200"
+                  className="w-full"
                 >
                   {FRANJAS_TURNO.map(franja => (
                     <option key={franja} value={franja}>
                       {ETIQUETAS_FRANJA_TURNO[franja]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -203,7 +203,7 @@ export function ModalTurno({
                   required
                   defaultValue={turnoExistente?.guard_start?.slice(0, 5) || ""}
                 />
-                <p className="mt-1 text-sm text-piedra-500">
+                <p className="mt-1 text-base text-piedra-500">
                   La hora de inicio corresponde a la fecha indicada. Puede terminar al día
                   siguiente.
                 </p>
@@ -231,7 +231,7 @@ export function ModalTurno({
             {estadoAsignar.error && (
               <p
                 role="alert"
-                className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-sm text-oxido-700"
+                className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-700"
               >
                 {estadoAsignar.error}
               </p>
@@ -301,12 +301,12 @@ export function ModalTurno({
 
             <div>
               <Label htmlFor="covered_by_employee_id">Empleado que cubre el turno</Label>
-              <select
+              <Select
                 id="covered_by_employee_id"
                 name="covered_by_employee_id"
                 required
                 defaultValue={turnoExistente?.covered_by_employee_id || ""}
-                className="h-10 w-full rounded-md border border-piedra-300 bg-white px-3 text-sm focus:border-piedra-500 focus:outline-none focus:ring-2 focus:ring-piedra-200"
+                className="w-full"
               >
                 <option value="" disabled>
                   Seleccioná quién realizará la cobertura
@@ -318,7 +318,7 @@ export function ModalTurno({
                       {emp.last_name}, {emp.first_name} ({emp.job_title})
                     </option>
                   ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -335,7 +335,7 @@ export function ModalTurno({
             {estadoCubrir.error && (
               <p
                 role="alert"
-                className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-sm text-oxido-700"
+                className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-700"
               >
                 {estadoCubrir.error}
               </p>

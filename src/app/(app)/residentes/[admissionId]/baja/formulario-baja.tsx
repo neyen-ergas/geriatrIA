@@ -39,7 +39,7 @@ export function FormularioBaja({
       {estado.mensaje && (
         <div
           role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-sm text-oxido-700"
+          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-base text-oxido-700"
         >
           {estado.mensaje}
         </div>

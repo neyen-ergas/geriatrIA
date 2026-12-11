@@ -44,7 +44,7 @@ export default async function NuevoRegistroPage({
       <h1 className="mt-4 text-3xl font-bold text-piedra-950">
         Agregar {config.singular}
       </h1>
-      <p className="mt-2 text-sm text-piedra-600">
+      <p className="mt-2 text-base text-piedra-600">
         {persona.residente.first_name} {persona.residente.last_name}. {config.descripcion}
       </p>
       {ingreso && (

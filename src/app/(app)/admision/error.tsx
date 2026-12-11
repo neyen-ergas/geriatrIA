@@ -16,7 +16,7 @@ export default function ErrorAdmision(_props: {
           <h1 className="text-2xl font-bold text-piedra-950">
             No pudimos cargar Admisión
           </h1>
-          <p className="mt-2 text-sm text-oxido-800">
+          <p className="mt-2 text-base text-oxido-800">
             Volvé a cargar la página. Si el problema continúa, intentá más tarde o
             contactá al responsable.
           </p>

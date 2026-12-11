@@ -15,19 +15,18 @@ export default async function AccesosPage() {
         Invitá a cada persona con su correo y elegí qué puede ver. Más abajo podés cambiar
         el perfil de una cuenta o suspenderla.
       </p>
-      <ul className="my-5 list-disc space-y-2 pl-5 text-sm text-piedra-600">
+      <ul className="my-5 list-disc space-y-2 pl-5 text-base text-piedra-700">
         <li>
           <strong>Administrador:</strong> todas las secciones, Empleados y Accesos.
         </li>
         <li>
-          <strong>Gestión:</strong> consulta y modifica Admisión, Residentes y
-          Contabilidad.
+          <strong>Gestión:</strong> consulta y modifica Admisión, Residentes y Pagos.
         </li>
         <li>
           <strong>Solo lectura:</strong> consulta esas tres secciones sin modificar datos.
         </li>
       </ul>
-      <p className="mb-5 text-sm text-piedra-600">
+      <p className="mb-5 text-base text-piedra-700">
         Los cambios se aplican en el siguiente pedido. Suspender el acceso conserva los
         registros de la persona. Debe quedar al menos un Administrador habilitado.
       </p>

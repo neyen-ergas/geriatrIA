@@ -14,7 +14,7 @@ export default async function NuevaConsultaPage(): Promise<React.ReactElement> {
       </Link>
       <div>
         <h1 className="text-3xl font-bold text-piedra-950">Registrar consulta</h1>
-        <p className="mt-1 text-sm text-piedra-600">
+        <p className="mt-1 text-base text-piedra-600">
           Anotá una llamada o visita espontánea. Después podrás llamar, agendar una visita
           o programar una entrevista desde su ficha.
         </p>

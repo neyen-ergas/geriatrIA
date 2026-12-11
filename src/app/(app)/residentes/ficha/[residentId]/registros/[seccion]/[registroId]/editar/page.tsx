@@ -39,7 +39,7 @@ export default async function EditarRegistroPage({
       <p className="mt-2 break-words text-piedra-700">
         {persona.residente.first_name} {persona.residente.last_name}
       </p>
-      <p className="mt-2 text-sm text-piedra-600">
+      <p className="mt-2 text-base text-piedra-600">
         {CONFIG_REGISTRO[seccion].descripcion}
       </p>
       {registro.archived_at ? (

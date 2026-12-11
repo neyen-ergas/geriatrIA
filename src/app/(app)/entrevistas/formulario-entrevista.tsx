@@ -113,7 +113,7 @@ function CamposEntrevista({
       {!state.ok && state.error && (
         <div
           role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 p-4 text-sm text-oxido-800"
+          className="rounded-md border border-oxido-200 bg-oxido-50 p-4 text-base text-oxido-800"
         >
           <p className="font-semibold">{state.error}</p>
         </div>
@@ -142,7 +142,7 @@ function CamposEntrevista({
         <h2 className="text-lg font-semibold text-piedra-900">
           1. Postulante y Entorno Familiar
         </h2>
-        <p className="mt-1 text-sm text-piedra-500">
+        <p className="mt-1 text-base text-piedra-500">
           Datos de la persona mayor interesada y su contacto de referencia familiar.
         </p>
 
@@ -165,7 +165,7 @@ function CamposEntrevista({
                 </option>
               ))}
             </Select>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Al seleccionar una consulta, se precargan los datos de contacto inicial.
             </p>
           </div>
@@ -192,7 +192,7 @@ function CamposEntrevista({
               <p
                 id="candidate_name-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.candidate_name}
               </p>
@@ -217,7 +217,7 @@ function CamposEntrevista({
               <p
                 id="candidate_dni-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.candidate_dni}
               </p>
@@ -246,7 +246,7 @@ function CamposEntrevista({
               <p
                 id="candidate_birth_date-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.candidate_birth_date}
               </p>
@@ -271,7 +271,7 @@ function CamposEntrevista({
               <p
                 id="companion_name-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.companion_name}
               </p>
@@ -297,7 +297,7 @@ function CamposEntrevista({
               <p
                 id="companion_phone-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.companion_phone}
               </p>
@@ -324,7 +324,7 @@ function CamposEntrevista({
               <p
                 id="companion_relationship-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.companion_relationship}
               </p>
@@ -338,7 +338,7 @@ function CamposEntrevista({
         <h2 className="text-lg font-semibold text-piedra-900">
           2. Coordinación de la Entrevista
         </h2>
-        <p className="mt-1 text-sm text-piedra-500">
+        <p className="mt-1 text-base text-piedra-500">
           Fecha de realización, profesional interviniente y estado de la entrevista.
         </p>
 
@@ -365,7 +365,7 @@ function CamposEntrevista({
               <p
                 id="interview_date-error"
                 role="alert"
-                className="mt-1 text-sm text-oxido-600"
+                className="mt-1 text-base text-oxido-600"
               >
                 {state.errores.interview_date}
               </p>
@@ -420,7 +420,7 @@ function CamposEntrevista({
             <h2 className="text-lg font-semibold text-piedra-900">
               3. Evaluación Integral Interdisciplinaria
             </h2>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Valoración de la autonomía motriz, estado cognitivo, necesidades clínicas y
               perfil psicosocial.
             </p>
@@ -483,7 +483,7 @@ function CamposEntrevista({
                   <p
                     id="medical_notes-error"
                     role="alert"
-                    className="mt-1 text-sm text-oxido-600"
+                    className="mt-1 text-base text-oxido-600"
                   >
                     {state.errores.medical_notes}
                   </p>
@@ -510,7 +510,7 @@ function CamposEntrevista({
                   <p
                     id="social_notes-error"
                     role="alert"
-                    className="mt-1 text-sm text-oxido-600"
+                    className="mt-1 text-base text-oxido-600"
                   >
                     {state.errores.social_notes}
                   </p>
@@ -524,7 +524,7 @@ function CamposEntrevista({
             <h2 className="text-lg font-semibold text-piedra-900">
               4. Dictamen de Admisión y Conclusión
             </h2>
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               Determinación de compatibilidad con el perfil asistencial de la residencia.
             </p>
 
@@ -583,7 +583,7 @@ function CamposEntrevista({
                     <p
                       id="rejection_reason-error"
                       role="alert"
-                      className="mt-1 text-sm text-oxido-600"
+                      className="mt-1 text-base text-oxido-600"
                     >
                       {state.errores.rejection_reason}
                     </p>

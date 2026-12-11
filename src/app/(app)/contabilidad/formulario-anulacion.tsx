@@ -31,7 +31,7 @@ export function FormularioAnulacion({
             : "La cuota dejará de generar deuda. Su historial permanecerá disponible."}
         </p>
         {estado.error && (
-          <p role="alert" id={`${id}-error`} className="text-sm text-oxido-700">
+          <p role="alert" id={`${id}-error`} className="text-base text-oxido-700">
             {estado.error}
           </p>
         )}

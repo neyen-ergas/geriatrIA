@@ -25,11 +25,10 @@ export function Topbar({ rol }: { rol: Rol }) {
               <Button
                 type="submit"
                 variant="ghost"
-                aria-label="Cerrar sesión"
                 className="px-3 hover:bg-oxido-50 hover:text-oxido-800"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Cerrar sesión</span>
+                <span>Cerrar sesión</span>
               </Button>
             </form>
           </div>

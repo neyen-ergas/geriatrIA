@@ -32,7 +32,7 @@ export default async function CuentaPage({
           href={enlaceContabilidad(1, cuenta.discharged_at !== null)}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-800"
         >
-          <span>←</span> Volver a Contabilidad
+          <span>←</span> Volver a Pagos
         </Link>
       </div>
 
@@ -69,7 +69,7 @@ export default async function CuentaPage({
               <h1 className="mt-1 text-3xl font-bold text-piedra-950">
                 {cuenta.residents.last_name}, {cuenta.residents.first_name}
               </h1>
-              <p className="mt-1.5 text-sm text-piedra-500">
+              <p className="mt-1.5 text-base text-piedra-500">
                 <span className="font-medium text-piedra-700">
                   DNI: {cuenta.residents.dni}
                 </span>
@@ -109,7 +109,7 @@ export default async function CuentaPage({
           <h2 className="mt-3 text-base font-bold text-piedra-800">
             Todavía no hay cuotas registradas
           </h2>
-          <p className="mt-1 text-sm text-piedra-500">
+          <p className="mt-1 text-base text-piedra-500">
             Esta cuenta mostrará las cuotas y los pagos correspondientes a esta estadía.
           </p>
         </Card>

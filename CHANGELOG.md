@@ -14,6 +14,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   Edge Function `invitar-cuenta`; el CRM sigue sin clave de servicio. Requiere
   desplegar la función, cargar la plantilla `supabase/templates/invitacion.html` y
   configurar SMTP propio; ver `docs/invitaciones.md`. No requiere migración.
+- Cierre de sesión tras 30 minutos sin uso, con aviso a los 25 y mensaje en el
+  ingreso. La actividad se comparte entre pestañas. No requiere migración; ver
+  `docs/autenticacion.md`.
 - Procedimiento de backup y restauración por residencia: `scripts/backup-residencia.mjs`
   copia roles, esquema, datos, historial de migraciones, políticas y archivos de
   Storage, y los cifra con GnuPG; `scripts/restaurar-residencia.mjs` los restaura
@@ -88,6 +91,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- Lectura más cómoda: etiquetas, textos de ayuda, bajadas de página, mensajes de
+  error y valores de los indicadores pasan a tamaño base; los desplegables usan el
+  componente `Select` con altura táctil. «Cerrar sesión» muestra su texto también
+  en el celular. La sección de cobros se llama «Pagos» en todas partes (la
+  dirección `/contabilidad` no cambia). No requiere migración.
 - Actualización de la documentación de configuración de Supabase (`docs/supabase-configuracion.md`), autenticación y roles (`docs/autenticacion.md`) y estado del sistema en `README.md`, reflejando la arquitectura actual: RBAC de tres niveles, eliminación de claves administrativas en el CRM, RLS integral, buckets privados de Storage y esquema secuencial versionado.
 - Priorización del trabajo pendiente: pruebas e integridad antes de nuevos módulos, seguida de Contabilidad y la conexión Admisión → Residentes.
 - Flujo de GitHub documentado con PRs por tarea, squash merge, controles de CI, versiones publicadas y recuperación mediante revert y migraciones nuevas.

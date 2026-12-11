@@ -21,7 +21,7 @@ export default function ErrorGlobal(_props: {
             <h1 className="text-2xl font-bold text-piedra-950">
               No pudimos cargar geriatrIA
             </h1>
-            <p className="my-3 text-sm leading-relaxed text-piedra-500">
+            <p className="my-3 text-base leading-relaxed text-piedra-500">
               Volvé a cargar la página. Si el problema continúa, intentá más tarde o
               contactá al responsable.
             </p>

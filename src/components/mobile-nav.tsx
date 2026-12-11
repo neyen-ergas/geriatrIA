@@ -22,7 +22,7 @@ export function MobileNav({ rol }: { rol: Rol }) {
   const hayAdicionalActivo = adicionales.some(item => esRutaActiva(pathname, item.href));
   const estilo = (activo: boolean) =>
     cn(
-      "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.8125rem] font-semibold",
+      "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-sm font-semibold",
       activo ? "bg-ocre-300 text-casona-950" : "text-casona-50 hover:bg-casona-800",
     );
 
@@ -43,7 +43,7 @@ export function MobileNav({ rol }: { rol: Rol }) {
                 className={estilo(activo)}
               >
                 <Icono className="h-5 w-5" aria-hidden="true" />
-                {item.href === "/contabilidad" ? "Pagos" : item.label}
+                {item.label}
               </Link>
             </li>
           );

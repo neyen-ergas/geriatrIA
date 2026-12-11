@@ -11,7 +11,7 @@ import {
   UserX,
   Users,
 } from "lucide-react";
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Badge, Button, Card, Input, Select } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import {
   calcularKpisEntrevistas,
@@ -212,30 +212,28 @@ export default async function EntrevistasPage({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <select
+                <Select
                   name="estado"
                   defaultValue={estadoFiltro || "todas"}
                   aria-label="Filtrar por estado del encuentro"
-                  className="h-10 rounded-md border border-piedra-200/90 bg-white px-3.5 text-sm font-medium text-piedra-700 outline-none transition-colors focus:border-casona-500 focus:ring-2 focus:ring-casona-500/20"
                 >
                   <option value="todas">Todos los estados</option>
                   <option value="scheduled">Programadas</option>
                   <option value="completed">Realizadas</option>
                   <option value="cancelled">Canceladas</option>
-                </select>
+                </Select>
 
-                <select
+                <Select
                   name="conclusion"
                   defaultValue={conclusionFiltro || "todas"}
                   aria-label="Filtrar por dictamen de aptitud"
-                  className="h-10 rounded-md border border-piedra-200/90 bg-white px-3.5 text-sm font-medium text-piedra-700 outline-none transition-colors focus:border-casona-500 focus:ring-2 focus:ring-casona-500/20"
                 >
                   <option value="todas">Todos los dictámenes</option>
                   <option value="pendiente">Pendiente</option>
                   <option value="apto">Apto</option>
                   <option value="apto_con_observaciones">Con observaciones</option>
                   <option value="no_apto">No apto</option>
-                </select>
+                </Select>
 
                 <Button type="submit" variant="secondary" size="md">
                   <Filter className="h-4 w-4" />
@@ -262,7 +260,7 @@ export default async function EntrevistasPage({
               <h3 className="mt-4 text-base font-bold text-piedra-800">
                 No se encontraron entrevistas
               </h3>
-              <p className="mt-1 text-sm text-piedra-500">
+              <p className="mt-1 text-base text-piedra-500">
                 {estadoFiltro || conclusionFiltro || busquedaFiltro
                   ? "No hay resultados para los filtros seleccionados."
                   : "Todavía no hay entrevistas de admisión registradas."}
