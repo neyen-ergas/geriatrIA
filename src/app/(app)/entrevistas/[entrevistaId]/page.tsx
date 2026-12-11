@@ -69,7 +69,7 @@ export default async function EntrevistaDetallePage({
               {ETIQUETAS_CONCLUSION[conclusion] || conclusion}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-piedra-500">
+          <p className="mt-1 text-base text-piedra-500">
             Fecha de entrevista:{" "}
             <span className="font-medium text-piedra-700">
               {entrevista.interview_date}

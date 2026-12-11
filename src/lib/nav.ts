@@ -18,7 +18,7 @@ export const NAV = [
   { href: "/residentes", label: "Residentes", icon: Users },
   { href: "/empleados", label: "Empleados", icon: UserCog },
   { href: "/turnos", label: "Turnos", icon: CalendarClock },
-  { href: "/contabilidad", label: "Contabilidad", icon: Wallet },
+  { href: "/contabilidad", label: "Pagos", icon: Wallet },
   { href: "/entrevistas", label: "Entrevistas", icon: MessageSquare },
   { href: "/accesos", label: "Accesos", icon: ShieldCheck },
   { href: "/auditoria", label: "Auditoría", icon: History },

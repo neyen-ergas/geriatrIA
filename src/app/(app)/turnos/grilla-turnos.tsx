@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus, UserCheck, AlertCircle, Clock } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, Select } from "@/components/ui";
 import {
   COLORES_FRANJA,
   ETIQUETAS_CORTAS_FRANJA,
@@ -67,10 +67,10 @@ export function GrillaTurnos({
           <div className="space-y-3 md:hidden">
             <label className="block text-sm font-semibold text-piedra-800">
               Día a revisar
-              <select
+              <Select
                 value={diaMovil}
                 onChange={evento => setDiaMovil(evento.target.value)}
-                className="mt-1 block h-11 w-full rounded-md border border-piedra-300 bg-white px-3 text-sm"
+                className="mt-1 block w-full"
               >
                 {semana.dias.map(dia => (
                   <option key={dia} value={dia}>
@@ -78,7 +78,7 @@ export function GrillaTurnos({
                     {dia === hoy ? " · Hoy" : ""}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             {empleados.map(empleado => {
               const turnosDelDia = turnos.filter(

@@ -140,7 +140,7 @@ export default async function EmpleadosPage({
                       <p className="mt-0.5 text-sm text-piedra-500">
                         {empleado.job_title} · DNI {empleado.dni}
                       </p>
-                      <p className="mt-1 text-sm text-piedra-500">
+                      <p className="mt-1 text-base text-piedra-500">
                         Ingreso {formatearFechaPago(empleado.hired_at)}
                         {empleado.terminated_at &&
                           ` · Baja ${formatearFechaPago(empleado.terminated_at)}`}

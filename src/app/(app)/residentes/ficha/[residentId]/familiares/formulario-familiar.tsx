@@ -92,7 +92,7 @@ export function FormularioFamiliar({
           </div>
         </fieldset>
         {estado.mensaje && (
-          <p role="alert" className="mt-4 text-sm text-oxido-700">
+          <p role="alert" className="mt-4 text-base text-oxido-700">
             {estado.mensaje}
           </p>
         )}

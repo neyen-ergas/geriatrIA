@@ -86,7 +86,7 @@ export function AccionesRapidasEntrevista({
         </p>
       )}
       {resultado?.error && (
-        <div role="alert" className="text-sm text-oxido-700">
+        <div role="alert" className="text-base text-oxido-700">
           <p>{resultado.error}</p>
           <a href={`/entrevistas/${id}`} className="underline">
             Recargar entrevista

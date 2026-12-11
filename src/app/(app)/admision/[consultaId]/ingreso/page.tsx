@@ -62,10 +62,10 @@ export default async function IngresoConsultaPage({
       <h1 className="mt-4 text-3xl font-bold text-piedra-950">
         Registrar ingreso desde consulta
       </h1>
-      <p className="mt-2 text-sm text-piedra-600">
+      <p className="mt-2 text-base text-piedra-600">
         Consulta de {consulta.nombre} · {consulta.telefono}
       </p>
-      <p className="mt-2 text-sm text-piedra-500">
+      <p className="mt-2 text-base text-piedra-500">
         Al confirmar, el ingreso quedará vinculado a esta consulta.
       </p>
       <BuscarPersona consultaId={consultaId} />
@@ -102,7 +102,7 @@ export default async function IngresoConsultaPage({
       ) : (
         <>
           <h2 className="mt-6 text-lg font-semibold">Persona nueva</h2>
-          <p className="mt-1 text-sm text-piedra-500">
+          <p className="mt-1 text-base text-piedra-500">
             Revisá el nombre y apellido del contacto sugerido. Los datos del residente se
             completan por separado.
           </p>

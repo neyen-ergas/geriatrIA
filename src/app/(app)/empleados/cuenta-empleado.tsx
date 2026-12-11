@@ -2,7 +2,7 @@
 
 import { useActionState, useId, useState } from "react";
 import Link from "next/link";
-import { Button, Card, Label } from "@/components/ui";
+import { Button, Card, Label, Select } from "@/components/ui";
 import type { Acceso } from "@/lib/accesos-datos";
 import { ETIQUETAS_ROL, esRol } from "@/lib/permisos";
 import { desvincularCuenta, vincularCuenta } from "./cuenta-actions";
@@ -68,7 +68,7 @@ function CuentaVinculada({ empleadoId, cuenta }: { empleadoId: string; cuenta: A
   return (
     <>
       <p className="mt-2 break-all font-medium">{cuenta.email || "Cuenta sin correo"}</p>
-      <p className="mt-1 text-sm text-piedra-600">
+      <p className="mt-1 text-base text-piedra-600">
         {esRol(cuenta.role) ? ETIQUETAS_ROL[cuenta.role] : "Sin perfil"} ·{" "}
         {cuenta.enabled ? "Habilitada" : "Suspendida"}
       </p>
@@ -92,7 +92,7 @@ function CuentaVinculada({ empleadoId, cuenta }: { empleadoId: string; cuenta: A
         </form>
       </details>
       {estado.error && (
-        <p role="alert" className="mt-3 text-sm text-oxido-700">
+        <p role="alert" className="mt-3 text-base text-oxido-700">
           {estado.error}
         </p>
       )}
@@ -129,13 +129,13 @@ function SelectorCuenta({
       </p>
       <fieldset disabled={pendiente} className="space-y-3">
         <Label htmlFor={id}>Cuenta existente</Label>
-        <select
+        <Select
           id={id}
           name="cuenta"
           required
           value={seleccion}
           onChange={evento => setSeleccion(evento.target.value)}
-          className="h-10 w-full rounded-md border border-piedra-300 bg-white px-3 text-sm"
+          className="w-full"
         >
           <option value="">Elegir cuenta…</option>
           {cuentas.map(candidata => (
@@ -144,14 +144,14 @@ function SelectorCuenta({
               {candidata.enabled ? "Habilitada" : "Suspendida"}
             </option>
           ))}
-        </select>
+        </Select>
         <input type="hidden" name="version" value={cuenta?.updated_at || ""} />
         <Button type="submit" disabled={!cuenta}>
           Vincular cuenta
         </Button>
       </fieldset>
       {estado.error && (
-        <p role="alert" className="mt-3 text-sm text-oxido-700">
+        <p role="alert" className="mt-3 text-base text-oxido-700">
           {estado.error}
         </p>
       )}
