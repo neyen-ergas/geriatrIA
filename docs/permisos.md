@@ -2,19 +2,30 @@
 
 Cada residencia conserva su propia base y sus cuentas de Supabase Auth.
 
-| Perfil                    | Admisión, Residentes, Contabilidad e Inicio   | Empleados y Accesos |
-| ------------------------- | --------------------------------------------- | ------------------- |
-| Administrador (`admin`)   | Lectura y gestión                             | Lectura y gestión   |
-| Gestión (`management`)    | Lectura y gestión                             | Sin acceso          |
-| Solo lectura (`readonly`) | Lectura, incluidos movimientos y comprobantes | Sin acceso          |
+| Perfil                    | Inicio, Admisión, Residentes y Pagos          | Empleados, Turnos, Entrevistas, Accesos y Auditoría |
+| ------------------------- | --------------------------------------------- | --------------------------------------------------- |
+| Administrador (`admin`)   | Lectura y gestión                             | Lectura y gestión                                   |
+| Gestión (`management`)    | Lectura y gestión                             | Sin acceso                                          |
+| Solo lectura (`readonly`) | Lectura, incluidos movimientos y comprobantes | Sin acceso                                          |
 
-Turnos y Entrevistas están implementados y son exclusivos del Administrador,
-tanto en las pantallas como en las políticas de lectura y RPC de escritura.
+Ayuda está disponible para todos los perfiles. Pagos es el nombre visible de la
+sección cuyas rutas siguen bajo `/contabilidad`. Turnos y Entrevistas son
+exclusivos del Administrador, tanto en las pantallas como en las políticas de
+lectura y RPC de escritura.
+
+## Alta de cuentas
+
+El Administrador invita a una persona desde **Accesos → Invitar a una persona**:
+escribe el correo y elige el perfil, y la persona entra con ese perfil después de
+elegir su contraseña. Requiere desplegar la Edge Function `invitar-cuenta` y
+configurar el correo; ver [invitaciones.md](invitaciones.md).
+
+Una cuenta creada por otra vía, por ejemplo desde el panel de Supabase, aparece
+en Accesos sin permisos hasta que un Administrador le asigne perfil y la habilite.
 La ficha laboral permite vincular una cuenta existente sin crearla ni habilitarla;
-ver [cuentas-empleados.md](cuentas-empleados.md). Invitar usuarios desde el CRM
-sigue pendiente. Las cuentas se crean
-por el procedimiento administrativo de Supabase y aparecen en Accesos, sin
-permisos hasta que un Administrador les asigne perfil y las habilite.
+ver [cuentas-empleados.md](cuentas-empleados.md). La primera cuenta de una
+residencia nueva se habilita por SQL, como indica
+[instalacion-residencia.md](instalacion-residencia.md).
 
 ## Garantías
 

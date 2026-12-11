@@ -268,9 +268,9 @@ Puntos que no pertenecen a una fase y se atienden cuando corresponda.
       móvil; falta verificar la usabilidad de tablas y formularios completos.
 - [x] Actualizar `docs/supabase-configuracion.md` y los textos de autenticación
       que describen estados anteriores del proyecto.
-- [ ] Guía de instalación de una residencia nueva: crear el proyecto de
+- [x] Guía de instalación de una residencia nueva: crear el proyecto de
       Supabase, aplicar todas las migraciones, cargar variables y crear la
-      cuenta del dueño.
+      cuenta del dueño. Ver `docs/instalacion-residencia.md`.
 - [x] Procedimiento de backup y restauración de un proyecto. Copia cifrada de
       base, políticas y archivos de Storage, restauración verificada en un
       proyecto nuevo; ver `docs/backup-restauracion.md`.

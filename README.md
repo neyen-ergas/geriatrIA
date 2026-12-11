@@ -193,7 +193,8 @@ El CRM opera exclusivamente con la clave publicable y la sesión del usuario aut
 políticas RLS; no requiere `SUPABASE_SERVICE_ROLE_KEY`. `.env.local` está ignorado por Git.
 
 Detalles de vinculación de la CLI y migraciones en
-[docs/supabase-configuracion.md](docs/supabase-configuracion.md).
+[docs/supabase-configuracion.md](docs/supabase-configuracion.md). Para poner en marcha una
+residencia desde cero, seguir [docs/instalacion-residencia.md](docs/instalacion-residencia.md).
 El control de escrituras de Admisión requiere coordinar migración y despliegue;
 ver [aplicación y recuperación](docs/admision-transiciones-despliegue.md).
 
@@ -216,4 +217,5 @@ Documentación funcional por módulo:
 - [Modelo inicial del módulo de pagos](docs/pagos-modelo-inicial.md)
 - [Autenticación](docs/autenticacion.md)
 - [Configuración de Supabase](docs/supabase-configuracion.md)
+- [Instalación de una residencia nueva](docs/instalacion-residencia.md)
 - [Backup y restauración](docs/backup-restauracion.md)

@@ -108,6 +108,7 @@ El archivo generado no se edita a mano.
 
 ## Documentación relacionada
 
+- [docs/instalacion-residencia.md](instalacion-residencia.md): Puesta en marcha de una residencia nueva, de punta a punta.
 - [docs/permisos.md](permisos.md): Modelo de roles, perfiles y permisos por sección.
 - [docs/invitaciones.md](invitaciones.md): Invitación de cuentas, plantilla del correo y SMTP.
 - [docs/cuentas-empleados.md](cuentas-empleados.md): Vinculación de cuentas Supabase Auth con fichas de personal.
