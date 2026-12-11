@@ -1,4 +1,5 @@
 "use client";
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
 import { Button } from "@/components/ui";
 import type { CandidataVisita } from "@/lib/reserva-visita-datos";
@@ -28,6 +29,7 @@ export function FormularioReserva({
       {resultado.error && (
         <p role="alert" className="mt-2 text-base text-oxido-700">
           {resultado.error}
+          <BotonRecargar mensaje={resultado.error} />
         </p>
       )}
     </form>

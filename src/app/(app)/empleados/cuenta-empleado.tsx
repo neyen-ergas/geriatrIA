@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState, useId, useState } from "react";
 import Link from "next/link";
 import { Button, Card, Label, Select } from "@/components/ui";
@@ -94,6 +95,7 @@ function CuentaVinculada({ empleadoId, cuenta }: { empleadoId: string; cuenta: A
       {estado.error && (
         <p role="alert" className="mt-3 text-base text-oxido-700">
           {estado.error}
+          <BotonRecargar mensaje={estado.error} />
         </p>
       )}
     </>
@@ -153,6 +155,7 @@ function SelectorCuenta({
       {estado.error && (
         <p role="alert" className="mt-3 text-base text-oxido-700">
           {estado.error}
+          <BotonRecargar mensaje={estado.error} />
         </p>
       )}
     </form>
