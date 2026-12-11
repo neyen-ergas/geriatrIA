@@ -1,6 +1,7 @@
 import { requerirSesion } from "@/lib/auth";
 import { listarAccesos } from "@/lib/accesos-datos";
 import { FormularioAcceso } from "./formulario-acceso";
+import { FormularioInvitacion } from "./formulario-invitacion";
 
 export const metadata = { title: "Accesos · geriatrIA" };
 
@@ -10,9 +11,9 @@ export default async function AccesosPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-piedra-950">Accesos</h1>
-      <p className="mt-2 text-sm text-piedra-600">
-        Administrá las cuentas existentes. Las cuentas nuevas quedan sin acceso hasta que
-        les asignes un perfil y las habilites.
+      <p className="mt-2 text-base text-piedra-600">
+        Invitá a cada persona con su correo y elegí qué puede ver. Más abajo podés cambiar
+        el perfil de una cuenta o suspenderla.
       </p>
       <ul className="my-5 list-disc space-y-2 pl-5 text-base text-piedra-700">
         <li>
@@ -29,6 +30,8 @@ export default async function AccesosPage() {
         Los cambios se aplican en el siguiente pedido. Suspender el acceso conserva los
         registros de la persona. Debe quedar al menos un Administrador habilitado.
       </p>
+      <FormularioInvitacion />
+      <h2 className="mt-8 mb-4 text-xl font-bold text-piedra-950">Cuentas</h2>
       <div className="space-y-4">
         {accesos.map(acceso => (
           <FormularioAcceso

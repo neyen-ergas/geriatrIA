@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { mensajeInvitacion, validarInvitacion } from "./invitacion-cuenta";
+
+function formulario(correo: string, rol: string): FormData {
+  const datos = new FormData();
+  datos.set("correo", correo);
+  datos.set("rol", rol);
+  return datos;
+}
+
+describe("validarInvitacion", () => {
+  it("normaliza el correo y acepta los tres perfiles", () => {
+    for (const rol of ["admin", "management", "readonly"]) {
+      const resultado = validarInvitacion(formulario("  Ana.Perez@Ejemplo.COM ", rol));
+      expect(resultado).toEqual({
+        ok: true,
+        valores: { correo: "ana.perez@ejemplo.com", rol },
+      });
+    }
+  });
+
+  it.each(["", "ana", "ana@", "ana @ejemplo.com", `${"a".repeat(250)}@ej.com`])(
+    "rechaza el correo %j con un ejemplo",
+    correo => {
+      const resultado = validarInvitacion(formulario(correo, "readonly"));
+      expect(resultado.ok).toBe(false);
+      if (!resultado.ok) expect(resultado.error).toContain("por ejemplo");
+    },
+  );
+
+  it("rechaza un perfil inventado", () => {
+    expect(validarInvitacion(formulario("ana@ejemplo.com", "dueño")).ok).toBe(false);
+  });
+});
+
+describe("mensajeInvitacion", () => {
+  it("explica qué hacer cuando el correo ya existe", () => {
+    expect(mensajeInvitacion("correo_existente")).toContain("lista de abajo");
+  });
+
+  it.each([undefined, 42, "otro", "constructor"])(
+    "usa un mensaje genérico para %j",
+    codigo => {
+      expect(mensajeInvitacion(codigo)).toContain("No se pudo mandar la invitación");
+    },
+  );
+});

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requerirSesion } from "@/lib/auth";
+import { mensajeInvitacion, validarInvitacion } from "@/lib/invitacion-cuenta";
 import { esRol } from "@/lib/permisos";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,4 +44,43 @@ export async function guardarAcceso(
   }
   revalidatePath("/", "layout");
   return { error: null, ok: true };
+}
+
+export type ResultadoInvitacion = { error: string | null; enviadaA: string | null };
+
+/**
+ * Invita a una persona por correo. La cuenta se crea en la Edge Function
+ * `invitar-cuenta`, que es la única pieza con la clave de servicio: el CRM sigue
+ * sin usarla. La función vuelve a comprobar que quien invita sea Administrador.
+ */
+export async function invitarCuenta(
+  _anterior: ResultadoInvitacion,
+  datos: FormData,
+): Promise<ResultadoInvitacion> {
+  await requerirSesion("administration");
+  const validacion = validarInvitacion(datos);
+  if (!validacion.ok) return { error: validacion.error, enviadaA: null };
+  const cliente = await createClient();
+  const { data, error } = await cliente.functions.invoke("invitar-cuenta", {
+    body: validacion.valores,
+  });
+  if (error) {
+    return { error: mensajeInvitacion(await codigoDeError(error)), enviadaA: null };
+  }
+  const codigo = (data as { codigo?: unknown } | null)?.codigo;
+  revalidatePath("/accesos");
+  if (codigo === "perfil_pendiente") {
+    return { error: mensajeInvitacion(codigo), enviadaA: null };
+  }
+  return { error: null, enviadaA: validacion.valores.correo };
+}
+
+async function codigoDeError(error: unknown): Promise<unknown> {
+  const contexto = (error as { context?: unknown }).context;
+  if (!(contexto instanceof Response)) return null;
+  try {
+    return ((await contexto.json()) as { codigo?: unknown }).codigo;
+  } catch {
+    return null;
+  }
 }

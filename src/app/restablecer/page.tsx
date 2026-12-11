@@ -11,7 +11,13 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default async function RestablecerPage(): Promise<React.ReactElement> {
+export default async function RestablecerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ bienvenida?: string }>;
+}): Promise<React.ReactElement> {
+  // La invitación de un Administrador llega acá con ?bienvenida=1 la primera vez.
+  const bienvenida = (await searchParams).bienvenida === "1";
   const supabase = await createClient();
   const {
     data: { user },
@@ -20,11 +26,20 @@ export default async function RestablecerPage(): Promise<React.ReactElement> {
   if (error || !user) redirect("/recuperar?error=sesion");
   return (
     <PantallaAcceso
-      titulo="Elegí una contraseña nueva"
-      bajada={<span className="break-all">Para {user.email}</span>}
+      titulo={bienvenida ? "Te damos la bienvenida" : "Elegí una contraseña nueva"}
+      bajada={
+        bienvenida ? (
+          <>
+            Elegí la contraseña con la que vas a entrar.{" "}
+            <span className="break-all">Tu usuario es {user.email}</span>
+          </>
+        ) : (
+          <span className="break-all">Para {user.email}</span>
+        )
+      }
       pie={undefined}
     >
-      <FormularioContrasena />
+      <FormularioContrasena bienvenida={bienvenida} />
     </PantallaAcceso>
   );
 }
