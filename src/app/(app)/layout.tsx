@@ -1,6 +1,7 @@
 import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
 import { ProveedorPermisos } from "@/components/permisos";
+import { CierreInactividad } from "@/components/cierre-inactividad";
 import { requerirSesion } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <ProveedorPermisos rol={rol}>
+      <CierreInactividad />
       <a
         href="#contenido-principal"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-casona-900 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-xl focus:ring-2 focus:ring-casona-500 focus:outline-none"
