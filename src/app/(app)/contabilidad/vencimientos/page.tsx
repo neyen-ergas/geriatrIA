@@ -40,7 +40,7 @@ export default async function VencimientosPage({
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Volver a Contabilidad
+          Volver a Pagos
         </Link>
       </div>
 
