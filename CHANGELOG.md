@@ -12,6 +12,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   frecuentes y glosario, y siguiente paso en las listas vacías de Admisión,
   Residentes, Pagos y Empleados. No requiere migración; ver
   `docs/inicio-y-reservas.md`.
+- Botón «Volver a cargar la página» junto a los avisos que piden recargar por un
+  cambio simultáneo, en todos los formularios que los muestran. No requiere
+  migración.
 - Cierre de sesión tras 30 minutos sin uso, con aviso a los 25 y mensaje en el
   ingreso. La actividad se comparte entre pestañas. No requiere migración; ver
   `docs/autenticacion.md`.

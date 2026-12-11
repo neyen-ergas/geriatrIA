@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 import { useActionState } from "react";
 import {
@@ -63,6 +64,7 @@ export function FormularioPrimerIngreso({
           className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-base text-oxido-700"
         >
           {estado.mensaje}
+          <BotonRecargar mensaje={estado.mensaje} />
         </div>
       )}
 

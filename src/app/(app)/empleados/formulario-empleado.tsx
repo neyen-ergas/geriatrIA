@@ -1,4 +1,5 @@
 "use client";
+import { BotonRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Card, Input, Label, Textarea } from "@/components/ui";
@@ -44,6 +45,7 @@ export function FormularioEmpleado({
       {estado.mensaje && (
         <p role="alert" className="rounded-md bg-oxido-50 p-4 text-base text-oxido-800">
           {estado.mensaje}
+          <BotonRecargar mensaje={estado.mensaje} />
         </p>
       )}
       <Card className="grid gap-5 p-6 sm:grid-cols-2">
