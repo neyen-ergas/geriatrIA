@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccionVacio } from "@/components/accion-vacio";
 import { Card } from "@/components/ui";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
@@ -126,11 +127,18 @@ export default async function ContabilidadPage({
 
       <Card className="overflow-hidden rounded-md border border-piedra-200/80">
         {cuentas.length === 0 ? (
-          <p className="p-12 text-center text-sm text-piedra-500">
+          <div className="p-12 text-center text-base text-piedra-600">
             {busqueda
               ? `No encontramos cuentas para “${busqueda}”. Probá con otro nombre o DNI.`
-              : `No hay estadías ${bajas ? "finalizadas" : "activas"} para consultar.`}
-          </p>
+              : bajas
+                ? "No hay estadías finalizadas para consultar."
+                : "No hay estadías activas. Cada cuenta se abre sola cuando registrás un ingreso en Residentes."}
+            {!busqueda && !bajas && (
+              <div>
+                <AccionVacio href="/residentes">Ir a Residentes</AccionVacio>
+              </div>
+            )}
+          </div>
         ) : (
           <ul className="divide-y divide-piedra-100">
             {cuentas.map(cuenta => (

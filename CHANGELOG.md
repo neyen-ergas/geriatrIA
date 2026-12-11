@@ -8,6 +8,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Primeros pasos en Inicio según el perfil, página `/ayuda` con preguntas
+  frecuentes y glosario, y siguiente paso en las listas vacías de Admisión,
+  Residentes, Pagos y Empleados. No requiere migración; ver
+  `docs/inicio-y-reservas.md`.
 - Invitación de cuentas desde Accesos: el Administrador escribe el correo y el
   perfil, la persona recibe un correo, elige su contraseña con una pantalla de
   bienvenida y entra con ese perfil. La API de administración de Auth queda en la

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccionVacio } from "@/components/accion-vacio";
 import { Card } from "@/components/ui";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
@@ -113,10 +114,17 @@ export default async function EmpleadosPage({
       </div>
 
       {empleados.length === 0 && (
-        <Card className="flex min-h-48 flex-col items-center justify-center p-8 text-center text-sm text-piedra-500">
+        <Card className="flex min-h-48 flex-col items-center justify-center p-8 text-center text-base text-piedra-600">
           {busqueda
             ? `No encontramos empleados para “${busqueda}”. Probá con otro nombre o DNI.`
-            : "No hay empleados en este grupo."}
+            : bajas
+              ? "No hay empleados dados de baja."
+              : "Todavía no cargaste a nadie del personal. Las fichas sirven para armar los turnos."}
+          {!busqueda && !bajas && (
+            <AccionVacio href="/empleados/nuevo">
+              Registrar al primer empleado
+            </AccionVacio>
+          )}
         </Card>
       )}
       {empleados.length > 0 && (

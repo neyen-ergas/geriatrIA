@@ -9,6 +9,7 @@ import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { formatearFechaPago } from "@/lib/pagos";
 import { cn } from "@/lib/utils";
 import { Baldosa } from "@/components/baldosa";
+import { PrimerosPasos } from "@/components/primeros-pasos";
 import type { Estado } from "@/lib/admision";
 
 export const metadata: Metadata = { title: "Inicio · geriatrIA" };
@@ -86,7 +87,7 @@ function ResumenBloque({ bloque }: { bloque: BloqueInicio }): React.ReactElement
           No pudimos cargar este grupo. Abrí la sección para volver a consultar.
         </p>
       ) : vacio ? (
-        <p className="mt-4 text-base text-piedra-600">No hay registros en este grupo.</p>
+        <p className="mt-4 text-base text-piedra-600">Nada pendiente por ahora.</p>
       ) : (
         <ul className="mt-4 divide-y divide-piedra-200 border-y border-piedra-200">
           {elementos.map(item => (
@@ -207,6 +208,8 @@ export default async function InicioPage(): Promise<React.ReactElement> {
           </h1>
         </div>
       </header>
+
+      <PrimerosPasos />
 
       {paso ? (
         <Link

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccionVacio } from "@/components/accion-vacio";
 import { ArrowRight, Phone } from "lucide-react";
 import { Baldosa } from "@/components/baldosa";
 import { Badge, Input } from "@/components/ui";
@@ -193,12 +194,21 @@ export default async function AdmisionPage({
       )}
 
       {consultas.length === 0 ? (
-        <div className="mt-6 rounded-md border border-piedra-200 bg-white p-6 text-sm text-piedra-600">
+        <div className="mt-6 rounded-md border border-piedra-200 bg-white p-6 text-base text-piedra-700">
           {busqueda
             ? "No hay consultas que coincidan con la búsqueda."
             : filtro
               ? `No hay consultas en «${ETIQUETAS_ESTADO[filtro]}».`
-              : "Todavía no entró ninguna consulta."}
+              : "Todavía no entró ninguna consulta. Cuando una familia llame o escriba, registrala acá para hacerle el seguimiento."}
+          {!busqueda && !filtro && (
+            <SoloGestion>
+              <div>
+                <AccionVacio href="/admision/nueva">
+                  Registrar la primera consulta
+                </AccionVacio>
+              </div>
+            </SoloGestion>
+          )}
         </div>
       ) : (
         <ul className="mt-4 grid gap-px overflow-hidden rounded-md border border-piedra-200 bg-piedra-200">

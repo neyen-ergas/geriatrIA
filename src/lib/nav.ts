@@ -8,6 +8,7 @@ import {
   MessageSquare,
   ShieldCheck,
   History,
+  LifeBuoy,
 } from "lucide-react";
 
 // Ordenadas según el recorrido del negocio: primero entra la consulta, después
@@ -22,4 +23,5 @@ export const NAV = [
   { href: "/entrevistas", label: "Entrevistas", icon: MessageSquare },
   { href: "/accesos", label: "Accesos", icon: ShieldCheck },
   { href: "/auditoria", label: "Auditoría", icon: History },
+  { href: "/ayuda", label: "Ayuda", icon: LifeBuoy },
 ];
