@@ -9,7 +9,7 @@ control de acceso basado en roles (RBAC) vinculado a las fichas del personal de 
 - **Cuentas vinculadas a empleados:** Cada usuario autenticado corresponde a un empleado activo registrado en el sistema. Si el empleado es dado de baja, su acceso queda suspendido inmediatamente.
 - **Validación criptográfica del JWT:** El servidor valida la autenticidad del token mediante `getClaims()` (`getUser()`), nunca mediante el valor no confiable de `getSession()`.
 - **Sesiones en Node.js:** El middleware de renovación de sesión (`src/middleware.ts`) se ejecuta en el runtime de Node.js, garantizando compatibilidad con clientes de Supabase y soporte de WebSockets sin depender de Edge runtime.
-- **Sin clave administrativa en el CRM:** El CRM no utiliza `SUPABASE_SERVICE_ROLE_KEY`. Todas las consultas y acciones se ejecutan bajo la identidad del usuario conectado, sujetas a las políticas RLS y funciones RPC autorizadas.
+- **Sin clave administrativa en el CRM:** El CRM no utiliza `SUPABASE_SERVICE_ROLE_KEY`; la única operación que la necesita, invitar cuentas, vive en la Edge Function `invitar-cuenta`. Todas las consultas y acciones se ejecutan bajo la identidad del usuario conectado, sujetas a las políticas RLS y funciones RPC autorizadas.
 
 ## Niveles de acceso y roles
 
@@ -56,7 +56,7 @@ Para ocultar o condicionar botones y enlaces según el rol del usuario conectado
 
 La gestión de cuentas se realiza desde la interfaz de la aplicación en `/accesos` (exclusivo para Administradores):
 
-1. **Creación del usuario:** El administrador crea el usuario en Supabase Auth (`Authentication > Users`) o mediante invitación por correo.
+1. **Invitación:** El administrador invita a la persona desde `/accesos` con su correo y perfil. Recibe un correo para elegir su contraseña. Ver [docs/invitaciones.md](invitaciones.md).
 2. **Vinculación a la ficha:** Desde `/accesos` o `/empleados/[id]`, el administrador asocia la cuenta de Auth con la ficha de empleado correspondiente.
 3. **Asignación de rol:** Se define el rol (`Administrador`, `Gestión` o `Solo lectura`).
 4. **Suspensión de acceso:** Puede desvincularse o suspenderse el acceso en cualquier momento. El sistema impide que un administrador se despoje a sí mismo del último acceso administrativo de la residencia.
@@ -72,6 +72,7 @@ La gestión de cuentas se realiza desde la interfaz de la aplicación en `/acces
 ## Documentación relacionada
 
 - [docs/recuperacion-acceso.md](recuperacion-acceso.md): Solicitud por correo, callback PKCE y cambio de la propia contraseña; configuración y aceptación por instalación.
+- [docs/invitaciones.md](invitaciones.md): Invitar cuentas desde Accesos, plantilla del correo, Edge Function y configuración de SMTP.
 - [docs/permisos.md](permisos.md): Especificación detallada de RLS, tablas y RPC del modelo de roles.
 - [docs/cuentas-empleados.md](cuentas-empleados.md): Flujo de vinculación de cuentas Supabase Auth con empleados.
 - [docs/supabase-configuracion.md](supabase-configuracion.md): Variables de entorno y configuración de Supabase.

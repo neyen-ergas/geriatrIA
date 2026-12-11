@@ -5,13 +5,19 @@ import { useActionState } from "react";
 import { Button, Input, Label } from "@/components/ui";
 import { actualizarContrasena } from "./actions";
 
-export function FormularioContrasena(): React.ReactElement {
+export function FormularioContrasena({
+  bienvenida = false,
+}: {
+  bienvenida?: boolean;
+}): React.ReactElement {
   const [estado, accion, pendiente] = useActionState(actualizarContrasena, {});
   if (estado.actualizada) {
     return (
       <div className="mt-5">
         <p role="status" className="text-sm text-casona-700">
-          Tu contraseña fue actualizada. Guardala para próximos ingresos.
+          {bienvenida
+            ? "Listo. Desde ahora entrás con tu correo y esta contraseña."
+            : "Tu contraseña fue actualizada. Guardala para próximos ingresos."}
         </p>
         <Link href="/" className="mt-4 block text-sm underline">
           Entrar a geriatrIA

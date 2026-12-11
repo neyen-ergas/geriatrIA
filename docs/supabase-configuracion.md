@@ -40,6 +40,14 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sbp_..."
 > la landing page pública para insertar nuevas consultas iniciales o en tareas de mantenimiento
 > administrativo).
 
+## Invitaciones y correos
+
+Accesos invita cuentas mediante la Edge Function `invitar-cuenta`, que se despliega
+con `npx supabase functions deploy invitar-cuenta`. La plantilla del correo y la
+configuración de SMTP propio están en [docs/invitaciones.md](invitaciones.md). Sin
+SMTP propio, Supabase limita mucho los envíos y las invitaciones o recuperaciones
+pueden no llegar.
+
 ## Vinculación y CLI de Supabase
 
 La CLI de Supabase está instalada como dependencia de desarrollo en el proyecto:
@@ -101,6 +109,7 @@ El archivo generado no se edita a mano.
 ## Documentación relacionada
 
 - [docs/permisos.md](permisos.md): Modelo de roles, perfiles y permisos por sección.
+- [docs/invitaciones.md](invitaciones.md): Invitación de cuentas, plantilla del correo y SMTP.
 - [docs/cuentas-empleados.md](cuentas-empleados.md): Vinculación de cuentas Supabase Auth con fichas de personal.
 - [docs/auditoria.md](auditoria.md): Registro transaccional de auditoría operativa.
 - [docs/autenticacion.md](autenticacion.md): Mecanismos de autenticación y renovación de sesión.

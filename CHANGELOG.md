@@ -8,6 +8,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Invitación de cuentas desde Accesos: el Administrador escribe el correo y el
+  perfil, la persona recibe un correo, elige su contraseña con una pantalla de
+  bienvenida y entra con ese perfil. La API de administración de Auth queda en la
+  Edge Function `invitar-cuenta`; el CRM sigue sin clave de servicio. Requiere
+  desplegar la función, cargar la plantilla `supabase/templates/invitacion.html` y
+  configurar SMTP propio; ver `docs/invitaciones.md`. No requiere migración.
 - Procedimiento de backup y restauración por residencia: `scripts/backup-residencia.mjs`
   copia roles, esquema, datos, historial de migraciones, políticas y archivos de
   Storage, y los cifra con GnuPG; `scripts/restaurar-residencia.mjs` los restaura
@@ -103,5 +109,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Invitación de cuentas desde Accesos: el Administrador escribe el correo y el
+  perfil, la persona recibe un correo, elige su contraseña con una pantalla de
+  bienvenida y entra con ese perfil. La API de administración de Auth queda en la
+  Edge Function `invitar-cuenta`; el CRM sigue sin clave de servicio. Requiere
+  desplegar la función, cargar la plantilla `supabase/templates/invitacion.html` y
+  configurar SMTP propio; ver `docs/invitaciones.md`. No requiere migración.
 - Demo funcional inicial: eMAR (registro electrónico de administración de medicación) con RLS por rol, pantalla de "tomas del turno" y dashboard del dueño.
 - `.gitignore` para ignorar `dev.log`.

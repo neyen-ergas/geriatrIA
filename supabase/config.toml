@@ -243,10 +243,10 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# Invitación desde Accesos: el enlace apunta a /auth/confirmar (ver docs/cuentas-empleados.md).
+[auth.email.template.invite]
+subject = "Te invitaron a geriatrIA"
+content_path = "./supabase/templates/invitacion.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]

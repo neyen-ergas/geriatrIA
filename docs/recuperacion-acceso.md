@@ -17,6 +17,8 @@ En Supabase, **Authentication → URL Configuration**:
 4. Verificar entrega de correo y los límites del proveedor configurado. Un 429
    no significa contraseña incorrecta ni garantiza que se haya enviado un correo.
    Si hay un bloqueo por cuota, esperar el plazo del proveedor o revisar SMTP.
+   Para una residencia en uso hace falta un SMTP propio; los pasos están en
+   [invitaciones](invitaciones.md#entrega-de-correos-invitación-y-recuperación).
 
 No son variables nuevas de Vercel ni una migración de base. El formulario toma
 el origen del sitio donde se abre. Para probar en otra instalación, autorizar
