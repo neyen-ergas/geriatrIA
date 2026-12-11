@@ -216,3 +216,4 @@ Documentación funcional por módulo:
 - [Modelo inicial del módulo de pagos](docs/pagos-modelo-inicial.md)
 - [Autenticación](docs/autenticacion.md)
 - [Configuración de Supabase](docs/supabase-configuracion.md)
+- [Backup y restauración](docs/backup-restauracion.md)

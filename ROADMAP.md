@@ -267,4 +267,6 @@ Puntos que no pertenecen a una fase y se atienden cuando corresponda.
 - [ ] Guía de instalación de una residencia nueva: crear el proyecto de
       Supabase, aplicar todas las migraciones, cargar variables y crear la
       cuenta del dueño.
-- [ ] Procedimiento de backup y restauración de un proyecto.
+- [x] Procedimiento de backup y restauración de un proyecto. Copia cifrada de
+      base, políticas y archivos de Storage, restauración verificada en un
+      proyecto nuevo; ver `docs/backup-restauracion.md`.
