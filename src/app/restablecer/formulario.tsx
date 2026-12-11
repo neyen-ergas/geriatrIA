@@ -33,7 +33,7 @@ export function FormularioContrasena(): React.ReactElement {
           required
           disabled={pendiente}
         />
-        <p className="mt-1 text-sm text-piedra-500">Al menos 12 caracteres.</p>
+        <p className="mt-1 text-base text-piedra-500">Al menos 12 caracteres.</p>
       </div>
       <div>
         <Label htmlFor="confirmacion">Repetí la contraseña</Label>
@@ -49,7 +49,7 @@ export function FormularioContrasena(): React.ReactElement {
         />
       </div>
       {estado.error && (
-        <p role="alert" className="text-sm text-oxido-700">
+        <p role="alert" className="text-base text-oxido-700">
           {estado.error}
         </p>
       )}

@@ -53,7 +53,7 @@ export function ListaAuditoria({
                   (evento.actor_id ? "Cuenta histórica" : "Sin usuario identificado")}
               </span>
             </p>
-            <p className="mt-1.5 text-sm text-piedra-500">
+            <p className="mt-1.5 text-base text-piedra-500">
               <span className="text-piedra-500">Campos:</span>{" "}
               {evento.changed_fields.length
                 ? evento.changed_fields.map(etiquetaCampoAuditoria).join(" · ")

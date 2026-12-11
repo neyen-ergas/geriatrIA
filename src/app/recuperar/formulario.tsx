@@ -60,7 +60,7 @@ export function FormularioRecuperacion(): React.ReactElement {
         />
       </div>
       {error && (
-        <p role="alert" className="text-sm text-oxido-700">
+        <p role="alert" className="text-base text-oxido-700">
           {error}
         </p>
       )}

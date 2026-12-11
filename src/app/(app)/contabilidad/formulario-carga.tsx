@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Button, Card, Input, Label, Textarea } from "@/components/ui";
+import { Button, Card, Input, Label, Textarea, Select } from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import { MAX_COMPROBANTE_BYTES, TIPOS_COMPROBANTE } from "@/lib/comprobantes";
 import {
@@ -51,7 +51,7 @@ export function FormularioCarga({
   return (
     <form action={action} className="mt-6 max-w-2xl space-y-4" noValidate>
       {estado.mensaje && (
-        <p role="alert" className="rounded-md bg-oxido-50 p-4 text-sm text-oxido-700">
+        <p role="alert" className="rounded-md bg-oxido-50 p-4 text-base text-oxido-700">
           {estado.mensaje}
         </p>
       )}
@@ -115,7 +115,7 @@ export function FormularioCarga({
               required
               defaultValue={estado.valores.importe}
             />
-            <p className="mt-1 text-sm text-piedra-500">
+            <p className="mt-1 text-base text-piedra-500">
               {modo === "cuota"
                 ? "Confirmá o ajustá el importe sugerido. "
                 : "Podés registrar un pago total o parcial. "}
@@ -127,11 +127,11 @@ export function FormularioCarga({
             <>
               <div>
                 <Label htmlFor="medio">Medio de pago *</Label>
-                <select
+                <Select
                   {...atributos("medio")}
                   required
                   defaultValue={estado.valores.medio}
-                  className="h-10 w-full rounded-md border border-piedra-300 bg-white px-3 text-sm"
+                  className="w-full"
                 >
                   <option value="">Elegí un medio</option>
                   {Object.entries(MEDIOS_PAGO).map(([valor, etiqueta]) => (
@@ -139,7 +139,7 @@ export function FormularioCarga({
                       {etiqueta}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {errorCampo("medio")}
               </div>
               <div>
@@ -164,12 +164,12 @@ export function FormularioCarga({
                     );
                   }}
                 />
-                <p className="mt-1 text-sm text-piedra-500">
+                <p className="mt-1 text-base text-piedra-500">
                   JPG, PNG o PDF, hasta 3 MB. Se guarda de forma privada. Si el envío
                   falla, seleccioná el archivo nuevamente.
                 </p>
                 {errorArchivo && (
-                  <p role="alert" className="mt-1 text-sm text-oxido-700">
+                  <p role="alert" className="mt-1 text-base text-oxido-700">
                     {errorArchivo}
                   </p>
                 )}

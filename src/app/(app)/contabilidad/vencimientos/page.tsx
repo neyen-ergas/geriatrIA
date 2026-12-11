@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Filter } from "lucide-react";
-import { Button, Card, Input, Label } from "@/components/ui";
+import { Button, Card, Input, Label, Select } from "@/components/ui";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
@@ -110,16 +110,16 @@ export default async function VencimientosPage({
               <Label htmlFor="estado" className="text-sm font-bold text-piedra-700">
                 Mostrar
               </Label>
-              <select
+              <Select
                 id="estado"
                 name="estado"
                 defaultValue={vencidas ? "vencidas" : "pendientes"}
                 key={String(vencidas)}
-                className="mt-1.5 h-10 w-full rounded-md border border-piedra-200 bg-white px-3 text-sm font-semibold text-piedra-700 outline-none transition-colors focus:border-casona-500 focus:ring-2 focus:ring-casona-500/20"
+                className="mt-1.5 w-full"
               >
                 <option value="pendientes">Todas con saldo</option>
                 <option value="vencidas">Solo vencidas</option>
-              </select>
+              </Select>
             </div>
             <Button type="submit" size="sm" className="h-10 px-5">
               <Filter className="h-3.5 w-3.5" />

@@ -148,7 +148,7 @@ export default async function ReservarPage({
               <p className="mt-0.5 text-sm font-semibold text-piedra-500">
                 {consulta.telefono}
               </p>
-              <p className="mt-1 text-sm text-piedra-600">
+              <p className="mt-1 text-base text-piedra-600">
                 Consulta del{" "}
                 {new Intl.DateTimeFormat("es-AR", {
                   day: "2-digit",

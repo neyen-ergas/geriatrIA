@@ -63,10 +63,10 @@ export default async function RegistrosPage({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-piedra-950">{config.titulo}</h1>
-          <p className="mt-1 text-sm font-semibold text-piedra-700">
+          <p className="mt-1 text-base font-semibold text-piedra-700">
             {persona.residente.first_name} {persona.residente.last_name}
           </p>
-          <p className="mt-0.5 text-sm text-piedra-500">{config.descripcion}</p>
+          <p className="mt-0.5 text-base text-piedra-500">{config.descripcion}</p>
         </div>
 
         {gestionar && (

@@ -40,7 +40,7 @@ export default async function ArchivarRegistroPage({
       <p className="mt-2 break-words text-piedra-700">
         {persona.residente.first_name} {persona.residente.last_name}
       </p>
-      <p className="my-4 text-sm text-piedra-600">
+      <p className="my-4 text-base text-piedra-600">
         El registro se conservará en Archivados, con el motivo, y quedará solo de
         consulta.
       </p>

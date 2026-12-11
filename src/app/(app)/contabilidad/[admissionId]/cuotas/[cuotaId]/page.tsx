@@ -66,10 +66,10 @@ export default async function DetalleCuotaPage({
           <h1 className="mt-2 text-3xl font-bold text-piedra-950">
             Cuota de {formatearFechaPago(cuota.period, true)}
           </h1>
-          <p className="mt-1 text-sm font-semibold text-piedra-700">
+          <p className="mt-1 text-base font-semibold text-piedra-700">
             {cuenta.residents.last_name}, {cuenta.residents.first_name}
           </p>
-          <p className="mt-0.5 text-sm text-piedra-500">
+          <p className="mt-0.5 text-base text-piedra-500">
             Ingreso {formatearFechaPago(cuenta.admitted_at)}
             {cuenta.discharged_at &&
               ` · Baja ${formatearFechaPago(cuenta.discharged_at)}`}
@@ -141,7 +141,7 @@ export default async function DetalleCuotaPage({
 
       <div className="border-t border-piedra-200/80 pt-6">
         <h2 className="text-lg font-bold text-piedra-900">Movimientos</h2>
-        <p className="mt-1 text-sm text-piedra-500">
+        <p className="mt-1 text-base text-piedra-500">
           Los pagos anulados se conservan y no se descuentan del saldo.
         </p>
         <ListaMovimientos
