@@ -16,6 +16,7 @@ const GRUPOS = [
     titulo: "Más secciones",
     rutas: ["/empleados", "/entrevistas", "/accesos", "/auditoria"],
   },
+  { titulo: "¿Dudas?", rutas: ["/ayuda"] },
 ];
 
 export function esRutaActiva(pathname: string, href: string): boolean {

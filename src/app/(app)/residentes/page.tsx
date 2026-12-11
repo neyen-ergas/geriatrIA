@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccionVacio } from "@/components/accion-vacio";
 import {
   BedDouble,
   CalendarDays,
@@ -283,8 +284,12 @@ function EstadoVacioActivos() {
         Todavía no hay residentes activos
       </h2>
       <p className="mt-1 max-w-sm text-sm text-piedra-500 leading-relaxed">
-        Cuando registremos un ingreso, la persona aparecerá en este listado.
+        Cuando registres un ingreso, la persona aparece en este listado con su cuenta de
+        pagos.
       </p>
+      <SoloGestion>
+        <AccionVacio href="/residentes/nuevo">Registrar el primer ingreso</AccionVacio>
+      </SoloGestion>
     </Card>
   );
 }

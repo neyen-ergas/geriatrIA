@@ -42,7 +42,7 @@ it("un error de permisos falla cerrado y no expone detalles", async () => {
 });
 it("la navegación refleja el reparto acordado y no habilita permisos sin rol", () => {
   for (const rol of ["management", "readonly"] as const) {
-    for (const ruta of ["/", "/admision", "/residentes", "/contabilidad"])
+    for (const ruta of ["/", "/admision", "/residentes", "/contabilidad", "/ayuda"])
       expect(puedeVerSeccion(rol, ruta)).toBe(true);
     for (const ruta of ["/empleados", "/accesos", "/turnos", "/entrevistas"])
       expect(puedeVerSeccion(rol, ruta)).toBe(false);

@@ -46,6 +46,6 @@ it("distingue grupos vacíos de fallidos y permite abrir cada pendiente", async 
   expect(html).toContain("Familia &lt;script&gt;");
   expect(html).toContain('href="/admision/consulta"');
   expect(html).toContain("Mostrando 1 de 1255");
-  expect(html).toContain("No hay registros en este grupo");
+  expect(html).toContain("Nada pendiente por ahora");
   expect(html).toContain("No pudimos cargar este grupo");
 });

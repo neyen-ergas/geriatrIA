@@ -46,3 +46,18 @@ acción existente, conservación de versión, búsqueda y paginación por encima
 de mil filas, cambios de día/año, resúmenes y errores parciales. La suite SQL
 existente verifica versión y turno único. CI ejecuta suite completa, build,
 SQL y concurrencia. No requiere nuevas migraciones ni Docker local.
+
+## Primeros pasos y ayuda
+
+Inicio muestra **Primeros pasos** a quien empieza: dar acceso al equipo
+(Administrador), registrar una consulta y un ingreso (Administrador y Gestión) y
+abrir la ayuda (todos). Cada paso es un enlace a la pantalla correspondiente.
+«Ocultar» lo guarda en el navegador (`localStorage`); desde `/ayuda` se puede
+volver a mostrar. No guarda nada en la base ni cambia permisos.
+
+`/ayuda` está disponible para cualquier sesión válida y figura en la navegación
+(«¿Dudas?» en la barra lateral, «Más» en el celular). Tiene preguntas frecuentes
+y un glosario; el contenido vive en `src/lib/ayuda.ts`.
+
+Las listas vacías de Admisión, Residentes, Pagos y Empleados explican qué falta
+y ofrecen el siguiente paso cuando el perfil puede darlo.

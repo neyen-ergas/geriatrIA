@@ -8,6 +8,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Primeros pasos en Inicio según el perfil, página `/ayuda` con preguntas
+  frecuentes y glosario, y siguiente paso en las listas vacías de Admisión,
+  Residentes, Pagos y Empleados. No requiere migración; ver
+  `docs/inicio-y-reservas.md`.
 - Procedimiento de backup y restauración por residencia: `scripts/backup-residencia.mjs`
   copia roles, esquema, datos, historial de migraciones, políticas y archivos de
   Storage, y los cifra con GnuPG; `scripts/restaurar-residencia.mjs` los restaura
