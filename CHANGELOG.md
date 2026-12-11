@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Cierre de sesión tras 30 minutos sin uso, con aviso a los 25 y mensaje en el
+  ingreso. La actividad se comparte entre pestañas. No requiere migración; ver
+  `docs/autenticacion.md`.
 - Procedimiento de backup y restauración por residencia: `scripts/backup-residencia.mjs`
   copia roles, esquema, datos, historial de migraciones, políticas y archivos de
   Storage, y los cifra con GnuPG; `scripts/restaurar-residencia.mjs` los restaura

@@ -12,7 +12,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; motivo?: string }>;
 }) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -21,7 +21,7 @@ export default async function LoginPage({
     redirect("/");
   }
 
-  const { error } = await searchParams;
+  const { error, motivo } = await searchParams;
   const errorMessage = error ? ERROR_MESSAGES[error] : undefined;
 
   return (
@@ -37,6 +37,15 @@ export default async function LoginPage({
         </Link>
       }
     >
+      {motivo === "inactividad" && !errorMessage && (
+        <p
+          role="status"
+          className="mb-4 rounded-md border border-ocre-300 bg-ocre-50 p-3 text-base text-ocre-950"
+        >
+          Cerramos tu sesión porque pasaron 30 minutos sin uso. Volvé a ingresar para
+          seguir.
+        </p>
+      )}
       <LoginForm errorMessage={errorMessage} />
     </PantallaAcceso>
   );
