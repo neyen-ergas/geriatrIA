@@ -211,6 +211,8 @@ Reglas que se aplican sin excepción:
    las acciones: se invocan por POST contra su propia ruta y no pasan por él.
 2. **Los errores se devuelven, no se lanzan.** Una Server Action devuelve
    `{ error, ok }` y el formulario lo muestra. Lanzar rompe la pantalla.
+   Junto al mensaje va `<BotonRecargar mensaje={…} />`: si el texto pide
+   recargar («Recargá…», «Volvé a cargar…»), ofrece el botón; si no, no muestra nada.
 3. **Cada mutación termina en `revalidatePath()`**, o la pantalla queda mostrando
    datos viejos.
 4. Un módulo `"use server"` solo puede exportar funciones `async`. Las

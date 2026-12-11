@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
@@ -116,6 +117,7 @@ function CamposEntrevista({
           className="rounded-md border border-oxido-200 bg-oxido-50 p-4 text-sm text-oxido-800"
         >
           <p className="font-semibold">{state.error}</p>
+          <BotonRecargar mensaje={state.error} />
         </div>
       )}
 

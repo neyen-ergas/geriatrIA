@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button, Card, Input, Label, Textarea } from "@/components/ui";
@@ -53,6 +54,7 @@ export function FormularioCarga({
       {estado.mensaje && (
         <p role="alert" className="rounded-md bg-oxido-50 p-4 text-sm text-oxido-700">
           {estado.mensaje}
+          <BotonRecargar mensaje={estado.mensaje} />
         </p>
       )}
       <Card className="p-6">

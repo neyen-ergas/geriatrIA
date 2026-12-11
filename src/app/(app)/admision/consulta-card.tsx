@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 
 import { useActionState, useEffect, useState } from "react";
@@ -158,6 +159,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
           {resCancelar.error && (
             <p role="alert" className="mt-2 text-sm text-oxido-600">
               {resCancelar.error}
+              <BotonRecargar mensaje={resCancelar.error} />
             </p>
           )}
         </div>
@@ -210,6 +212,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
           {resAgenda.error && (
             <p role="alert" className="mt-2 text-sm text-oxido-600">
               {resAgenda.error}
+              <BotonRecargar mensaje={resAgenda.error} />
             </p>
           )}
         </form>
@@ -275,6 +278,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
         {resEstado.error && (
           <p role="alert" className="mt-2 text-sm text-oxido-600">
             {resEstado.error}
+            <BotonRecargar mensaje={resEstado.error} />
           </p>
         )}
       </div>
@@ -306,6 +310,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
             {resNotas.error && (
               <span role="alert" className="text-sm text-oxido-600">
                 {resNotas.error}
+                <BotonRecargar mensaje={resNotas.error} />
               </span>
             )}
           </div>

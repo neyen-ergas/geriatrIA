@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 import { useActionState } from "react";
 import { LoaderCircle, LogOut } from "lucide-react";
@@ -42,6 +43,7 @@ export function FormularioBaja({
           className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-sm text-oxido-700"
         >
           {estado.mensaje}
+          <BotonRecargar mensaje={estado.mensaje} />
         </div>
       )}
 

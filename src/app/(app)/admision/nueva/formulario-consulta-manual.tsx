@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { crearConsultaManual, type ResultadoConsultaManual } from "./actions";
@@ -34,6 +35,7 @@ export function FormularioConsultaManual(): React.ReactElement {
           className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-sm text-oxido-800"
         >
           {estado.error}
+          <BotonRecargar mensaje={estado.error} />
         </p>
       )}
       {duplicadoVigente && (

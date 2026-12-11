@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState, useId } from "react";
 import { usePuedeGestionar } from "@/components/permisos";
 import { Button, Label, Textarea } from "@/components/ui";
@@ -33,6 +34,7 @@ export function FormularioAnulacion({
         {estado.error && (
           <p role="alert" id={`${id}-error`} className="text-sm text-oxido-700">
             {estado.error}
+            <BotonRecargar mensaje={estado.error} />
           </p>
         )}
         <fieldset disabled={pendiente || estado.bloqueado} className="space-y-3">

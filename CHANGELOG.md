@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Botón «Volver a cargar la página» junto a los avisos que piden recargar por un
+  cambio simultáneo, en todos los formularios que los muestran. No requiere
+  migración.
 - Procedimiento de backup y restauración por residencia: `scripts/backup-residencia.mjs`
   copia roles, esquema, datos, historial de migraciones, políticas y archivos de
   Storage, y los cifra con GnuPG; `scripts/restaurar-residencia.mjs` los restaura

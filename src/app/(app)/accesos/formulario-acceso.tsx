@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState, useId } from "react";
 import Link from "next/link";
 import { Button, Card, Label } from "@/components/ui";
@@ -108,6 +109,7 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
         {estado.error && (
           <p role="alert" className="mt-3 text-sm text-oxido-700">
             {estado.error}
+            <BotonRecargar mensaje={estado.error} />
           </p>
         )}
         {estado.ok && (

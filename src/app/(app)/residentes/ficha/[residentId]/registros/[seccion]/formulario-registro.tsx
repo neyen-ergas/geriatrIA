@@ -1,4 +1,5 @@
 "use client";
+import { BotonRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
 import { Button, Card, Input, Label } from "@/components/ui";
 import {
@@ -145,6 +146,7 @@ export function FormularioRegistro({
         {estado.mensaje && (
           <p role="alert" className="mt-4 text-sm text-oxido-700">
             {estado.mensaje}
+            <BotonRecargar mensaje={estado.mensaje} />
           </p>
         )}
         <Button type="submit" disabled={pendiente} className="mt-5">
