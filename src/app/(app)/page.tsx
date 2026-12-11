@@ -248,7 +248,7 @@ export default async function InicioPage(): Promise<React.ReactElement> {
           className="rounded-md border border-ocre-400 bg-ocre-100 p-4 text-base text-ocre-950"
         >
           No pudimos verificar si faltan cuotas por crear este mes. Revisá cada cuenta en
-          Contabilidad.
+          Pagos.
         </div>
       ) : cuotasSinCrear.length > 0 ? (
         <section
@@ -278,7 +278,7 @@ export default async function InicioPage(): Promise<React.ReactElement> {
           </ul>
           {cuotasSinCrear.length > 5 && (
             <p className="mt-3 text-sm text-ocre-900">
-              Hay más cuentas por revisar en Contabilidad.
+              Hay más cuentas por revisar en Pagos.
             </p>
           )}
         </section>

@@ -90,7 +90,7 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("mb-1.5 block text-sm font-semibold text-piedra-800", className)}
+      className={cn("mb-1.5 block text-base font-semibold text-piedra-800", className)}
       {...props}
     />
   );
@@ -163,12 +163,12 @@ export function StatCard({
         >
           <Icon className="h-4 w-4" />
         </div>
-        <div className="text-sm font-semibold text-piedra-700">{label}</div>
+        <div className="text-base font-semibold text-piedra-700">{label}</div>
       </div>
       <div className={cn("mt-3 text-3xl font-bold tabular-nums", valueClass)}>
         {value}
       </div>
-      {hint && <div className={cn("mt-1 text-sm", hintClass)}>{hint}</div>}
+      {hint && <div className={cn("mt-1 text-base", hintClass)}>{hint}</div>}
     </Card>
   );
 }
