@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Guía de instalación de una residencia nueva: proyecto de Supabase, migraciones,
+  cuenta del dueño, despliegue en Vercel, correos y primera invitación. Ver
+  `docs/instalacion-residencia.md`. No requiere migración.
 - Primeros pasos en Inicio según el perfil, página `/ayuda` con preguntas
   frecuentes y glosario, y siguiente paso en las listas vacías de Admisión,
   Residentes, Pagos y Empleados. No requiere migración; ver
@@ -98,6 +101,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- `docs/permisos.md` refleja las secciones actuales (Pagos, Turnos, Entrevistas,
+  Auditoría y Ayuda) y el alta de cuentas por invitación desde Accesos.
 - Lectura más cómoda: etiquetas, textos de ayuda, bajadas de página, mensajes de
   error y valores de los indicadores pasan a tamaño base; los desplegables usan el
   componente `Select` con altura táctil. «Cerrar sesión» muestra su texto también
