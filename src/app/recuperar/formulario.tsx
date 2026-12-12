@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Button, Input, Label } from "@/components/ui";
+import { Aviso, Button, Input, Label } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { errorRecuperacion } from "@/lib/recuperacion-contrasena";
 
@@ -46,7 +46,7 @@ export function FormularioRecuperacion(): React.ReactElement {
   }
 
   return (
-    <form onSubmit={enviar} className="mt-5 space-y-4">
+    <form onSubmit={enviar} className="mt-5 space-y-5">
       <div>
         <Label htmlFor="email">Correo electrónico</Label>
         <Input
@@ -55,21 +55,33 @@ export function FormularioRecuperacion(): React.ReactElement {
           type="email"
           autoComplete="email"
           required
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           maxLength={254}
           disabled={enviando || espera > 0}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "recuperar-error" : undefined}
+          className="min-h-12 text-lg"
         />
       </div>
       {error && (
-        <p role="alert" className="text-base text-oxido-700">
-          {error}
-        </p>
+        <div id="recuperar-error">
+          <Aviso tono="error" titulo={error} />
+        </div>
       )}
       {mensaje && (
-        <p role="status" className="text-sm text-casona-700">
+        <Aviso tono="exito" titulo="Pedido enviado">
           {mensaje}
-        </p>
+        </Aviso>
       )}
-      <Button type="submit" disabled={enviando || espera > 0} className="w-full">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={enviando || espera > 0}
+        className="w-full text-lg tabular-nums"
+      >
         {enviando
           ? "Enviando…"
           : espera > 0

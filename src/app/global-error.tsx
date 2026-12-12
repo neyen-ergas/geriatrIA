@@ -1,6 +1,7 @@
 "use client";
 
 import "./globals.css";
+import { clasesBoton } from "@/components/ui";
 
 /**
  * Reemplaza al layout raíz cuando falla el propio layout, por ejemplo si no
@@ -13,22 +14,22 @@ export default function ErrorGlobal(_props: {
   return (
     <html lang="es-AR">
       <body className="antialiased font-sans">
-        <main className="flex min-h-screen items-center justify-center px-4 py-12">
+        <main className="flex min-h-dvh items-center justify-center bg-piedra-100 px-4 py-12">
           <div
             role="alert"
-            className="w-full max-w-md rounded-md border border-piedra-200/80 bg-white p-8 text-center"
+            className="w-full max-w-md rounded-md border border-piedra-200 bg-white p-6 text-center sm:p-8"
           >
-            <h1 className="text-2xl font-bold text-piedra-950">
+            <h1 className="text-2xl font-bold break-words text-piedra-950">
               No pudimos cargar geriatrIA
             </h1>
-            <p className="my-3 text-base leading-relaxed text-piedra-500">
+            <p className="my-3 text-base leading-relaxed text-piedra-700">
               Volvé a cargar la página. Si el problema continúa, intentá más tarde o
               contactá al responsable.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-casona-700 px-4 text-sm font-medium text-white hover:bg-casona-800"
+              className={clasesBoton("primary", "lg", "mt-4 w-full")}
             >
               Volver a cargar
             </button>

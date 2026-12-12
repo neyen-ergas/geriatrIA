@@ -9,7 +9,7 @@ export default function SinAcceso() {
       bajada="Pedile al Administrador de la residencia que revise tu perfil y habilite los permisos que necesitás."
     >
       <form action={logout}>
-        <Button type="submit" variant="outline" className="w-full">
+        <Button type="submit" variant="outline" size="lg" className="w-full">
           Cerrar sesión
         </Button>
       </form>
