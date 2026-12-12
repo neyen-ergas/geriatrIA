@@ -1,16 +1,16 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Input, Label } from "@/components/ui";
+import { Aviso, Button, Input, Label } from "@/components/ui";
 import { cambiarContrasena } from "./actions";
 
 export function FormularioCambioContrasena(): React.ReactElement {
   const [estado, accion, pendiente] = useActionState(cambiarContrasena, {});
   if (estado.actualizada) {
     return (
-      <p role="status" className="text-base text-casona-700">
-        Listo, tu contraseña cambió. La próxima vez entrás con la nueva.
-      </p>
+      <Aviso tono="exito" titulo="Listo, tu contraseña cambió.">
+        La próxima vez entrás con la nueva.
+      </Aviso>
     );
   }
   return (
@@ -40,7 +40,7 @@ export function FormularioCambioContrasena(): React.ReactElement {
           disabled={pendiente}
           aria-describedby="contrasena-ayuda"
         />
-        <p id="contrasena-ayuda" className="mt-1 text-base text-piedra-500">
+        <p id="contrasena-ayuda" className="mt-1.5 text-base text-piedra-600">
           Al menos 12 caracteres. Puede ser una frase que recuerdes fácil.
         </p>
       </div>
@@ -58,11 +58,11 @@ export function FormularioCambioContrasena(): React.ReactElement {
         />
       </div>
       {estado.error && (
-        <p role="alert" className="text-base text-oxido-700">
+        <Aviso tono="error" titulo="No pudimos cambiar la contraseña">
           {estado.error}
-        </p>
+        </Aviso>
       )}
-      <Button type="submit" disabled={pendiente}>
+      <Button type="submit" size="lg" disabled={pendiente} className="w-full sm:w-auto">
         {pendiente ? "Guardando…" : "Cambiar contraseña"}
       </Button>
     </form>
