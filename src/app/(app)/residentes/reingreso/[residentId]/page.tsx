@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, History } from "lucide-react";
+import { History } from "lucide-react";
 import { requerirSesion } from "@/lib/auth";
-import { Badge, Card } from "@/components/ui";
+import { Badge, Card, EncabezadoPagina } from "@/components/ui";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { obtenerResidenteParaReingreso } from "@/lib/residentes-datos";
 import { reingresarResidente } from "./actions";
@@ -41,33 +40,28 @@ export default async function ReingresoResidentePage({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link
-        href="/residentes?estado=bajas"
-        className="inline-flex items-center gap-2 text-sm font-medium text-piedra-500 hover:text-piedra-800"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Volver al historial
-      </Link>
-
-      <h1 className="mt-5 text-3xl font-bold text-piedra-950">
-        Reingresar a {nombreCompleto}
-      </h1>
-      <p className="mt-1 text-base text-piedra-700">
-        Se creará una estadía nueva sobre la ficha que ya existe.
-      </p>
+      <EncabezadoPagina
+        volver={{ href: "/residentes?estado=bajas", texto: "Volver al historial" }}
+        titulo={<>Reingresar a {nombreCompleto}</>}
+        bajada={<>Se creará una estadía nueva sobre la ficha que ya existe.</>}
+      />
 
       <Card className="mt-6 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="font-semibold text-piedra-900">{nombreCompleto}</div>
-            <div className="mt-1 text-sm text-piedra-500">DNI {datos.resident.dni}</div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="break-words text-lg font-bold text-piedra-950">
+              {nombreCompleto}
+            </div>
+            <div className="mt-1 text-base text-piedra-700 tabular-nums">
+              DNI {datos.resident.dni}
+            </div>
           </div>
-          <Badge className="border-piedra-200 bg-piedra-50 text-piedra-700">
-            <History className="h-3.5 w-3.5" />
+          <Badge className="border-piedra-300 bg-piedra-50 text-piedra-800 tabular-nums">
+            <History className="h-4 w-4" aria-hidden="true" />
             Última baja {formatearFecha(datos.lastAdmission.dischargedAt)}
           </Badge>
         </div>
-        <p className="mt-4 text-sm text-piedra-600">
+        <p className="mt-4 text-base text-piedra-700 tabular-nums">
           Estadía anterior: {formatearFecha(datos.lastAdmission.admittedAt)} a{" "}
           {formatearFecha(datos.lastAdmission.dischargedAt)} · Habitación{" "}
           {datos.lastAdmission.room || "sin asignar"}.

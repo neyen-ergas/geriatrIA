@@ -1,21 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AccionVacio } from "@/components/accion-vacio";
 import {
   BedDouble,
   CalendarDays,
-  CheckCircle2,
   History,
   LogOut,
   Pencil,
   Plus,
   RotateCcw,
-  TriangleAlert,
+  Search,
   UsersRound,
 } from "lucide-react";
 import { requerirSesion } from "@/lib/auth";
 import { SoloGestion } from "@/components/permisos";
-import { Avatar, Badge, Card } from "@/components/ui";
+import {
+  Aviso,
+  Avatar,
+  Badge,
+  BotonEnlace,
+  Button,
+  Card,
+  CLASES_ENLACE,
+  EncabezadoPagina,
+  EstadoVacio,
+  Input,
+  Label,
+  clasesBoton,
+} from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { paginaListado } from "@/lib/paginacion";
 import { enlaceResidentes } from "@/lib/paginacion-residentes";
@@ -89,122 +101,109 @@ export default async function ResidentesPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-piedra-950">Residentes</h1>
-          <p className="mt-1 text-base text-piedra-700">
-            Ingresos vigentes e historial de estadías finalizadas.
-          </p>
-        </div>
-        <SoloGestion>
-          <Link
-            href="/residentes/nuevo"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-casona-700 px-4 text-sm font-bold text-white transition-colors hover:bg-casona-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900 focus-visible:ring-offset-2"
-          >
-            <Plus className="h-4 w-4 text-casona-400" />
-            Nuevo ingreso
-          </Link>
-        </SoloGestion>
-      </div>
+      <EncabezadoPagina
+        titulo="Residentes"
+        bajada="Ingresos vigentes e historial de estadías finalizadas."
+        acciones={
+          <SoloGestion>
+            <BotonEnlace href="/residentes/nuevo">
+              <Plus className="h-5 w-5" aria-hidden="true" />
+              Nuevo ingreso
+            </BotonEnlace>
+          </SoloGestion>
+        }
+      />
 
       {creado && (
-        <MensajeExito
-          titulo="Ingreso registrado correctamente"
-          descripcion="La persona ya cuenta con su estadía activa y ficha clínica disponible."
-        />
+        <Aviso tono="exito" titulo="Ingreso registrado correctamente">
+          La persona ya cuenta con su estadía activa y ficha clínica disponible.
+        </Aviso>
       )}
       {actualizado && (
-        <MensajeExito
-          titulo="Estadía actualizada"
-          descripcion="Los cambios en las condiciones del ingreso quedaron guardados."
-        />
+        <Aviso tono="exito" titulo="Estadía actualizada">
+          Los cambios en las condiciones del ingreso quedaron guardados.
+        </Aviso>
       )}
       {baja && (
-        <MensajeExito
-          titulo="Baja registrada"
-          descripcion="La estadía finalizó. El historial permanece disponible para consulta."
-        />
+        <Aviso tono="exito" titulo="Baja registrada">
+          La estadía finalizó. El historial permanece disponible para consulta.
+        </Aviso>
       )}
       {reingreso && (
-        <MensajeExito
-          titulo="Reingreso confirmado"
-          descripcion="La persona vuelve a figurar con estadía activa."
-        />
+        <Aviso tono="exito" titulo="Reingreso confirmado">
+          La persona vuelve a figurar con estadía activa.
+        </Aviso>
       )}
 
-      {/* Navegación segmentada tipo control de píldora */}
-      <div>
-        <nav
-          aria-label="Estado de los residentes"
-          className="inline-flex rounded-md bg-piedra-200/70 p-1 text-sm font-semibold shadow-inner"
+      <nav
+        aria-label="Estado de los residentes"
+        className="inline-flex gap-1 rounded-md border border-piedra-200 bg-white p-1 text-base font-semibold"
+      >
+        <Link
+          href={enlaceResidentes(1, false, busqueda)}
+          aria-current={!mostrarBajas ? "page" : undefined}
+          className={claseFiltro(!mostrarBajas)}
         >
-          <Link
-            href={enlaceResidentes(1, false, busqueda)}
-            aria-current={!mostrarBajas ? "page" : undefined}
-            className={`rounded-md px-4 py-2 transition-colors ${
-              !mostrarBajas
-                ? "bg-white text-piedra-900 font-bold"
-                : "text-piedra-600 hover:text-piedra-900"
-            }`}
-          >
-            Activos
-          </Link>
-          <Link
-            href={enlaceResidentes(1, true, busqueda)}
-            aria-current={mostrarBajas ? "page" : undefined}
-            className={`rounded-md px-4 py-2 transition-colors ${
-              mostrarBajas
-                ? "bg-white text-piedra-900 font-bold"
-                : "text-piedra-600 hover:text-piedra-900"
-            }`}
-          >
-            Bajas
-          </Link>
-        </nav>
-      </div>
+          Activos
+        </Link>
+        <Link
+          href={enlaceResidentes(1, true, busqueda)}
+          aria-current={mostrarBajas ? "page" : undefined}
+          className={claseFiltro(mostrarBajas)}
+        >
+          Bajas
+        </Link>
+      </nav>
 
       <form
         action="/residentes"
-        className="flex flex-wrap items-end gap-2 rounded-md border border-piedra-200 bg-white p-3"
+        role="search"
+        aria-label="Buscar residentes"
+        className="flex flex-wrap items-end gap-2 rounded-md border border-piedra-200 bg-white p-4"
       >
         {mostrarBajas && <input type="hidden" name="estado" value="bajas" />}
-        <label className="flex-1 text-sm font-semibold text-piedra-700">
-          Buscar residente por nombre, apellido o DNI
-          <input
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+          <Label htmlFor="buscar-residente">
+            Buscar residente por nombre, apellido o DNI
+          </Label>
+          <Input
+            id="buscar-residente"
             name="buscar"
+            type="search"
             maxLength={80}
             defaultValue={busqueda}
             placeholder="Ej.: Lucero o 7803903"
-            className="mt-1 block h-10 w-full min-w-0 rounded-md border border-piedra-300 px-3 text-sm"
           />
-        </label>
-        <button
-          type="submit"
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-casona-700 px-4 text-sm font-semibold text-white"
-        >
+        </div>
+        <Button type="submit" variant="outline" className="grow sm:grow-0">
+          <Search className="h-5 w-5" aria-hidden="true" />
           Buscar
-        </button>
+        </Button>
         {busqueda && (
           <Link
             href={enlaceResidentes(1, mostrarBajas)}
-            className="px-2 py-2 text-sm font-semibold text-casona-800 underline"
+            className={cn(
+              CLASES_ENLACE,
+              "inline-flex min-h-11 items-center px-2 text-base",
+            )}
           >
             Limpiar
           </Link>
         )}
       </form>
 
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-semibold text-piedra-800">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold text-piedra-950">
           {mostrarBajas ? "Historial de bajas" : "Residentes activos"}
         </h2>
         {!errorCarga && (
           <Badge
-            className={
+            className={cn(
+              "tabular-nums",
               mostrarBajas
-                ? "border-piedra-200 bg-piedra-50 text-piedra-600"
-                : "border-casona-200 bg-casona-50 text-casona-700"
-            }
+                ? "border-piedra-200 bg-piedra-50 text-piedra-700"
+                : "border-casona-200 bg-casona-50 text-casona-800",
+            )}
           >
             {cantidad} {cantidad === 1 ? "registro" : "registros"}
           </Badge>
@@ -212,19 +211,54 @@ export default async function ResidentesPage({
       </div>
 
       {errorCarga ? (
-        <ErrorCarga />
+        <Aviso tono="error" titulo="No pudimos cargar los residentes">
+          Intentá nuevamente. Si el problema continúa, contactá al equipo para que lo
+          revise.
+        </Aviso>
       ) : busqueda && cantidad === 0 ? (
-        <Card className="p-8 text-center text-sm text-piedra-600">
-          No encontramos residentes para “{busqueda}”. Probá con otro nombre o DNI.
-        </Card>
+        <EstadoVacio
+          icono={Search}
+          titulo={`No encontramos residentes para “${busqueda}”`}
+          accion={
+            <BotonEnlace href={enlaceResidentes(1, mostrarBajas)} variant="outline">
+              Limpiar la búsqueda
+            </BotonEnlace>
+          }
+        >
+          Probá con otro nombre o DNI.
+        </EstadoVacio>
       ) : mostrarBajas ? (
         residentesDadosDeBaja.length === 0 ? (
-          <EstadoVacioBajas />
+          <EstadoVacio
+            icono={History}
+            titulo="Todavía no hay bajas registradas"
+            accion={
+              <BotonEnlace href={enlaceResidentes(1, false)} variant="outline">
+                Ver residentes activos
+              </BotonEnlace>
+            }
+          >
+            Los ingresos finalizados aparecerán acá sin perder su historial.
+          </EstadoVacio>
         ) : (
           <TablaBajas residentes={residentesDadosDeBaja} />
         )
       ) : residentesActivos.length === 0 ? (
-        <EstadoVacioActivos />
+        <EstadoVacio
+          icono={UsersRound}
+          titulo="Todavía no hay residentes activos"
+          accion={
+            <SoloGestion>
+              <BotonEnlace href="/residentes/nuevo" variant="outline">
+                <Plus className="h-5 w-5" aria-hidden="true" />
+                Registrar el primer ingreso
+              </BotonEnlace>
+            </SoloGestion>
+          }
+        >
+          Cuando registres un ingreso, la persona aparece en este listado con su cuenta de
+          pagos.
+        </EstadoVacio>
       ) : (
         <TablaActivos residentes={residentesActivos} />
       )}
@@ -241,81 +275,43 @@ export default async function ResidentesPage({
   );
 }
 
-function MensajeExito({ titulo, descripcion }: { titulo: string; descripcion: string }) {
-  return (
-    <Card className="mt-6 flex items-start gap-3.5 border-casona-200/80 bg-casona-50/80 p-4.5">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-casona-100 text-casona-700">
-        <CheckCircle2 className="h-5 w-5" />
-      </div>
-      <div>
-        <h2 className="text-sm font-bold text-casona-900">{titulo}</h2>
-        <p className="mt-0.5 text-sm text-casona-700 leading-relaxed">{descripcion}</p>
-      </div>
-    </Card>
+/** Filtro segmentado: el activo va en ocre, como todo "estás acá". */
+function claseFiltro(activo: boolean): string {
+  return cn(
+    "inline-flex min-h-11 items-center rounded-md px-5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700",
+    activo
+      ? "bg-ocre-300 text-casona-950"
+      : "text-piedra-700 hover:bg-piedra-100 hover:text-piedra-950",
   );
 }
 
-function ErrorCarga() {
+/** Nombre del residente: enlace a su ficha, con área táctil cómoda. */
+function EnlaceFicha({ id, nombre }: { id: string; nombre: string }) {
   return (
-    <Card className="mt-4 flex items-start gap-3.5 border-oxido-200/80 bg-oxido-50/80 p-5">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-oxido-100 text-oxido-600">
-        <TriangleAlert className="h-5 w-5" />
-      </div>
-      <div>
-        <h2 className="text-sm font-bold text-oxido-900">
-          No pudimos cargar los residentes
-        </h2>
-        <p className="mt-0.5 text-sm text-oxido-700 leading-relaxed">
-          Intentá nuevamente. Si el problema continúa, contactá al equipo para que lo
-          revise.
-        </p>
-      </div>
-    </Card>
+    <Link
+      href={`/residentes/ficha/${id}`}
+      className={cn(
+        CLASES_ENLACE,
+        "inline-flex min-h-11 items-center break-words text-lg",
+      )}
+    >
+      {nombre}
+    </Link>
   );
 }
 
-function EstadoVacioActivos() {
-  return (
-    <Card className="mt-4 flex min-h-56 flex-col items-center justify-center p-8 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-md bg-piedra-100/80 text-piedra-500">
-        <UsersRound className="h-6 w-6" />
-      </div>
-      <h2 className="mt-4 text-base font-bold text-piedra-800">
-        Todavía no hay residentes activos
-      </h2>
-      <p className="mt-1 max-w-sm text-sm text-piedra-500 leading-relaxed">
-        Cuando registres un ingreso, la persona aparece en este listado con su cuenta de
-        pagos.
-      </p>
-      <SoloGestion>
-        <AccionVacio href="/residentes/nuevo">Registrar el primer ingreso</AccionVacio>
-      </SoloGestion>
-    </Card>
-  );
-}
-
-function EstadoVacioBajas() {
-  return (
-    <Card className="mt-4 flex min-h-56 flex-col items-center justify-center p-8 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-md bg-piedra-100/80 text-piedra-500">
-        <History className="h-6 w-6" />
-      </div>
-      <h2 className="mt-4 text-base font-bold text-piedra-800">
-        Todavía no hay bajas registradas
-      </h2>
-      <p className="mt-1 max-w-sm text-sm text-piedra-500 leading-relaxed">
-        Los ingresos finalizados aparecerán acá sin perder su historial.
-      </p>
-    </Card>
-  );
-}
+const CLASE_BAJA = clasesBoton(
+  "outline",
+  "md",
+  "border-oxido-200 text-oxido-800 hover:border-oxido-300 hover:bg-oxido-50 focus-visible:ring-oxido-700",
+);
 
 function TablaActivos({ residentes }: { residentes: ResidenteActivo[] }) {
   return (
-    <Card className="mt-4 overflow-hidden">
+    <Card className="overflow-hidden">
       {/* Vista móvil tipo tarjeta para pantallas chicas (< md) */}
       <ul
-        className="block divide-y divide-piedra-100 md:hidden"
+        className="block divide-y divide-piedra-200 md:hidden"
         aria-label="Listado de residentes activos"
       >
         {residentes.map(({ admissionId, admittedAt, room, resident }) => {
@@ -323,58 +319,53 @@ function TablaActivos({ residentes }: { residentes: ResidenteActivo[] }) {
 
           return (
             <li key={admissionId} className="space-y-3 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <Avatar nombre={nombreCompleto} colorClass="bg-casona-600" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3">
+                  <Avatar
+                    nombre={nombreCompleto}
+                    colorClass="bg-casona-600"
+                    className="mt-0.5"
+                  />
                   <div className="min-w-0 flex-1">
-                    <Link
-                      href={`/residentes/ficha/${resident.id}`}
-                      className="block truncate font-semibold text-cobalto-800 underline underline-offset-2 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900"
-                    >
-                      {nombreCompleto}
-                    </Link>
-                    <div className="text-sm text-piedra-500">DNI {resident.dni}</div>
+                    <EnlaceFicha id={resident.id} nombre={nombreCompleto} />
+                    <div className="text-base text-piedra-600 tabular-nums">
+                      DNI {resident.dni}
+                    </div>
                   </div>
                 </div>
                 <Habitacion room={room} />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 rounded-md bg-piedra-50 p-2.5 text-sm text-piedra-600">
+              <dl className="grid grid-cols-2 gap-3 rounded-md bg-piedra-50 p-3 text-base">
                 <div>
-                  <span className="block text-piedra-500">Nacimiento</span>
-                  <span className="font-medium text-piedra-700">
+                  <dt className="text-piedra-600">Nacimiento</dt>
+                  <dd className="font-semibold text-piedra-900 tabular-nums">
                     {formatearFecha(resident.birth_date)}
-                  </span>
+                  </dd>
                 </div>
                 <div>
-                  <span className="block text-piedra-500">Ingreso</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-piedra-700">
-                    <CalendarDays className="h-3.5 w-3.5 text-piedra-500" />
+                  <dt className="text-piedra-600">Ingreso</dt>
+                  <dd className="font-semibold text-piedra-900 tabular-nums">
                     {formatearFecha(admittedAt)}
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
-              <div className="flex items-center gap-2 border-t border-piedra-100 pt-2">
-                <SoloGestion>
+              <SoloGestion>
+                <div className="flex flex-wrap gap-2 [&>*]:grow">
                   <Link
                     href={`/residentes/${admissionId}/editar`}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-piedra-600 transition-colors hover:bg-piedra-100 hover:text-piedra-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900"
+                    className={clasesBoton("outline")}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-5 w-5" aria-hidden="true" />
                     Editar
                   </Link>
-                </SoloGestion>
-                <SoloGestion>
-                  <Link
-                    href={`/residentes/${admissionId}/baja`}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-oxido-600 transition-colors hover:bg-oxido-50 hover:text-oxido-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oxido-600"
-                  >
-                    <LogOut className="h-4 w-4" />
+                  <Link href={`/residentes/${admissionId}/baja`} className={CLASE_BAJA}>
+                    <LogOut className="h-5 w-5" aria-hidden="true" />
                     Dar de baja
                   </Link>
-                </SoloGestion>
-              </div>
+                </div>
+              </SoloGestion>
             </li>
           );
         })}
@@ -382,9 +373,9 @@ function TablaActivos({ residentes }: { residentes: ResidenteActivo[] }) {
 
       {/* Vista de tabla tradicional para pantallas medianas y grandes (>= md) */}
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[940px] text-left text-sm">
+        <table className="w-full min-w-[940px] text-left text-base">
           <caption className="sr-only">Listado de residentes activos</caption>
-          <thead className="border-b border-piedra-200 bg-piedra-50 text-sm text-piedra-500">
+          <thead className="border-b border-piedra-200 bg-piedra-50 text-sm text-piedra-700">
             <tr>
               <th scope="col" className="px-5 py-3 font-semibold">
                 Residente
@@ -403,61 +394,57 @@ function TablaActivos({ residentes }: { residentes: ResidenteActivo[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-piedra-100">
+          <tbody className="divide-y divide-piedra-200">
             {residentes.map(({ admissionId, admittedAt, room, resident }) => {
               const nombreCompleto = `${resident.first_name} ${resident.last_name}`;
 
               return (
-                <tr key={admissionId} className="hover:bg-piedra-50/70">
-                  <td className="px-5 py-4">
+                <tr key={admissionId} className="hover:bg-piedra-50">
+                  <td className="px-5 py-3">
                     <div className="flex items-center gap-3">
                       <Avatar nombre={nombreCompleto} colorClass="bg-casona-600" />
-                      <div>
-                        <Link
-                          href={`/residentes/ficha/${resident.id}`}
-                          className="font-semibold text-cobalto-800 underline underline-offset-2 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900"
-                        >
-                          {nombreCompleto}
-                        </Link>
-                        <div className="mt-0.5 text-sm text-piedra-500">
+                      <div className="min-w-0">
+                        <EnlaceFicha id={resident.id} nombre={nombreCompleto} />
+                        <div className="text-base text-piedra-600 tabular-nums">
                           DNI {resident.dni}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-piedra-600">
+                  <td className="px-5 py-3 text-piedra-800 tabular-nums">
                     {formatearFecha(resident.birth_date)}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3">
                     <Habitacion room={room} />
                   </td>
-                  <td className="px-5 py-4 text-piedra-600">
+                  <td className="px-5 py-3 text-piedra-800 tabular-nums">
                     <span className="inline-flex items-center gap-1.5">
-                      <CalendarDays className="h-4 w-4 text-piedra-500" />
+                      <CalendarDays
+                        className="h-4 w-4 text-piedra-600"
+                        aria-hidden="true"
+                      />
                       {formatearFecha(admittedAt)}
                     </span>
                   </td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-1">
-                      <SoloGestion>
+                  <td className="px-5 py-3">
+                    <SoloGestion>
+                      <div className="flex items-center gap-2">
                         <Link
                           href={`/residentes/${admissionId}/editar`}
-                          className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-piedra-600 transition-colors hover:bg-piedra-100 hover:text-piedra-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900"
+                          className={clasesBoton("outline")}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
                           Editar
                         </Link>
-                      </SoloGestion>
-                      <SoloGestion>
                         <Link
                           href={`/residentes/${admissionId}/baja`}
-                          className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-oxido-600 transition-colors hover:bg-oxido-50 hover:text-oxido-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oxido-600"
+                          className={CLASE_BAJA}
                         >
-                          <LogOut className="h-4 w-4" />
+                          <LogOut className="h-4 w-4" aria-hidden="true" />
                           Dar de baja
                         </Link>
-                      </SoloGestion>
-                    </div>
+                      </div>
+                    </SoloGestion>
                   </td>
                 </tr>
               );
@@ -471,10 +458,10 @@ function TablaActivos({ residentes }: { residentes: ResidenteActivo[] }) {
 
 function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
   return (
-    <Card className="mt-4 overflow-hidden">
+    <Card className="overflow-hidden">
       {/* Vista móvil tipo tarjeta para pantallas chicas (< md) */}
       <ul
-        className="block divide-y divide-piedra-100 md:hidden"
+        className="block divide-y divide-piedra-200 md:hidden"
         aria-label="Historial de bajas de residentes"
       >
         {residentes.map(
@@ -491,58 +478,52 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
 
             return (
               <li key={admissionId} className="space-y-3 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Avatar nombre={nombreCompleto} />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Avatar nombre={nombreCompleto} className="mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/residentes/ficha/${resident.id}`}
-                        className="block truncate font-semibold text-cobalto-800 underline underline-offset-2 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900"
-                      >
-                        {nombreCompleto}
-                      </Link>
-                      <div className="text-sm text-piedra-500">DNI {resident.dni}</div>
+                      <EnlaceFicha id={resident.id} nombre={nombreCompleto} />
+                      <div className="text-base text-piedra-600 tabular-nums">
+                        DNI {resident.dni}
+                      </div>
                     </div>
                   </div>
                   <Habitacion room={room} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 rounded-md bg-piedra-50 p-2.5 text-sm text-piedra-600">
+                <dl className="grid grid-cols-2 gap-3 rounded-md bg-piedra-50 p-3 text-base">
                   <div>
-                    <span className="block text-piedra-500">Ingreso</span>
-                    <span className="font-medium text-piedra-700">
+                    <dt className="text-piedra-600">Ingreso</dt>
+                    <dd className="font-semibold text-piedra-900 tabular-nums">
                       {formatearFecha(admittedAt)}
-                    </span>
+                    </dd>
                   </div>
                   <div>
-                    <span className="block text-piedra-500">Baja</span>
-                    <span className="font-medium text-piedra-700">
+                    <dt className="text-piedra-600">Baja</dt>
+                    <dd className="font-semibold text-piedra-900 tabular-nums">
                       {formatearFecha(dischargedAt)}
-                    </span>
+                    </dd>
                   </div>
-                </div>
-
-                {dischargeReason && (
-                  <div className="text-sm text-piedra-600">
-                    <span className="block text-piedra-500">Motivo:</span>
-                    <p className="mt-0.5 whitespace-normal break-words">
-                      {dischargeReason}
-                    </p>
-                  </div>
-                )}
+                  {dischargeReason && (
+                    <div className="col-span-2">
+                      <dt className="text-piedra-600">Motivo</dt>
+                      <dd className="whitespace-normal break-words text-piedra-900">
+                        {dischargeReason}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
 
                 {canBeReadmitted && (
-                  <div className="border-t border-piedra-100 pt-2">
-                    <SoloGestion>
-                      <Link
-                        href={`/residentes/reingreso/${resident.id}`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-casona-700 transition-colors hover:bg-casona-50 hover:text-casona-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
-                      >
-                        <RotateCcw className="h-4 w-4" />
-                        Reingresar
-                      </Link>
-                    </SoloGestion>
-                  </div>
+                  <SoloGestion>
+                    <Link
+                      href={`/residentes/reingreso/${resident.id}`}
+                      className={clasesBoton("outline", "md", "w-full")}
+                    >
+                      <RotateCcw className="h-5 w-5" aria-hidden="true" />
+                      Reingresar
+                    </Link>
+                  </SoloGestion>
                 )}
               </li>
             );
@@ -552,9 +533,9 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
 
       {/* Vista de tabla tradicional para pantallas medianas y grandes (>= md) */}
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[1040px] text-left text-sm">
+        <table className="w-full min-w-[1040px] text-left text-base">
           <caption className="sr-only">Historial de bajas de residentes</caption>
-          <thead className="border-b border-piedra-200 bg-piedra-50 text-sm text-piedra-500">
+          <thead className="border-b border-piedra-200 bg-piedra-50 text-sm text-piedra-700">
             <tr>
               <th scope="col" className="px-5 py-3 font-semibold">
                 Residente
@@ -576,7 +557,7 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-piedra-100">
+          <tbody className="divide-y divide-piedra-200">
             {residentes.map(
               ({
                 admissionId,
@@ -590,48 +571,48 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
                 const nombreCompleto = `${resident.first_name} ${resident.last_name}`;
 
                 return (
-                  <tr key={admissionId} className="hover:bg-piedra-50/70">
-                    <td className="px-5 py-4">
+                  <tr key={admissionId} className="hover:bg-piedra-50">
+                    <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar nombre={nombreCompleto} />
-                        <div>
-                          <Link
-                            href={`/residentes/ficha/${resident.id}`}
-                            className="font-semibold text-cobalto-800 underline underline-offset-2 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra-900"
-                          >
-                            {nombreCompleto}
-                          </Link>
-                          <div className="mt-0.5 text-sm text-piedra-500">
+                        <div className="min-w-0">
+                          <EnlaceFicha id={resident.id} nombre={nombreCompleto} />
+                          <div className="text-base text-piedra-600 tabular-nums">
                             DNI {resident.dni}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-3">
                       <Habitacion room={room} />
                     </td>
-                    <td className="px-5 py-4 text-piedra-600">
+                    <td className="px-5 py-3 text-piedra-800 tabular-nums">
                       {formatearFecha(admittedAt)}
                     </td>
-                    <td className="px-5 py-4 font-medium text-piedra-700">
+                    <td className="px-5 py-3 font-semibold text-piedra-900 tabular-nums">
                       {formatearFecha(dischargedAt)}
                     </td>
-                    <td className="max-w-sm whitespace-normal px-5 py-4 text-piedra-600">
-                      {dischargeReason || "Sin motivo registrado"}
+                    <td className="max-w-sm whitespace-normal break-words px-5 py-3 text-piedra-800">
+                      {dischargeReason || (
+                        <span className="text-piedra-600">Sin motivo registrado</span>
+                      )}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-3">
                       {canBeReadmitted ? (
                         <SoloGestion>
                           <Link
                             href={`/residentes/reingreso/${resident.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-casona-700 transition-colors hover:bg-casona-50 hover:text-casona-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
+                            className={clasesBoton("outline")}
                           >
-                            <RotateCcw className="h-4 w-4" />
+                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
                             Reingresar
                           </Link>
                         </SoloGestion>
                       ) : (
-                        <span className="text-sm text-piedra-500">—</span>
+                        <span className="text-piedra-600">
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">Sin acciones disponibles</span>
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -648,13 +629,14 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
 function Habitacion({ room }: { room: string | null }) {
   return (
     <Badge
-      className={
+      className={cn(
+        "shrink-0",
         room
-          ? "border-cobalto-200 bg-cobalto-50 text-cobalto-700"
-          : "border-ocre-200 bg-ocre-50 text-ocre-700"
-      }
+          ? "border-cobalto-200 bg-cobalto-50 text-cobalto-800"
+          : "border-ocre-400 bg-ocre-100 text-ocre-950",
+      )}
     >
-      <BedDouble className="h-3.5 w-3.5" />
+      <BedDouble className="h-4 w-4" aria-hidden="true" />
       {room || "Sin asignar"}
     </Badge>
   );

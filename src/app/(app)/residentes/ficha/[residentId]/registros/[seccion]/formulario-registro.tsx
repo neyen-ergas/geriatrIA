@@ -1,7 +1,7 @@
 "use client";
-import { BotonRecargar } from "@/components/boton-recargar";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
-import { Button, Card, Input, Label, Select } from "@/components/ui";
+import { Aviso, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
 import {
   camposRegistro,
   type EstadoRegistro,
@@ -31,21 +31,27 @@ export function FormularioRegistro({
     : guardarRegistro.bind(null, residenteId, seccion, registroId, version);
   const [estado, enviar, pendiente] = useActionState(accion, inicial);
   return (
-    <Card className="mt-5 p-5">
+    <Card className="mt-6 p-5 sm:p-6">
       <form action={enviar}>
         <fieldset disabled={pendiente} className="space-y-4">
           <legend className="sr-only">Datos del registro</legend>
           {archivar ? (
             <div>
               <Label htmlFor="motivo">Motivo del archivo</Label>
-              <textarea
+              <Textarea
                 id="motivo"
                 name="motivo"
                 required
                 rows={3}
                 defaultValue={estado.valores.motivo}
-                className="w-full rounded-md border border-piedra-300 p-3 text-sm"
+                aria-invalid={!!estado.errores.motivo}
+                aria-describedby={estado.errores.motivo ? "motivo-error" : undefined}
               />
+              {estado.errores.motivo && (
+                <p id="motivo-error" className="mt-1.5 text-base text-oxido-700">
+                  {estado.errores.motivo}
+                </p>
+              )}
             </div>
           ) : (
             <>
@@ -64,7 +70,7 @@ export function FormularioRegistro({
                       {campo.opcional ? " (opcional)" : ""}
                     </Label>
                     {campo.tipo === "textarea" ? (
-                      <textarea
+                      <Textarea
                         id={campo.nombre}
                         name={campo.nombre}
                         required={!campo.opcional}
@@ -76,7 +82,6 @@ export function FormularioRegistro({
                             ? `${campo.nombre}-error`
                             : undefined
                         }
-                        className="w-full rounded-md border border-piedra-300 p-3 text-sm"
                       />
                     ) : campo.opciones ? (
                       <Select
@@ -84,7 +89,12 @@ export function FormularioRegistro({
                         name={campo.nombre}
                         required
                         defaultValue={estado.valores[campo.nombre] || ""}
-                        className="w-full"
+                        aria-invalid={!!estado.errores[campo.nombre]}
+                        aria-describedby={
+                          estado.errores[campo.nombre]
+                            ? `${campo.nombre}-error`
+                            : undefined
+                        }
                       >
                         <option value="">Elegí una opción</option>
                         {Object.entries(campo.opciones).map(([valor, etiqueta]) => (
@@ -114,7 +124,7 @@ export function FormularioRegistro({
                     {estado.errores[campo.nombre] && (
                       <p
                         id={`${campo.nombre}-error`}
-                        className="mt-1 text-sm text-oxido-700"
+                        className="mt-1.5 text-base text-oxido-700"
                       >
                         {estado.errores[campo.nombre]}
                       </p>
@@ -131,12 +141,21 @@ export function FormularioRegistro({
                     type="file"
                     accept={TIPOS_COMPROBANTE}
                     required
+                    className="py-2"
+                    aria-invalid={!!estado.errores.archivo}
+                    aria-describedby={
+                      estado.errores.archivo
+                        ? "archivo-error archivo-ayuda"
+                        : "archivo-ayuda"
+                    }
                   />
-                  <p className="mt-1 text-base text-piedra-500">
+                  <p id="archivo-ayuda" className="mt-1.5 text-base text-piedra-600">
                     Si ocurre un error, volvé a seleccionar el archivo.
                   </p>
                   {estado.errores.archivo && (
-                    <p className="text-sm text-oxido-700">{estado.errores.archivo}</p>
+                    <p id="archivo-error" className="mt-1 text-base text-oxido-700">
+                      {estado.errores.archivo}
+                    </p>
                   )}
                 </div>
               )}
@@ -144,12 +163,24 @@ export function FormularioRegistro({
           )}
         </fieldset>
         {estado.mensaje && (
-          <p role="alert" className="mt-4 text-base text-oxido-700">
+          <Aviso
+            tono="error"
+            titulo={
+              archivar
+                ? "No se pudo archivar el registro"
+                : "No se pudo guardar el registro"
+            }
+            className="mt-5"
+            accion={
+              pideRecargar(estado.mensaje) ? (
+                <BotonRecargar mensaje={estado.mensaje} />
+              ) : undefined
+            }
+          >
             {estado.mensaje}
-            <BotonRecargar mensaje={estado.mensaje} />
-          </p>
+          </Aviso>
         )}
-        <Button type="submit" disabled={pendiente} className="mt-5">
+        <Button type="submit" disabled={pendiente} className="mt-5 w-full sm:w-auto">
           {pendiente ? "Guardando…" : archivar ? "Confirmar archivo" : "Guardar registro"}
         </Button>
       </form>

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { CLASES_ENLACE } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import {
   camposRegistro,
   type RegistroResidente,
@@ -16,22 +19,26 @@ export function DetalleRegistro({
 }): React.ReactElement {
   const valores = valoresRegistro(registro);
   return (
-    <dl className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
+    <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
       {camposRegistro(seccion).map(campo => {
         const valor = valores[campo.nombre];
         return (
           <div key={campo.nombre} className="min-w-0">
-            <dt className="text-sm font-bold text-piedra-500">{campo.etiqueta}</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words text-sm font-semibold text-piedra-800">
+            <dt className="text-base text-piedra-600">{campo.etiqueta}</dt>
+            <dd className="mt-0.5 whitespace-pre-wrap break-words text-base font-semibold text-piedra-950">
               {campo.tipo === "estadia" ? (
                 <Link
-                  className="inline-flex items-center text-sm font-semibold text-casona-700 hover:text-casona-900 hover:underline"
+                  className={cn(
+                    CLASES_ENLACE,
+                    "inline-flex min-h-11 items-center gap-1.5",
+                  )}
                   href={`/contabilidad/${valor}`}
                 >
-                  Ver cuenta de la estadía asociada →
+                  Ver cuenta de la estadía asociada
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : !valor ? (
-                <span className="text-piedra-500 font-normal">Sin registrar</span>
+                <span className="font-normal text-piedra-600">Sin registrar</span>
               ) : (
                 campo.opciones?.[valor] ||
                 (campo.tipo === "date" ? formatearFechaPago(valor) : valor)

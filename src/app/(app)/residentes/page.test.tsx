@@ -54,7 +54,7 @@ describe("ResidentesPage - accesibilidad y adaptabilidad móvil", () => {
     expect(html).toContain("Habitación 101");
 
     // Accesibilidad táctil y visual
-    expect(html).toContain("min-h-[44px]");
+    expect(html).toContain("min-h-11");
     expect(html).toContain("focus-visible:ring-2");
   });
 
@@ -89,7 +89,7 @@ describe("ResidentesPage - accesibilidad y adaptabilidad móvil", () => {
     expect(html).toContain("Juan Pérez");
     expect(html).toContain("Traslado familiar");
     expect(html).toContain("Reingresar");
-    expect(html).toContain("min-h-[44px]");
+    expect(html).toContain("min-h-11");
     expect(html).toContain("focus-visible:ring-2");
   });
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import { EncabezadoPagina } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerFormularioFamiliar } from "@/lib/familiares-datos";
@@ -35,23 +35,23 @@ export default async function NuevoRegistroPage({
     hoy = hoyEnArgentina();
   return (
     <div className="mx-auto max-w-2xl">
-      <Link
-        href={rutaRegistros(residentId, seccion)}
-        className="text-sm text-cobalto-800 underline"
-      >
-        ← Volver al listado
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold text-piedra-950">
-        Agregar {config.singular}
-      </h1>
-      <p className="mt-2 text-base text-piedra-600">
-        {persona.residente.first_name} {persona.residente.last_name}. {config.descripcion}
-      </p>
-      {ingreso && (
-        <p className="mt-2 text-sm">
-          Estadía iniciada el {formatearFechaPago(ingreso.admitted_at)}.
-        </p>
-      )}
+      <EncabezadoPagina
+        volver={{ href: rutaRegistros(residentId, seccion), texto: "Volver al listado" }}
+        titulo={`Agregar ${config.singular}`}
+        bajada={
+          <>
+            <span className="block break-words font-semibold text-piedra-900">
+              {persona.residente.first_name} {persona.residente.last_name}
+            </span>
+            <span className="block">{config.descripcion}</span>
+            {ingreso && (
+              <span className="mt-1 block tabular-nums">
+                Estadía iniciada el {formatearFechaPago(ingreso.admitted_at)}.
+              </span>
+            )}
+          </>
+        }
+      />
       <FormularioRegistro
         residenteId={residentId}
         seccion={seccion}

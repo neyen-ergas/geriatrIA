@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { hoyEnArgentina, type ValoresPrimerIngreso } from "@/lib/primer-ingreso";
 import { obtenerIngresoActivoParaEditar } from "@/lib/residentes-datos";
@@ -54,19 +53,16 @@ export default async function EditarResidentePage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link
-        href="/residentes"
-        className="inline-flex items-center gap-2 text-sm font-medium text-piedra-500 hover:text-piedra-800"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Volver a residentes
-      </Link>
-
-      <h1 className="mt-5 text-3xl font-bold text-piedra-950">Editar residente</h1>
-      <p className="mt-1 text-base text-piedra-700">
-        Actualizá la ficha de {resident.first_name} {resident.last_name}. Los cambios se
-        guardarán juntos para mantener la información consistente.
-      </p>
+      <EncabezadoPagina
+        volver={{ href: "/residentes", texto: "Volver a residentes" }}
+        titulo="Editar residente"
+        bajada={
+          <>
+            Actualizá la ficha de {resident.first_name} {resident.last_name}. Los cambios
+            se guardarán juntos para mantener la información consistente.
+          </>
+        }
+      />
 
       <FormularioPrimerIngreso
         hoy={hoyEnArgentina()}

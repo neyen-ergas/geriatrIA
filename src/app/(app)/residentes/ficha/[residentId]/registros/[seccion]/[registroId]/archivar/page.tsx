@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card } from "@/components/ui";
+import { Aviso, Card, EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerFormularioFamiliar } from "@/lib/familiares-datos";
 import { obtenerRegistroResidente } from "@/lib/registros-residente-datos";
@@ -28,27 +27,26 @@ export default async function ArchivarRegistroPage({
   if (!registro || !persona) notFound();
   return (
     <div className="mx-auto max-w-2xl">
-      <Link
-        href={rutaRegistros(residentId, seccion)}
-        className="text-sm text-cobalto-800 underline"
-      >
-        ← Volver al listado
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold text-piedra-950">
-        Archivar {CONFIG_REGISTRO[seccion].singular}
-      </h1>
-      <p className="mt-2 break-words text-piedra-700">
-        {persona.residente.first_name} {persona.residente.last_name}
-      </p>
-      <p className="my-4 text-base text-piedra-600">
-        El registro se conservará en Archivados, con el motivo, y quedará solo de
-        consulta.
-      </p>
-      <Card className="p-5">
+      <EncabezadoPagina
+        volver={{ href: rutaRegistros(residentId, seccion), texto: "Volver al listado" }}
+        titulo={`Archivar ${CONFIG_REGISTRO[seccion].singular}`}
+        bajada={
+          <>
+            <span className="block break-words font-semibold text-piedra-900">
+              {persona.residente.first_name} {persona.residente.last_name}
+            </span>
+            <span className="block">
+              El registro se conservará en Archivados, con el motivo, y quedará solo de
+              consulta.
+            </span>
+          </>
+        }
+      />
+      <Card className="mt-6 p-5 sm:p-6">
         <DetalleRegistro seccion={seccion} registro={registro} />
       </Card>
       {registro.archived_at ? (
-        <p className="mt-4">Este registro ya está archivado.</p>
+        <Aviso tono="info" titulo="Este registro ya está archivado." className="mt-6" />
       ) : (
         <FormularioRegistro
           residenteId={residentId}
