@@ -231,7 +231,7 @@ Cinco familias propias, en OKLCH, con once pasos cada una (50–950) en `src/app
 - **Body** (400, 1rem, 1,5): texto corriente, mensajes de familias (con `leading-relaxed` y un ancho máximo de 70ch), avisos y errores de carga.
 - **Label** (600, 0,875rem): etiquetas de campo en `piedra-800`, grupos del riel en `casona-300`, encabezados de tabla. Los textos de apoyo comparten el tamaño con peso 400.
 
-Botones y enlaces de acción van en 600 a 0,9375rem–1rem; las insignias, en 600 a 0,8125rem, que es el tamaño mínimo de texto en uso.
+Botones y enlaces de acción van en 600 a 1rem (0,9375rem en `sm`); las insignias, en 600 a 0,875rem, que es el tamaño mínimo de texto en uso. Todo texto de lectura (bajadas, metadatos, avisos, vacíos) va a 1rem; 0,875rem queda para insignias, encabezados de tabla y las celdas de las grillas semanales.
 
 ### Named Rules
 
@@ -274,7 +274,7 @@ Esquinas casi rectas: 6px (`rounded-md`) para tarjetas, campos, botones, filtros
 - **Secondary:** fondo `piedra-100`, borde `piedra-300`.
 - **Danger:** relleno `oxido-700` con borde `oxido-800`, solo para acciones destructivas.
 - **Ghost:** sin borde visible ni fondo; hover con `piedra-200` al 70%. "Cerrar sesión" pasa a `oxido-50` con texto `oxido-800` al hover.
-- **Tamaños:** `sm` 36px, `md` 44px, `lg` 48px.
+- **Tamaños:** `sm` 40px, `md` 44px, `lg` 48px; el texto va a 16px en `md` y `lg`.
 
 ### Chips
 
@@ -302,6 +302,17 @@ Esquinas casi rectas: 6px (`rounded-md`) para tarjetas, campos, botones, filtros
 - **Barra inferior:** mismo verde, ítems apilados ícono sobre nombre a 0,8125rem, activo en ocre. "Más" abre una lista blanca flotante con ítems de 48px; el activo dentro de la lista va en `ocre-100`.
 - **Topbar:** 64px, junta inferior `piedra-200`, solo la salida a la derecha en escritorio.
 
+### Avisos, vacíos y encabezados
+
+Todos salen de `src/components/ui.tsx`; ninguna pantalla arma los suyos.
+
+- **`Aviso`:** caja con borde de 1px, ícono en un cuadrado de 36px y texto a 16px. Tonos `exito` (casona), `error` (óxido, se anuncia como alerta), `pendiente` (ocre) e `info` (cobalto). El color siempre viaja con un ícono. Admite una acción debajo del texto.
+- **`EstadoVacio`:** baldosa blanca centrada con ícono de 28px, título a 18px, una línea de explicación a 16px y el botón del primer paso. Una lista vacía nunca queda sin acción, salvo que no haya nada que hacer.
+- **`EncabezadoPagina`:** «Volver» opcional, título de 1,875rem, bajada de 16px con un ancho máximo de 70ch y la acción principal a la derecha; en el celular la acción baja y ocupa el ancho.
+- **`EnlaceVolver`:** flecha de 20px y texto 600 a 16px en `casona-800`, 44px de alto. Es la única forma de «Volver a …».
+- **`BotonEnlace` / `clasesBoton`:** un enlace que lleva a otra pantalla con forma de botón usa exactamente las mismas clases que `Button`.
+- **`CLASES_ENLACE`:** enlace de texto en `casona-800`, subrayado, 600. El cobalto no se usa para enlaces.
+
 ### Baldosa de progreso
 
 Firma del sistema. Un cuadrado de 40×40 con cuatro hojas que forman una flor y cuatro triángulos en las esquinas; cada paso del circuito de admisión completa un cuarto en sentido horario. Los cuartos llenos van en `ocre-500` mientras el circuito sigue y pasan a `casona-600` al ingresar; los vacíos quedan en `piedra-100` con contorno `piedra-300`. Una consulta descartada conserva la baldosa en contorno punteado, sin relleno. Mide 28px en las filas, 36px en la bandeja y 56px en el detalle y la próxima acción. Siempre va acompañada del estado en texto o en `aria-label`. La marca geriatrIA es la misma baldosa completa en los colores del riel.
@@ -317,7 +328,7 @@ En Inicio, una banda `casona-900` de 6px de radio con la baldosa a la izquierda,
 - **Do** separar superficies con juntas de 1px `piedra-200` y con el suelo que asoma en grillas de `gap-px`.
 - **Do** reservar el relleno `casona-700` para la única acción principal de la pantalla.
 - **Do** marcar lo activo, lo de hoy y lo pendiente con ocre, y lo vencido o crítico con óxido.
-- **Do** dar a todo control un alto mínimo de 44px (36px solo en botones `sm` dentro de grillas densas).
+- **Do** dar a todo control un alto mínimo de 44px (40px solo en botones `sm` dentro de grillas densas).
 - **Do** usar `tabular-nums` en cantidades, importes y horarios.
 - **Do** acompañar cada baldosa de progreso con el estado escrito o en `aria-label`.
 - **Do** usar el componente `Input`, `Select` o `Textarea` de `ui.tsx` para todo campo, con su foco verde.
