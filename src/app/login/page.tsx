@@ -27,7 +27,7 @@ export default async function LoginPage({
   return (
     <PantallaAcceso
       titulo="Ingresar"
-      bajada="Usá el correo y la contraseña que te dio el administrador."
+      bajada="Entrá con tu correo y la contraseña que elegiste cuando te invitaron."
       pie={
         <Link
           href="/recuperar"

@@ -51,9 +51,9 @@ describe("mensajeInvitacion", () => {
 });
 
 describe("rutaInvitacion", () => {
-  it("arma la ruta de confirmación con el token de Supabase", () => {
+  it("arma la ruta de la bienvenida con el token de Supabase", () => {
     expect(rutaInvitacion("ab12".repeat(14))).toBe(
-      `/auth/confirmar?token_hash=${"ab12".repeat(14)}&type=invite`,
+      `/bienvenida?token_hash=${"ab12".repeat(14)}&type=invite`,
     );
   });
 

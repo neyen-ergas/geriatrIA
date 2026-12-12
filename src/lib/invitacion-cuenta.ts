@@ -46,13 +46,18 @@ export function mensajeInvitacion(codigo: unknown): string {
     : MENSAJES.fallo;
 }
 
+/** Los tokens de invitación de Supabase son hexadecimales. */
+export function esTokenInvitacion(tokenHash: unknown): tokenHash is string {
+  return typeof tokenHash === "string" && /^[0-9a-f]{20,128}$/i.test(tokenHash);
+}
+
 /**
  * Ruta del enlace de invitación. La arma el CRM con el token que devuelve la
- * función; la pantalla le agrega el origen de la instalación. Solo se aceptan
- * tokens hexadecimales, como los que genera Supabase.
+ * función; la pantalla le agrega el origen de la instalación. El enlace abre la
+ * bienvenida, que verifica el token recién cuando la persona toca «Empezar»:
+ * así la vista previa que arma WhatsApp no gasta un enlace de un solo uso.
  */
 export function rutaInvitacion(tokenHash: unknown): string | null {
-  if (typeof tokenHash !== "string" || !/^[0-9a-f]{20,128}$/i.test(tokenHash))
-    return null;
-  return `/auth/confirmar?token_hash=${tokenHash}&type=invite`;
+  if (!esTokenInvitacion(tokenHash)) return null;
+  return `/bienvenida?token_hash=${tokenHash}&type=invite`;
 }

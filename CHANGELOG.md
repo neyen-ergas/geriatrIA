@@ -8,6 +8,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- Alta guiada para personas que no se manejan con la tecnología: el enlace de
+  invitación abre una bienvenida de tres pasos con letra grande (Empezar, elegir
+  la contraseña viendo lo escrito y cuántos caracteres faltan, y Listo) y un
+  recorrido de cuatro tarjetas en Inicio. El mensaje de WhatsApp dice qué tocar,
+  el usuario y la hora en que vence. Un enlace vencido explica qué hacer en vez
+  de pedir un correo. El token se verifica al tocar «Empezar», así la vista previa
+  de WhatsApp no gasta el enlace. No requiere migración ni volver a desplegar la
+  función; los enlaces ya mandados siguen andando. Ver `docs/invitaciones.md`.
+
 - Invitar desde Accesos ya no manda correo: crea la invitación y muestra un enlace
   con los botones «Mandar por WhatsApp» y «Copiar enlace». Funciona sin SMTP
   propio. Hay que volver a desplegar la función `invitar-cuenta`. No requiere

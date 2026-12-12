@@ -98,7 +98,7 @@ describe("invitarCuenta", () => {
     expect(resultado).toEqual({
       error: null,
       enviadaA: "ana@ejemplo.com",
-      enlace: `/auth/confirmar?token_hash=${TOKEN}&type=invite`,
+      enlace: `/bienvenida?token_hash=${TOKEN}&type=invite`,
     });
     expect(mocks.revalidar).toHaveBeenCalledWith("/accesos");
   });
