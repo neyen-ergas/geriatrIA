@@ -1,12 +1,34 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import Link from "next/link";
 
-import { useActionState, useEffect, useState } from "react";
-import { CalendarCheck, Phone } from "lucide-react";
+import { useActionState, useEffect, useState, type ComponentType } from "react";
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarX,
+  CheckCircle2,
+  Phone,
+  PhoneCall,
+  RotateCcw,
+  UserPlus,
+  XCircle,
+} from "lucide-react";
 import { SoloAdmin, SoloGestion, usePuedeGestionar } from "@/components/permisos";
-import { Badge, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
+import {
+  Aviso,
+  Badge,
+  BotonEnlace,
+  Button,
+  Card,
+  CLASES_ENLACE,
+  clasesBoton,
+  Input,
+  Label,
+  Select,
+  Textarea,
+} from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import { CircuitoAdmision } from "@/components/baldosa";
 import { cn } from "@/lib/utils";
@@ -35,6 +57,13 @@ const ACCION_ESTADO: Record<EstadoDirecto, string> = {
   contactado: "Marcar contactada",
   ingreso: "Registró ingreso",
   descartada: "Descartar",
+};
+
+const ICONO_ESTADO: Record<EstadoDirecto, ComponentType<{ className?: string }>> = {
+  nuevo: RotateCcw,
+  contactado: PhoneCall,
+  ingreso: UserPlus,
+  descartada: XCircle,
 };
 
 const fechaHora = new Intl.DateTimeFormat("es-AR", {
@@ -80,14 +109,26 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
   const cerrada = consulta.estado === "ingreso" || consulta.estado === "descartada";
   const mostrarFormulario = puedeGestionar && !cerrada && (!agendada || reprogramando);
 
+  const destinosEstado = consulta.ingreso_id
+    ? []
+    : TRANSICIONES[consulta.estado].filter(destino => destino !== "ingreso");
+  // Un solo relleno verde por pantalla: llamar cuando la consulta espera el
+  // primer llamado, agendar cuando ya hubo contacto y registrar el ingreso
+  // cuando la visita está agendada.
+  const llamarPrincipal = consulta.estado === "nuevo";
+  const agendarPrincipal = consulta.estado === "contactado";
+  const idErrorAgenda = `visita-error-${consulta.id}`;
+
   // La key por versión renueva también los campos no controlados al refrescar
   // los datos: nunca combina valores viejos con un token de escritura nuevo.
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-piedra-950">{consulta.nombre}</h2>
-          <p className="mt-0.5 text-sm text-piedra-600">
+          <h2 className="break-words text-xl font-bold text-piedra-950">
+            {consulta.nombre}
+          </h2>
+          <p className="mt-1 text-base text-piedra-700">
             Prefiere que la llamen: {MOMENTOS_LLAMADO[consulta.momento_llamado]}
           </p>
         </div>
@@ -103,70 +144,76 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
       <div className="mt-4">
         <a
           href={`tel:${consulta.telefono.replace(/\s/g, "")}`}
-          className={cn(
-            "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-base font-semibold transition-colors",
-            consulta.estado === "nuevo" || consulta.estado === "contactado"
-              ? "border-casona-800 bg-casona-700 text-white hover:bg-casona-800"
-              : "border-piedra-300 bg-white text-piedra-900 hover:bg-piedra-50",
+          className={clasesBoton(
+            llamarPrincipal ? "primary" : "outline",
+            "lg",
+            "w-full sm:w-auto",
           )}
         >
-          <Phone className="h-4 w-4" aria-hidden="true" />
-          Llamar al {consulta.telefono}
+          <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="tabular-nums">Llamar al {consulta.telefono}</span>
         </a>
       </div>
 
       {consulta.mensaje && (
         <blockquote className="mt-4 rounded-md bg-piedra-100 px-4 py-3 text-base text-piedra-800">
-          <p className="whitespace-pre-wrap leading-relaxed">{consulta.mensaje}</p>
+          <p className="max-w-[70ch] whitespace-pre-wrap break-words leading-relaxed">
+            {consulta.mensaje}
+          </p>
         </blockquote>
       )}
 
       {/* ── Visita presencial ─────────────────────────────────────────── */}
 
       {agendada && consulta.visita_fecha && consulta.visita_franja && (
-        <div className="mt-5 rounded-md border border-casona-200 bg-casona-50 px-3 py-2.5">
-          <div className="flex items-center gap-2 text-sm text-casona-800">
-            <CalendarCheck className="h-4 w-4 shrink-0" />
+        <div className="mt-5 rounded-md border border-casona-200 bg-casona-50 p-4">
+          <p className="flex items-start gap-2 text-base text-casona-900">
+            <CalendarCheck
+              className="mt-0.5 h-5 w-5 shrink-0 text-casona-700"
+              aria-hidden="true"
+            />
             <span>
               Visita el{" "}
               <span className="font-semibold">{formatearDia(consulta.visita_fecha)}</span>{" "}
               · {FRANJAS[consulta.visita_franja]}
             </span>
-          </div>
+          </p>
           <SoloGestion>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button
                 type="button"
                 variant="outline"
-                className="h-8 px-2.5 text-sm"
+                className="w-full sm:w-auto"
+                aria-expanded={reprogramando}
                 onClick={() => setReprogramando(v => !v)}
               >
+                <CalendarClock className="h-5 w-5" aria-hidden="true" />
                 {reprogramando ? "No reprogramar" : "Reprogramar"}
               </Button>
-              <form key={`cancelar-${consulta.actualizado_en}`} action={enviarCancelar}>
+              <form
+                key={`cancelar-${consulta.actualizado_en}`}
+                action={enviarCancelar}
+                className="w-full sm:w-auto"
+              >
                 <VersionConsulta consulta={consulta} />
                 <Button
                   type="submit"
-                  variant="ghost"
-                  className="h-8 px-2.5 text-sm"
+                  variant="outline"
+                  className="w-full border-oxido-200 text-oxido-800 hover:border-oxido-300 hover:bg-oxido-50 sm:w-auto"
                   disabled={cancelando}
                 >
-                  Cancelar visita
+                  <CalendarX className="h-5 w-5" aria-hidden="true" />
+                  {cancelando ? "Cancelando…" : "Cancelar visita"}
                 </Button>
               </form>
             </div>
           </SoloGestion>
-          {resCancelar.error && (
-            <p role="alert" className="mt-2 text-base text-oxido-600">
-              {resCancelar.error}
-              <BotonRecargar mensaje={resCancelar.error} />
-            </p>
-          )}
+          {resCancelar.error && <ErrorAccion mensaje={resCancelar.error} />}
         </div>
       )}
 
       {cerrada && consulta.visita_fecha && (
-        <p className="mt-4 text-sm text-piedra-500">
+        <p className="mt-4 text-base text-piedra-600">
           Se le había agendado visita el {formatearDia(consulta.visita_fecha)}.
         </p>
       )}
@@ -176,44 +223,57 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
           id={`agendar-visita-${consulta.id}`}
           key={`agenda-${consulta.actualizado_en}`}
           action={enviarAgenda}
-          className="mt-5"
+          className="mt-5 scroll-mt-24"
         >
           <VersionConsulta consulta={consulta} />
-          <Label>{agendada ? "Nuevo día y franja" : "Agendar visita"}</Label>
-          <div className="flex flex-wrap items-start gap-2">
-            <Input
-              type="date"
-              id={`visita-fecha-${consulta.id}`}
-              name="visita_fecha"
-              min={hoy || undefined}
-              defaultValue={consulta.visita_fecha ?? ""}
-              required
-              disabled={agendando}
-              className="w-auto"
-            />
-            <Select
-              name="visita_franja"
-              aria-label="Franja de la visita"
-              defaultValue={consulta.visita_franja ?? "manana"}
-              disabled={agendando}
-              className="w-auto"
-            >
-              {Object.entries(FRANJAS).map(([valor, etiqueta]) => (
-                <option key={valor} value={valor}>
-                  {etiqueta}
-                </option>
-              ))}
-            </Select>
-            <Button type="submit" disabled={agendando}>
-              {agendando ? "Guardando…" : agendada ? "Reprogramar" : "Agendar"}
-            </Button>
-          </div>
+          <fieldset>
+            <legend className="mb-1.5 block text-base font-semibold text-piedra-800">
+              {agendada ? "Nuevo día y franja" : "Agendar visita"}
+            </legend>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start">
+              <div className="w-full sm:w-auto">
+                <label htmlFor={`visita-fecha-${consulta.id}`} className="sr-only">
+                  Día de la visita
+                </label>
+                <Input
+                  type="date"
+                  id={`visita-fecha-${consulta.id}`}
+                  name="visita_fecha"
+                  min={hoy || undefined}
+                  defaultValue={consulta.visita_fecha ?? ""}
+                  required
+                  disabled={agendando}
+                  aria-describedby={resAgenda.error ? idErrorAgenda : undefined}
+                  className="w-full sm:w-auto"
+                />
+              </div>
+              <Select
+                name="visita_franja"
+                aria-label="Franja de la visita"
+                defaultValue={consulta.visita_franja ?? "manana"}
+                disabled={agendando}
+                aria-describedby={resAgenda.error ? idErrorAgenda : undefined}
+                className="w-full sm:w-auto"
+              >
+                {Object.entries(FRANJAS).map(([valor, etiqueta]) => (
+                  <option key={valor} value={valor}>
+                    {etiqueta}
+                  </option>
+                ))}
+              </Select>
+              <Button
+                type="submit"
+                variant={agendarPrincipal ? "primary" : "outline"}
+                disabled={agendando}
+                className="w-full sm:w-auto"
+              >
+                {agendando ? "Guardando…" : agendada ? "Reprogramar" : "Agendar"}
+              </Button>
+            </div>
+          </fieldset>
           <FechaLegible id={`visita-fecha-${consulta.id}`} />
           {resAgenda.error && (
-            <p role="alert" className="mt-2 text-base text-oxido-600">
-              {resAgenda.error}
-              <BotonRecargar mensaje={resAgenda.error} />
-            </p>
+            <ErrorAccion id={idErrorAgenda} mensaje={resAgenda.error} />
           )}
         </form>
       )}
@@ -223,64 +283,78 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
       <div className="mt-5">
         {consulta.ingreso_id ? (
           <Link
-            className="inline-flex min-h-11 items-center text-base font-semibold text-casona-800 underline"
+            className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center")}
             href={`/contabilidad/${consulta.ingreso_id}`}
           >
             Ver cuenta del ingreso
           </Link>
         ) : (
           (consulta.estado === "visita_agendada" || consulta.estado === "ingreso") && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <SoloGestion>
-                <Link
-                  className="inline-flex min-h-11 items-center rounded-md border border-casona-800 bg-casona-700 px-4 text-base font-semibold text-white hover:bg-casona-800"
+                <BotonEnlace
+                  size="lg"
+                  className="w-full sm:w-auto"
                   href={`/admision/${consulta.id}/ingreso`}
                 >
+                  <UserPlus className="h-5 w-5" aria-hidden="true" />
                   Registrar ingreso
-                </Link>
+                </BotonEnlace>
               </SoloGestion>
               <SoloAdmin>
-                <Link
-                  className="inline-flex min-h-11 items-center rounded-md border border-piedra-300 bg-white px-4 text-base font-semibold text-piedra-900 hover:bg-piedra-50"
+                <BotonEnlace
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto"
                   href={`/entrevistas/nueva?consulta_id=${consulta.id}`}
                 >
                   Programar entrevista
-                </Link>
+                </BotonEnlace>
               </SoloAdmin>
             </div>
           )
         )}
-        <SoloGestion>
-          <form
-            key={`estado-${consulta.actualizado_en}`}
-            action={enviarEstado}
-            className="mt-3 flex flex-wrap gap-2"
-          >
-            <VersionConsulta consulta={consulta} />
-            {!consulta.ingreso_id &&
-              TRANSICIONES[consulta.estado]
-                .filter(destino => destino !== "ingreso")
-                .map(destino => (
-                  <Button
-                    key={destino}
-                    type="submit"
-                    name="estado"
-                    value={destino}
-                    variant="outline"
-                    className={destino === "descartada" ? "text-oxido-800" : undefined}
-                    disabled={cambiandoEstado}
-                  >
-                    {ACCION_ESTADO[destino]}
-                  </Button>
-                ))}
-          </form>
-        </SoloGestion>
-        {resEstado.error && (
-          <p role="alert" className="mt-2 text-base text-oxido-600">
-            {resEstado.error}
-            <BotonRecargar mensaje={resEstado.error} />
-          </p>
+        {destinosEstado.length > 0 && (
+          <SoloGestion>
+            <form
+              key={`estado-${consulta.actualizado_en}`}
+              action={enviarEstado}
+              className="mt-4 border-t border-piedra-200 pt-4"
+            >
+              <VersionConsulta consulta={consulta} />
+              <fieldset>
+                <legend className="text-base font-semibold text-piedra-800">
+                  Cambiar el estado de la consulta
+                </legend>
+                <div className="mt-2 grid gap-2 sm:flex sm:flex-wrap">
+                  {destinosEstado.map(destino => {
+                    const Icono = ICONO_ESTADO[destino];
+                    return (
+                      <Button
+                        key={destino}
+                        type="submit"
+                        name="estado"
+                        value={destino}
+                        variant="outline"
+                        size="lg"
+                        className={cn(
+                          "w-full sm:w-auto",
+                          destino === "descartada" &&
+                            "border-oxido-200 text-oxido-800 hover:border-oxido-300 hover:bg-oxido-50",
+                        )}
+                        disabled={cambiandoEstado}
+                      >
+                        <Icono className="h-5 w-5" aria-hidden="true" />
+                        {ACCION_ESTADO[destino]}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </form>
+          </SoloGestion>
         )}
+        {resEstado.error && <ErrorAccion mensaje={resEstado.error} />}
       </div>
 
       {/* ── Notas internas ────────────────────────────────────────────── */}
@@ -289,7 +363,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
         <form
           key={`notas-${consulta.actualizado_en}`}
           action={enviarNotas}
-          className="mt-5"
+          className="mt-5 border-t border-piedra-200 pt-4"
         >
           <VersionConsulta consulta={consulta} />
           <Label htmlFor={`notas-${consulta.id}`}>Notas internas</Label>
@@ -299,33 +373,46 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
             rows={2}
             defaultValue={consulta.notas_internas ?? ""}
             placeholder="Qué se habló, con quién, qué falta definir…"
+            aria-describedby={resNotas.error ? `notas-error-${consulta.id}` : undefined}
           />
-          <div className="mt-2 flex items-center gap-3">
-            <Button type="submit" variant="outline" disabled={guardando}>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={guardando}
+              className="w-full sm:w-auto"
+            >
               {guardando ? "Guardando…" : "Guardar notas"}
             </Button>
             {resNotas.ok && !guardando && (
-              <span className="text-sm text-casona-700">Guardado.</span>
-            )}
-            {resNotas.error && (
-              <span role="alert" className="text-base text-oxido-600">
-                {resNotas.error}
-                <BotonRecargar mensaje={resNotas.error} />
+              <span
+                role="status"
+                className="inline-flex items-center gap-1.5 text-base font-semibold text-casona-800"
+              >
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                Guardado.
               </span>
             )}
           </div>
+          {resNotas.error && (
+            <ErrorAccion id={`notas-error-${consulta.id}`} mensaje={resNotas.error} />
+          )}
         </form>
       ) : (
-        <div className="mt-5">
-          <p className="text-sm font-medium">Notas internas</p>
-          <p className="mt-1 whitespace-pre-wrap text-sm text-piedra-600">
+        <div className="mt-5 border-t border-piedra-200 pt-4">
+          <p className="text-base font-semibold text-piedra-800">Notas internas</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-base text-piedra-700">
             {consulta.notas_internas || "Sin notas."}
           </p>
         </div>
       )}
 
-      <p className="mt-4 border-t border-piedra-100 pt-3 text-sm text-piedra-500">
-        Recibida el {fechaHora.format(new Date(consulta.creado_en))} ·{" "}
+      <p className="mt-4 border-t border-piedra-200 pt-3 text-base text-piedra-600">
+        Recibida el{" "}
+        <span className="tabular-nums">
+          {fechaHora.format(new Date(consulta.creado_en))}
+        </span>{" "}
+        ·{" "}
         {consulta.origen === "telefono"
           ? "Llamada telefónica"
           : consulta.origen === "presencial"
@@ -333,6 +420,17 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
             : "Desde la web"}
       </p>
     </Card>
+  );
+}
+
+/** Error de una acción, junto al control que la disparó. */
+function ErrorAccion({ id, mensaje }: { id?: string; mensaje: string }) {
+  return (
+    <div id={id} className="mt-3">
+      <Aviso tono="error" titulo={mensaje}>
+        {pideRecargar(mensaje) && <BotonRecargar mensaje={mensaje} />}
+      </Aviso>
+    </div>
   );
 }
 

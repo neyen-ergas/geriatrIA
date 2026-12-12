@@ -1,8 +1,8 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
-import { Button, Card, Input, Label } from "@/components/ui";
+import { Aviso, Button, Card, Input, Label, Textarea } from "@/components/ui";
 import type { EstadoFamiliar, FamiliarEditable } from "@/lib/familiares";
 import { guardarFamiliar } from "./actions";
 
@@ -33,7 +33,7 @@ export function FormularioFamiliar({
     inicial,
   );
   return (
-    <Card className="mt-5 p-5">
+    <Card className="p-5 sm:p-6">
       <form action={accion}>
         <fieldset disabled={pendiente} className="grid gap-4 sm:grid-cols-2">
           <legend className="sr-only">Datos del contacto</legend>
@@ -57,48 +57,57 @@ export function FormularioFamiliar({
                 aria-describedby={estado.errores[campo] ? `${campo}-error` : undefined}
               />
               {estado.errores[campo] && (
-                <p id={`${campo}-error`} className="mt-1 text-sm text-oxido-700">
+                <p id={`${campo}-error`} className="mt-1.5 text-base text-oxido-700">
                   {estado.errores[campo]}
                 </p>
               )}
             </div>
           ))}
-          <div className="space-y-3 sm:col-span-2">
-            <label className="flex items-center gap-2 text-sm">
+          <div className="space-y-1 sm:col-span-2">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-piedra-900">
               <input
                 type="checkbox"
                 name="is_emergency_contact"
                 defaultChecked={estado.valores.is_emergency_contact}
+                className="h-5 w-5 shrink-0"
               />
               Contacto de emergencia
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-piedra-900">
               <input
                 type="checkbox"
                 name="is_payment_responsible"
                 defaultChecked={estado.valores.is_payment_responsible}
+                className="h-5 w-5 shrink-0"
               />
               Responsable de pago
             </label>
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="notes">Observaciones (opcional)</Label>
-            <textarea
+            <Textarea
               id="notes"
               name="notes"
               rows={4}
               defaultValue={estado.valores.notes}
-              className="w-full rounded-md border border-piedra-300 p-3 text-sm"
             />
           </div>
         </fieldset>
         {estado.mensaje && (
-          <p role="alert" className="mt-4 text-base text-oxido-700">
+          <Aviso
+            tono="error"
+            titulo="No se pudo guardar el contacto"
+            className="mt-5"
+            accion={
+              pideRecargar(estado.mensaje) ? (
+                <BotonRecargar mensaje={estado.mensaje} />
+              ) : undefined
+            }
+          >
             {estado.mensaje}
-            <BotonRecargar mensaje={estado.mensaje} />
-          </p>
+          </Aviso>
         )}
-        <Button type="submit" disabled={pendiente} className="mt-5">
+        <Button type="submit" disabled={pendiente} className="mt-5 w-full sm:w-auto">
           {pendiente ? "Guardando…" : "Guardar contacto"}
         </Button>
       </form>

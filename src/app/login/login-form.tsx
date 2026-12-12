@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { Button, Input, Label } from "@/components/ui";
+import { Loader2 } from "lucide-react";
+import { Aviso, Button, Input, Label } from "@/components/ui";
+import { BotonVerContrasena } from "./boton-ver-contrasena";
 import { login } from "./actions";
+
+const ID_ERROR = "login-error";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" size="lg" disabled={pending} className="w-full font-semibold">
+    <Button type="submit" size="lg" disabled={pending} className="w-full text-lg">
       {pending ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
           Ingresando…
         </>
       ) : (
@@ -25,19 +28,29 @@ function SubmitButton() {
 
 export function LoginForm({ errorMessage }: { errorMessage?: string }) {
   const [mostrarPassword, setMostrarPassword] = useState(false);
+  // El error del servidor no dice qué campo falló: se asocia a los dos.
+  const conError = errorMessage
+    ? { "aria-invalid": true, "aria-describedby": ID_ERROR }
+    : {};
 
   return (
-    <form action={login} className="space-y-4">
+    <form action={login} className="space-y-5">
       <div>
         <Label htmlFor="email">Correo electrónico</Label>
         <Input
           id="email"
           name="email"
           type="email"
-          autoComplete="email"
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           placeholder="usuario@residencia.com"
           autoFocus
           required
+          className="min-h-12 text-lg"
+          {...conError}
         />
       </div>
 
@@ -49,31 +62,24 @@ export function LoginForm({ errorMessage }: { errorMessage?: string }) {
             name="password"
             type={mostrarPassword ? "text" : "password"}
             autoComplete="current-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             required
-            className="pr-28"
+            className="min-h-12 pr-32 text-lg"
+            {...conError}
           />
-          <button
-            type="button"
-            onClick={() => setMostrarPassword(!mostrarPassword)}
-            className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center gap-1.5 rounded-r-md px-3 text-sm font-semibold text-piedra-700 hover:bg-piedra-100 hover:text-piedra-950"
-            aria-pressed={mostrarPassword}
-          >
-            {mostrarPassword ? (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            )}
-            {mostrarPassword ? "Ocultar" : "Mostrar"}
-          </button>
+          <BotonVerContrasena
+            controla="password"
+            visible={mostrarPassword}
+            onCambiar={() => setMostrarPassword(!mostrarPassword)}
+          />
         </div>
       </div>
 
       {errorMessage && (
-        <div
-          role="alert"
-          className="rounded-md border border-oxido-300 bg-oxido-50 px-3.5 py-2.5 text-base text-oxido-900"
-        >
-          {errorMessage}
+        <div id={ID_ERROR}>
+          <Aviso tono="error" titulo={errorMessage} />
         </div>
       )}
 

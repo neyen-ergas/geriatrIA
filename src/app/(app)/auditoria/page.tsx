@@ -1,5 +1,15 @@
 import Link from "next/link";
-import { Button, Card, Input, Label } from "@/components/ui";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  CLASES_ENLACE,
+  Card,
+  EncabezadoPagina,
+  Input,
+  Label,
+  Select,
+} from "@/components/ui";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { listarAccesos } from "@/lib/accesos-datos";
@@ -28,23 +38,23 @@ export default async function AuditoriaPage({
     listarAccesos(),
     error ? Promise.resolve(null) : listarAuditoria(filtros, parametros.pagina),
   ]);
-  const select =
-    "min-h-11 w-full rounded-md border border-piedra-200/90 bg-white px-3 text-base font-medium text-piedra-700 outline-none transition-colors focus:border-casona-500 focus:ring-2 focus:ring-casona-500/20";
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-piedra-950">Auditoría</h1>
-        <p className="mt-1 text-base text-piedra-700">
-          Quién cambió cada registro, cuándo y qué valores quedaron guardados. Fechas y
-          horarios de Argentina.
-        </p>
-        <p className="mt-1 text-base text-piedra-500">
-          El historial previo incluye únicamente la información que ya se conservaba. Los
-          cambios completos se registran desde la activación de Auditoría.
-        </p>
-      </div>
+      <EncabezadoPagina
+        titulo="Auditoría"
+        bajada={
+          <>
+            Quién cambió cada registro, cuándo y qué valores quedaron guardados. Fechas y
+            horarios de Argentina.
+            <span className="mt-1 block text-piedra-600">
+              El historial previo incluye únicamente la información que ya se conservaba.
+              Los cambios completos se registran desde la activación de Auditoría.
+            </span>
+          </>
+        }
+      />
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <form
           action="/auditoria"
           method="get"
@@ -52,44 +62,29 @@ export default async function AuditoriaPage({
         >
           <div>
             <Label htmlFor="tabla">Sección</Label>
-            <select
-              id="tabla"
-              name="tabla"
-              defaultValue={filtros.tabla || ""}
-              className={select}
-            >
+            <Select id="tabla" name="tabla" defaultValue={filtros.tabla || ""}>
               <option value="">Todas</option>
               {TABLAS_AUDITORIA.map(tabla => (
                 <option key={tabla} value={tabla}>
                   {ETIQUETAS_TABLA[tabla]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <Label htmlFor="accion">Tipo de cambio</Label>
-            <select
-              id="accion"
-              name="accion"
-              defaultValue={filtros.accion || ""}
-              className={select}
-            >
+            <Select id="accion" name="accion" defaultValue={filtros.accion || ""}>
               <option value="">Todos</option>
               {ACCIONES_AUDITORIA.map(accion => (
                 <option key={accion} value={accion}>
                   {ETIQUETAS_ACCION[accion]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <Label htmlFor="autor">Autor</Label>
-            <select
-              id="autor"
-              name="autor"
-              defaultValue={filtros.autor || ""}
-              className={select}
-            >
+            <Select id="autor" name="autor" defaultValue={filtros.autor || ""}>
               <option value="">Todos</option>
               <option value="sin-usuario">Sin usuario identificado</option>
               {cuentas.map(cuenta => (
@@ -102,7 +97,7 @@ export default async function AuditoriaPage({
                 !cuentas.some(cuenta => cuenta.user_id === filtros.autor) && (
                   <option value={filtros.autor}>Cuenta histórica seleccionada</option>
                 )}
-            </select>
+            </Select>
           </div>
           <div>
             <Label htmlFor="desde">Desde</Label>
@@ -115,32 +110,34 @@ export default async function AuditoriaPage({
           {filtros.registro && (
             <input type="hidden" name="registro" value={filtros.registro} />
           )}
-          <div className="flex items-end gap-3">
-            <Button type="submit">Filtrar</Button>
-            <Link
-              href="/auditoria"
-              className="inline-flex h-10 items-center justify-center rounded-md border border-piedra-200 bg-white px-4 text-sm font-semibold text-piedra-700 transition-colors hover:bg-piedra-50"
-            >
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+            <Button type="submit" className="w-full sm:w-auto">
+              Filtrar
+            </Button>
+            <BotonEnlace href="/auditoria" variant="outline" className="w-full sm:w-auto">
               Limpiar filtros
-            </Link>
+            </BotonEnlace>
           </div>
         </form>
       </Card>
       {filtros.registro && (
-        <p className="mt-4 text-sm text-cobalto-800">
-          Mostrando el historial de un registro.{" "}
-          <Link
-            href={enlaceAuditoria({ ...filtros, registro: undefined })}
-            className="underline"
-          >
-            Ver todos los registros de esta selección
-          </Link>
-        </p>
+        <Aviso
+          tono="info"
+          titulo="Mostrando el historial de un registro."
+          accion={
+            <Link
+              href={enlaceAuditoria({ ...filtros, registro: undefined })}
+              className={`${CLASES_ENLACE} inline-flex min-h-11 items-center text-base`}
+            >
+              Ver todos los registros de esta selección
+            </Link>
+          }
+        />
       )}
       {error ? (
-        <p role="alert" className="mt-5 text-base text-oxido-700">
+        <Aviso tono="error" titulo="Revisá los filtros">
           {error}
-        </p>
+        </Aviso>
       ) : (
         listado && (
           <>

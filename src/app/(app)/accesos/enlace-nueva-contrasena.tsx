@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Button } from "@/components/ui";
+import { Aviso, Button, clasesBoton } from "@/components/ui";
 import { horaVencimiento, mensajeWhatsAppNuevaContrasena } from "@/lib/bienvenida";
 import { crearEnlaceContrasena } from "./actions";
 
@@ -23,20 +23,21 @@ export function NuevaContrasenaPorWhatsApp({
   );
   return (
     <div className="mt-4 border-t border-piedra-100 pt-4">
-      <p className="text-base text-piedra-700">
+      <p className="max-w-[70ch] text-base leading-relaxed text-piedra-700">
         ¿Se olvidó la contraseña? Creá un enlace y mandáselo por WhatsApp para que elija
         una nueva. La que tiene ahora sigue sirviendo hasta que use el enlace.
       </p>
       <form action={accion} className="mt-3">
-        <Button type="submit" variant="outline" disabled={pendiente} className="min-h-11">
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={pendiente}
+          className="w-full sm:w-auto"
+        >
           {pendiente ? "Creando enlace…" : "Crear enlace para contraseña nueva"}
         </Button>
       </form>
-      {estado.error && (
-        <p role="alert" className="mt-3 text-base text-oxido-700">
-          {estado.error}
-        </p>
-      )}
+      {estado.error && <Aviso tono="error" titulo={estado.error} className="mt-3" />}
       {estado.enlace && (
         <MensajeNuevaContrasena
           key={estado.enlace}
@@ -69,24 +70,30 @@ function MensajeNuevaContrasena({ correo, ruta }: { correo: string; ruta: string
       role="status"
       className="mt-4 rounded-md border border-casona-200 bg-casona-50 p-4"
     >
-      <p className="text-base text-piedra-900">
-        Mandale este mensaje a <strong>{correo}</strong>. El enlace sirve una sola vez y
-        vence hoy a las <strong>{vence}</strong>. Si se le vence, creá otro.
+      <p className="text-base leading-relaxed text-piedra-900">
+        Mandale este mensaje a <strong className="break-all">{correo}</strong>. El enlace
+        sirve una sola vez y vence hoy a las <strong>{vence}</strong>. Si se le vence,
+        creá otro.
       </p>
       <p className="mt-3 text-base font-semibold text-piedra-900">Así le va a llegar:</p>
       <p className="mt-1 rounded-md border border-piedra-200 bg-white p-3 text-base break-words whitespace-pre-line text-piedra-900">
         {mensaje}
       </p>
-      <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-casona-800 bg-casona-700 px-4 text-[0.9375rem] font-semibold text-white hover:bg-casona-800"
+          className={clasesBoton("primary", "md", "w-full sm:w-auto")}
         >
           Mandar por WhatsApp
         </a>
-        <Button type="button" variant="outline" onClick={copiar}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={copiar}
+          className="w-full sm:w-auto"
+        >
           {copiado ? "Mensaje copiado" : "Copiar mensaje"}
         </Button>
       </div>

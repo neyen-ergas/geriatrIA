@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import { EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import {
   listarConsultasParaEntrevista,
@@ -9,7 +9,7 @@ import {
 import { FormularioEntrevista } from "../formulario-entrevista";
 
 export const metadata: Metadata = {
-  title: "Nueva Entrevista de Admisión · geriatrIA",
+  title: "Nueva entrevista de admisión · geriatrIA",
 };
 
 interface NuevaEntrevistaPageProps {
@@ -34,21 +34,11 @@ export default async function NuevaEntrevistaPage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <Link
-          href="/entrevistas"
-          className="inline-flex items-center text-sm text-piedra-500 hover:text-piedra-900"
-        >
-          ← Volver a entrevistas
-        </Link>
-        <h1 className="mt-2 text-3xl font-bold text-piedra-950">
-          Nueva Entrevista de Admisión
-        </h1>
-        <p className="mt-1 text-base text-piedra-700">
-          Evaluación interdisciplinaria inicial, autonomía, cognición y dictamen de
-          aptitud residencial.
-        </p>
-      </div>
+      <EncabezadoPagina
+        volver={{ href: "/entrevistas", texto: "Volver a entrevistas" }}
+        titulo="Nueva entrevista de admisión"
+        bajada="Evaluación interdisciplinaria inicial, autonomía, cognición y dictamen de aptitud residencial."
+      />
 
       <FormularioEntrevista
         idSolicitud={randomUUID()}

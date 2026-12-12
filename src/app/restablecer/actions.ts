@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { validarNuevaContrasena } from "@/lib/recuperacion-contrasena";
+import { sesionPermiteRestablecer } from "@/lib/sesion-restablecer";
 
 export type EstadoContrasena = { error?: string; actualizada?: boolean };
 
@@ -16,6 +17,12 @@ export async function actualizarContrasena(
     error: errorSesion,
   } = await supabase.auth.getUser();
   if (errorSesion || !user) redirect("/recuperar?error=sesion");
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesionPermiteRestablecer(sesion?.claims)) {
+    return {
+      error: "Para cambiar tu contraseña con la sesión abierta, entrá a Mi cuenta.",
+    };
+  }
 
   const valores = validarNuevaContrasena(formData);
   if (valores.error) return { error: valores.error };

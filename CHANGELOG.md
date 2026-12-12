@@ -6,14 +6,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
-### Agregado
+### Seguridad
 
-- Contraseña nueva por WhatsApp: en Accesos, cada cuenta habilitada tiene
-  «Crear enlace para contraseña nueva». El Administrador se lo manda por WhatsApp y
-  la persona elige otra contraseña en las mismas pantallas grandes de la
-  bienvenida, sin depender del correo. La contraseña actual sigue sirviendo hasta
-  que use el enlace. Hay que desplegar la función nueva `nueva-contrasena`. No
-  requiere migración. Ver `docs/invitaciones.md`.
+- `/restablecer` ya no cambia la contraseña de una sesión abierta con contraseña:
+  esa sesión va a Mi cuenta, que pide la actual. Sigue igual para quien llega
+  desde un enlace de recuperación o una invitación. No requiere migración.
+- Encabezados de seguridad en todas las respuestas: CSP, `frame-ancestors 'none'`,
+  `X-Frame-Options`, `nosniff`, `Referrer-Policy` y `Permissions-Policy`. Ver
+  `docs/seguridad.md`.
+- Las funciones de trigger dejan de poder llamarse por la API (`/rpc/...`). Requiere
+  la migración `20261212000000_revoke_trigger_functions`.
+- Next.js 15.5.29, que corrige tres avisos de seguridad de 15.5.28.
 
 ### Cambiado
 
@@ -26,6 +29,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   de WhatsApp no gasta el enlace. No requiere migración ni volver a desplegar la
   función; los enlaces ya mandados siguen andando. Ver `docs/invitaciones.md`.
 
+- Revisión visual de todas las pantallas, pensada para el personal mayor y el
+  celular: texto de lectura a 16px, controles de 44px o más, un solo botón verde
+  por pantalla, enlaces en verde casona, avisos y listas vacías iguales en toda la
+  app, «Volver» siempre igual, errores junto al campo, tablas que pasan a
+  tarjetas en el celular, menú «Más» que se cierra con Escape o tocando afuera,
+  botón «Mostrar» en los campos de contraseña y ventana de turnos con el foco
+  atrapado. Componentes nuevos en `src/components/ui.tsx`: `Aviso`, `EstadoVacio`,
+  `EncabezadoPagina`, `EnlaceVolver`, `BotonEnlace`, `clasesBoton` y
+  `CLASES_ENLACE`. No requiere migración.
+
 - Invitar desde Accesos ya no manda correo: crea la invitación y muestra un enlace
   con los botones «Mandar por WhatsApp» y «Copiar enlace». Funciona sin SMTP
   propio. Hay que volver a desplegar la función `invitar-cuenta`. No requiere
@@ -33,6 +46,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Contraseña nueva por WhatsApp: en Accesos, cada cuenta habilitada tiene
+  «Crear enlace para contraseña nueva». El Administrador se lo manda por WhatsApp y
+  la persona elige otra contraseña en las mismas pantallas grandes de la
+  bienvenida, sin depender del correo. La contraseña actual sigue sirviendo hasta
+  que use el enlace. Hay que desplegar la función nueva `nueva-contrasena`. No
+  requiere migración. Ver `docs/invitaciones.md`.
 - Pantalla Mi cuenta (`/cuenta`) para todos los perfiles: muestra usuario y
   perfil, y permite cambiar la propia contraseña confirmando la actual. Se abre
   desde la barra superior en la computadora y desde «Más» en el celular. No

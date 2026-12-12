@@ -1,7 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { actualizarContrasena } from "./actions";
 
-const mocks = vi.hoisted(() => ({ getUser: vi.fn(), updateUser: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  getUser: vi.fn(),
+  getClaims: vi.fn(),
+  updateUser: vi.fn(),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: mocks }),
 }));
@@ -21,7 +25,21 @@ function formulario(contrasena = "clave-sintetica-123", confirmacion = contrasen
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.getUser.mockResolvedValue({ data: { user: { id: "cuenta" } }, error: null });
+  mocks.getClaims.mockResolvedValue({
+    data: { claims: { sub: "cuenta", amr: [{ method: "recovery", timestamp: 1 }] } },
+    error: null,
+  });
   mocks.updateUser.mockResolvedValue({ error: null });
+});
+
+it("con sesión abierta por contraseña no cambia la clave sin la actual", async () => {
+  mocks.getClaims.mockResolvedValue({
+    data: { claims: { sub: "cuenta", amr: [{ method: "password", timestamp: 1 }] } },
+    error: null,
+  });
+  const resultado = await actualizarContrasena({}, formulario());
+  expect(resultado.error).toContain("Mi cuenta");
+  expect(mocks.updateUser).not.toHaveBeenCalled();
 });
 
 it("sin identidad verificada no cambia contraseñas", async () => {

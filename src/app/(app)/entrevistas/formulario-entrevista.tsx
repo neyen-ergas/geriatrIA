@@ -1,9 +1,18 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState, useState } from "react";
-import Link from "next/link";
-import { Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
+import { ChevronRight } from "lucide-react";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Card,
+  Input,
+  Label,
+  Select,
+  Textarea,
+} from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import {
   type ConsultaParaEntrevista,
@@ -112,47 +121,44 @@ function CamposEntrevista({
 
       {/* Alerta de error global */}
       {!state.ok && state.error && (
-        <div
-          role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 p-4 text-base text-oxido-800"
-        >
-          <p className="font-semibold">{state.error}</p>
-          <BotonRecargar mensaje={state.error} />
-        </div>
+        <Aviso
+          tono="error"
+          titulo={state.error}
+          accion={
+            pideRecargar(state.error) ? (
+              <BotonRecargar mensaje={state.error} />
+            ) : undefined
+          }
+        />
       )}
 
       {/* Alerta de éxito */}
       {state.ok && state.mensaje && (
-        <div
-          role="status"
-          className="rounded-md border border-casona-200 bg-casona-50 p-4 text-sm text-casona-800"
-        >
-          <p className="font-semibold">{state.mensaje}</p>
-          <div className="mt-2">
-            <Link
-              href="/entrevistas"
-              className="font-medium text-casona-900 underline hover:text-casona-950"
-            >
-              Volver al listado de entrevistas →
-            </Link>
-          </div>
-        </div>
+        <Aviso
+          tono="exito"
+          titulo={state.mensaje}
+          accion={
+            <BotonEnlace href="/entrevistas" variant="outline">
+              Volver al listado de entrevistas
+            </BotonEnlace>
+          }
+        />
       )}
 
       {/* Sección 1: Vinculación y Postulante */}
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold text-piedra-900">
-          1. Postulante y Entorno Familiar
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-xl font-bold text-piedra-950">
+          1. Postulante y entorno familiar
         </h2>
-        <p className="mt-1 text-base text-piedra-500">
+        <p className="mt-1 text-base text-piedra-700">
           Datos de la persona mayor interesada y su contacto de referencia familiar.
         </p>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {/* Vinculación con Consulta */}
           <div className="sm:col-span-2">
             <Label htmlFor="consultation_id">
-              Vincular con Consulta de Admisión (opcional)
+              Vincular con consulta de admisión (opcional)
             </Label>
             <Select
               id="consultation_id"
@@ -160,14 +166,14 @@ function CamposEntrevista({
               value={consultaIdSeleccionada}
               onChange={handleConsultaChange}
             >
-              <option value="">-- Sin consulta previa vinculada --</option>
+              <option value="">Sin consulta previa vinculada</option>
               {consultas.map(c => (
                 <option key={c.id} value={c.id}>
                   {c.nombre} ({c.telefono}) - Estado: {c.estado}
                 </option>
               ))}
             </Select>
-            <p className="mt-1 text-base text-piedra-500">
+            <p className="mt-1 text-base text-piedra-700">
               Al seleccionar una consulta, se precargan los datos de contacto inicial.
             </p>
           </div>
@@ -175,7 +181,8 @@ function CamposEntrevista({
           {/* Nombre del Postulante */}
           <div>
             <Label htmlFor="candidate_name">
-              Nombre y Apellido del Postulante <span className="text-oxido-600">*</span>
+              Nombre y apellido del postulante{" "}
+              <span className="font-normal text-piedra-600">(obligatorio)</span>
             </Label>
             <Input
               id="candidate_name"
@@ -188,13 +195,12 @@ function CamposEntrevista({
               aria-describedby={
                 state.errores?.candidate_name ? "candidate_name-error" : undefined
               }
-              className={state.errores?.candidate_name ? "border-oxido-300" : ""}
             />
             {state.errores?.candidate_name && (
               <p
                 id="candidate_name-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.candidate_name}
               </p>
@@ -213,22 +219,21 @@ function CamposEntrevista({
               aria-describedby={
                 state.errores?.candidate_dni ? "candidate_dni-error" : undefined
               }
-              className={state.errores?.candidate_dni ? "border-oxido-300" : ""}
             />
             {state.errores?.candidate_dni && (
               <p
                 id="candidate_dni-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.candidate_dni}
               </p>
             )}
           </div>
 
-          {/* Fecha de Nacimiento */}
+          {/* Fecha de nacimiento */}
           <div>
-            <Label htmlFor="candidate_birth_date">Fecha de Nacimiento</Label>
+            <Label htmlFor="candidate_birth_date">Fecha de nacimiento</Label>
             <Input
               id="candidate_birth_date"
               name="candidate_birth_date"
@@ -241,14 +246,13 @@ function CamposEntrevista({
                   ? "candidate_birth_date-error"
                   : undefined
               }
-              className={state.errores?.candidate_birth_date ? "border-oxido-300" : ""}
             />
             <FechaLegible id="candidate_birth_date" />
             {state.errores?.candidate_birth_date && (
               <p
                 id="candidate_birth_date-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.candidate_birth_date}
               </p>
@@ -257,7 +261,7 @@ function CamposEntrevista({
 
           {/* Nombre del Acompañante */}
           <div>
-            <Label htmlFor="companion_name">Familiar / Acompañante de Contacto</Label>
+            <Label htmlFor="companion_name">Familiar o acompañante de contacto</Label>
             <Input
               id="companion_name"
               name="companion_name"
@@ -267,22 +271,21 @@ function CamposEntrevista({
               aria-describedby={
                 state.errores?.companion_name ? "companion_name-error" : undefined
               }
-              className={state.errores?.companion_name ? "border-oxido-300" : ""}
             />
             {state.errores?.companion_name && (
               <p
                 id="companion_name-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.companion_name}
               </p>
             )}
           </div>
 
-          {/* Teléfono del Acompañante */}
+          {/* Teléfono del acompañante */}
           <div>
-            <Label htmlFor="companion_phone">Teléfono del Acompañante</Label>
+            <Label htmlFor="companion_phone">Teléfono del acompañante</Label>
             <Input
               id="companion_phone"
               name="companion_phone"
@@ -293,13 +296,12 @@ function CamposEntrevista({
               aria-describedby={
                 state.errores?.companion_phone ? "companion_phone-error" : undefined
               }
-              className={state.errores?.companion_phone ? "border-oxido-300" : ""}
             />
             {state.errores?.companion_phone && (
               <p
                 id="companion_phone-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.companion_phone}
               </p>
@@ -308,7 +310,7 @@ function CamposEntrevista({
 
           {/* Vínculo */}
           <div>
-            <Label htmlFor="companion_relationship">Vínculo con el Postulante</Label>
+            <Label htmlFor="companion_relationship">Vínculo con el postulante</Label>
             <Input
               id="companion_relationship"
               name="companion_relationship"
@@ -320,13 +322,12 @@ function CamposEntrevista({
                   ? "companion_relationship-error"
                   : undefined
               }
-              className={state.errores?.companion_relationship ? "border-oxido-300" : ""}
             />
             {state.errores?.companion_relationship && (
               <p
                 id="companion_relationship-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.companion_relationship}
               </p>
@@ -336,19 +337,20 @@ function CamposEntrevista({
       </Card>
 
       {/* Sección 2: Encuentro y Coordinación */}
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold text-piedra-900">
-          2. Coordinación de la Entrevista
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-xl font-bold text-piedra-950">
+          2. Coordinación de la entrevista
         </h2>
-        <p className="mt-1 text-base text-piedra-500">
+        <p className="mt-1 text-base text-piedra-700">
           Fecha de realización, profesional interviniente y estado de la entrevista.
         </p>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {/* Fecha de la Entrevista */}
+        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3">
+          {/* Fecha de la entrevista */}
           <div>
             <Label htmlFor="interview_date">
-              Fecha de la Entrevista <span className="text-oxido-600">*</span>
+              Fecha de la entrevista{" "}
+              <span className="font-normal text-piedra-600">(obligatorio)</span>
             </Label>
             <Input
               id="interview_date"
@@ -360,14 +362,13 @@ function CamposEntrevista({
               aria-describedby={
                 state.errores?.interview_date ? "interview_date-error" : undefined
               }
-              className={state.errores?.interview_date ? "border-oxido-300" : ""}
             />
             <FechaLegible id="interview_date" />
             {state.errores?.interview_date && (
               <p
                 id="interview_date-error"
                 role="alert"
-                className="mt-1 text-base text-oxido-600"
+                className="mt-1.5 text-base font-semibold text-oxido-700"
               >
                 {state.errores.interview_date}
               </p>
@@ -376,13 +377,13 @@ function CamposEntrevista({
 
           {/* Profesional Entrevistador */}
           <div>
-            <Label htmlFor="interviewer_employee_id">Profesional Asignado</Label>
+            <Label htmlFor="interviewer_employee_id">Profesional asignado</Label>
             <Select
               id="interviewer_employee_id"
               name="interviewer_employee_id"
               defaultValue={entrevista?.interviewer_employee_id || ""}
             >
-              <option value="">-- Sin profesional asignado --</option>
+              <option value="">Sin profesional asignado</option>
               {entrevistadores.map(e => (
                 <option key={e.id} value={e.id}>
                   {e.last_name}, {e.first_name} ({e.job_title})
@@ -393,7 +394,7 @@ function CamposEntrevista({
 
           {/* Estado de la Entrevista */}
           <div>
-            <Label htmlFor="status">Estado del Encuentro</Label>
+            <Label htmlFor="status">Estado del encuentro</Label>
             <Select
               id="status"
               name="status"
@@ -410,27 +411,31 @@ function CamposEntrevista({
       </Card>
 
       <details
-        className="rounded-md border border-piedra-200 bg-white p-4"
+        className="group rounded-md border border-piedra-200 bg-white p-2 sm:p-3"
         open={entrevista ? true : undefined}
       >
-        <summary className="cursor-pointer text-sm font-bold text-casona-800">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 text-base font-bold text-casona-800 hover:bg-casona-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            className="h-5 w-5 shrink-0 transition-transform duration-150 group-open:rotate-90"
+            aria-hidden="true"
+          />
           Agregar evaluación y dictamen (podés hacerlo después de programar)
         </summary>
-        <div className="mt-4 space-y-5">
+        <div className="mt-3 space-y-5">
           {/* Sección 3: Evaluación Integral Interdisciplinaria */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-piedra-900">
-              3. Evaluación Integral Interdisciplinaria
+          <Card className="p-5 sm:p-6">
+            <h2 className="text-xl font-bold text-piedra-950">
+              3. Evaluación integral interdisciplinaria
             </h2>
-            <p className="mt-1 text-base text-piedra-500">
+            <p className="mt-1 text-base text-piedra-700">
               Valoración de la autonomía motriz, estado cognitivo, necesidades clínicas y
               perfil psicosocial.
             </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
               {/* Movilidad */}
               <div>
-                <Label htmlFor="mobility_assessment">Autonomía y Movilidad</Label>
+                <Label htmlFor="mobility_assessment">Autonomía y movilidad</Label>
                 <Select
                   id="mobility_assessment"
                   name="mobility_assessment"
@@ -448,7 +453,7 @@ function CamposEntrevista({
               {/* Cognitivo */}
               <div>
                 <Label htmlFor="cognitive_assessment">
-                  Estado Cognitivo y Orientación
+                  Estado cognitivo y orientación
                 </Label>
                 <Select
                   id="cognitive_assessment"
@@ -467,7 +472,7 @@ function CamposEntrevista({
               {/* Notas Médicas */}
               <div className="sm:col-span-2">
                 <Label htmlFor="medical_notes">
-                  Antecedentes Médicos y Cuidados Clínicos
+                  Antecedentes médicos y cuidados clínicos
                 </Label>
                 <Textarea
                   id="medical_notes"
@@ -479,13 +484,12 @@ function CamposEntrevista({
                   aria-describedby={
                     state.errores?.medical_notes ? "medical_notes-error" : undefined
                   }
-                  className={state.errores?.medical_notes ? "border-oxido-300" : ""}
                 />
                 {state.errores?.medical_notes && (
                   <p
                     id="medical_notes-error"
                     role="alert"
-                    className="mt-1 text-base text-oxido-600"
+                    className="mt-1.5 text-base font-semibold text-oxido-700"
                   >
                     {state.errores.medical_notes}
                   </p>
@@ -494,7 +498,7 @@ function CamposEntrevista({
 
               {/* Notas Sociales */}
               <div className="sm:col-span-2">
-                <Label htmlFor="social_notes">Dinámica Familiar y Aspecto Social</Label>
+                <Label htmlFor="social_notes">Dinámica familiar y aspecto social</Label>
                 <Textarea
                   id="social_notes"
                   name="social_notes"
@@ -506,13 +510,12 @@ function CamposEntrevista({
                   aria-describedby={
                     state.errores?.social_notes ? "social_notes-error" : undefined
                   }
-                  className={state.errores?.social_notes ? "border-oxido-300" : ""}
                 />
                 {state.errores?.social_notes && (
                   <p
                     id="social_notes-error"
                     role="alert"
-                    className="mt-1 text-base text-oxido-600"
+                    className="mt-1.5 text-base font-semibold text-oxido-700"
                   >
                     {state.errores.social_notes}
                   </p>
@@ -522,11 +525,11 @@ function CamposEntrevista({
           </Card>
 
           {/* Sección 4: Dictamen y Aptitud */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-piedra-900">
-              4. Dictamen de Admisión y Conclusión
+          <Card className="p-5 sm:p-6">
+            <h2 className="text-xl font-bold text-piedra-950">
+              4. Dictamen de admisión y conclusión
             </h2>
-            <p className="mt-1 text-base text-piedra-500">
+            <p className="mt-1 text-base text-piedra-700">
               Determinación de compatibilidad con el perfil asistencial de la residencia.
             </p>
 
@@ -534,7 +537,8 @@ function CamposEntrevista({
               {/* Conclusión */}
               <div>
                 <Label htmlFor="conclusion">
-                  Dictamen de Aptitud <span className="text-oxido-600">*</span>
+                  Dictamen de aptitud{" "}
+                  <span className="font-normal text-piedra-600">(obligatorio)</span>
                 </Label>
                 <Select
                   id="conclusion"
@@ -554,14 +558,15 @@ function CamposEntrevista({
 
               {/* Motivo de No Apto (condicional obligatorio) */}
               {conclusionSeleccionada === "no_apto" && (
-                <div className="rounded-md border border-oxido-200 bg-oxido-50/50 p-4">
-                  <Label
-                    htmlFor="rejection_reason"
-                    className="font-semibold text-oxido-900"
-                  >
-                    Motivo del Dictamen No Apto <span className="text-oxido-600">*</span>
+                <div className="rounded-md border border-piedra-200 bg-piedra-50 p-4">
+                  <Label htmlFor="rejection_reason">
+                    Motivo del dictamen no apto{" "}
+                    <span className="font-normal text-piedra-600">(obligatorio)</span>
                   </Label>
-                  <p className="mb-2 text-sm text-oxido-700">
+                  <p
+                    id="rejection_reason-ayuda"
+                    className="mb-2 text-base leading-relaxed text-piedra-700"
+                  >
                     Detallá las razones técnicas o asistenciales por las cuales el perfil
                     excede las capacidades de atención de la residencia (ej. requerimiento
                     de internación psiquiátrica monovalente).
@@ -576,16 +581,15 @@ function CamposEntrevista({
                     aria-invalid={Boolean(state.errores?.rejection_reason)}
                     aria-describedby={
                       state.errores?.rejection_reason
-                        ? "rejection_reason-error"
-                        : undefined
+                        ? "rejection_reason-ayuda rejection_reason-error"
+                        : "rejection_reason-ayuda"
                     }
-                    className={state.errores?.rejection_reason ? "border-oxido-300" : ""}
                   />
                   {state.errores?.rejection_reason && (
                     <p
                       id="rejection_reason-error"
                       role="alert"
-                      className="mt-1 text-base text-oxido-600"
+                      className="mt-1.5 text-base font-semibold text-oxido-700"
                     >
                       {state.errores.rejection_reason}
                     </p>
@@ -598,17 +602,25 @@ function CamposEntrevista({
       </details>
 
       {/* Acciones */}
-      <div className="flex items-center justify-end gap-3">
-        <Link href="/entrevistas">
-          <Button type="button" variant="outline" disabled={isPending}>
-            Cancelar
-          </Button>
-        </Link>
-        <Button type="submit" disabled={isPending || (state.ok && !entrevista)}>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+        <BotonEnlace
+          href="/entrevistas"
+          variant="outline"
+          aria-disabled={isPending || undefined}
+          tabIndex={isPending ? -1 : undefined}
+          className="w-full sm:w-auto"
+        >
+          Cancelar
+        </BotonEnlace>
+        <Button
+          type="submit"
+          disabled={isPending || (state.ok && !entrevista)}
+          className="w-full sm:w-auto"
+        >
           {isPending
             ? "Guardando..."
             : entrevista?.id
-              ? "Actualizar Entrevista"
+              ? "Actualizar entrevista"
               : "Programar entrevista"}
         </Button>
       </div>

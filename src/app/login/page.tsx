@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { Aviso, CLASES_ENLACE } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { PantallaAcceso } from "@/components/pantalla-acceso";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
@@ -31,20 +33,20 @@ export default async function LoginPage({
       pie={
         <Link
           href="/recuperar"
-          className="inline-flex min-h-11 items-center font-semibold text-casona-800 underline hover:text-casona-950"
+          className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center text-base")}
         >
           Olvidé mi contraseña
         </Link>
       }
     >
       {motivo === "inactividad" && !errorMessage && (
-        <p
-          role="status"
-          className="mb-4 rounded-md border border-ocre-300 bg-ocre-50 p-3 text-base text-ocre-950"
+        <Aviso
+          tono="info"
+          titulo="Cerramos tu sesión porque pasaron 30 minutos sin uso."
+          className="mb-5"
         >
-          Cerramos tu sesión porque pasaron 30 minutos sin uso. Volvé a ingresar para
-          seguir.
-        </p>
+          Volvé a ingresar para seguir.
+        </Aviso>
       )}
       <LoginForm errorMessage={errorMessage} />
     </PantallaAcceso>

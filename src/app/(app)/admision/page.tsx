@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AccionVacio } from "@/components/accion-vacio";
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, Inbox, Phone, SearchX } from "lucide-react";
 import { Baldosa } from "@/components/baldosa";
-import { Badge, Input } from "@/components/ui";
+import {
+  Badge,
+  BotonEnlace,
+  Button,
+  CLASES_ENLACE,
+  clasesBoton,
+  EncabezadoPagina,
+  EstadoVacio,
+  Input,
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { requerirSesion } from "@/lib/auth";
 import {
@@ -41,7 +49,7 @@ function ConsultaFila({ consulta }: { consulta: Consulta }): React.ReactElement 
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
           <Link
             href={`/admision/${consulta.id}`}
-            className="text-lg font-bold text-piedra-950 hover:text-casona-800 hover:underline"
+            className="min-w-0 break-words rounded-sm text-lg font-bold text-piedra-950 hover:text-casona-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
           >
             {consulta.nombre}
           </Link>
@@ -49,7 +57,7 @@ function ConsultaFila({ consulta }: { consulta: Consulta }): React.ReactElement 
             {ETIQUETAS_ESTADO[consulta.estado]}
           </Badge>
         </div>
-        <p className="mt-0.5 text-sm text-piedra-600">
+        <p className="mt-0.5 text-base text-piedra-600">
           Recibida el {fechaRecibida.format(new Date(consulta.creado_en))}
           {consulta.origen === "telefono"
             ? " · Llamada"
@@ -62,25 +70,27 @@ function ConsultaFila({ consulta }: { consulta: Consulta }): React.ReactElement 
             {consulta.mensaje}
           </p>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <a
             href={`tel:${consulta.telefono.replace(/[^+\d]/g, "")}`}
-            className={cn(
-              "inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-base font-semibold",
-              pendiente
-                ? "border-casona-800 bg-casona-700 text-white hover:bg-casona-800"
-                : "border-piedra-300 bg-white text-piedra-900 hover:bg-piedra-50",
+            className={clasesBoton(
+              pendiente ? "primary" : "outline",
+              "md",
+              "w-full sm:w-auto",
             )}
           >
-            <Phone className="h-4 w-4" aria-hidden="true" />
-            Llamar al {consulta.telefono}
+            <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">Llamar al {consulta.telefono}</span>
           </a>
           <Link
             href={`/admision/${consulta.id}`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-base font-semibold text-casona-800 hover:bg-casona-50"
+            className={cn(
+              CLASES_ENLACE,
+              "inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 sm:self-auto",
+            )}
           >
             Abrir consulta
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -116,30 +126,20 @@ export default async function AdmisionPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-piedra-950">Admisión</h1>
-          <p className="mt-1 text-base text-piedra-700">
-            Elegí una consulta para registrar el llamado, la visita o el ingreso.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <SoloGestion>
-            <Link
-              href="/admision/nueva"
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-casona-800 bg-casona-700 px-4 text-base font-semibold text-white hover:bg-casona-800"
-            >
-              Registrar consulta
-            </Link>
-          </SoloGestion>
-          <Link
-            href="/admision/agenda"
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-piedra-300 bg-white px-4 text-base font-semibold text-piedra-900 hover:bg-piedra-50"
-          >
-            Ver agenda semanal
-          </Link>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Admisión"
+        bajada="Elegí una consulta para registrar el llamado, la visita o el ingreso."
+        acciones={
+          <>
+            <SoloGestion>
+              <BotonEnlace href="/admision/nueva">Registrar consulta</BotonEnlace>
+            </SoloGestion>
+            <BotonEnlace href="/admision/agenda" variant="outline">
+              Ver agenda semanal
+            </BotonEnlace>
+          </>
+        }
+      />
 
       <nav aria-label="Filtros por estado" className="flex flex-wrap gap-2">
         <FiltroLink activo={!filtro} busqueda={busqueda} cantidad={totalConsultas}>
@@ -158,9 +158,13 @@ export default async function AdmisionPage({
         ))}
       </nav>
 
-      <form action="/admision" className="flex flex-wrap items-end gap-3">
+      <form
+        action="/admision"
+        role="search"
+        className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+      >
         {filtro && <input type="hidden" name="estado" value={filtro} />}
-        <label className="block w-full text-sm font-semibold text-piedra-800 sm:w-80">
+        <label className="block w-full text-base font-semibold text-piedra-800 sm:w-80">
           Buscar por nombre o teléfono
           <Input
             key={busqueda}
@@ -171,13 +175,13 @@ export default async function AdmisionPage({
             className="mt-1.5"
           />
         </label>
-        <button className="inline-flex min-h-11 items-center justify-center rounded-md border border-piedra-300 bg-white px-4 text-base font-semibold text-piedra-900 hover:bg-piedra-50">
+        <Button type="submit" variant="outline" className="w-full sm:w-auto">
           Buscar
-        </button>
+        </Button>
         {busqueda && (
           <Link
             href={enlaceAdmision(1, filtro)}
-            className="inline-flex min-h-11 items-center text-base font-semibold text-casona-800 underline"
+            className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center self-start")}
           >
             Limpiar búsqueda
           </Link>
@@ -185,7 +189,7 @@ export default async function AdmisionPage({
       </form>
 
       {busqueda && (
-        <p className="mt-3 text-sm text-piedra-500">
+        <p role="status" className="text-base text-piedra-600">
           Resultados para «{busqueda}». Los contadores corresponden a esta búsqueda.
         </p>
       )}
@@ -194,24 +198,47 @@ export default async function AdmisionPage({
       )}
 
       {consultas.length === 0 ? (
-        <div className="mt-6 rounded-md border border-piedra-200 bg-white p-6 text-base text-piedra-700">
-          {busqueda
-            ? "No hay consultas que coincidan con la búsqueda."
-            : filtro
-              ? `No hay consultas en «${ETIQUETAS_ESTADO[filtro]}».`
-              : "Todavía no entró ninguna consulta. Cuando una familia llame o escriba, registrala acá para hacerle el seguimiento."}
-          {!busqueda && !filtro && (
-            <SoloGestion>
-              <div>
-                <AccionVacio href="/admision/nueva">
+        busqueda ? (
+          <EstadoVacio
+            icono={SearchX}
+            titulo="No hay consultas que coincidan con la búsqueda."
+            accion={
+              <BotonEnlace href={enlaceAdmision(1, filtro)} variant="outline">
+                Limpiar búsqueda
+              </BotonEnlace>
+            }
+          >
+            Revisá cómo está escrito el nombre o probá con el teléfono.
+          </EstadoVacio>
+        ) : filtro ? (
+          <EstadoVacio
+            icono={Inbox}
+            titulo={`No hay consultas en «${ETIQUETAS_ESTADO[filtro]}».`}
+            accion={
+              <BotonEnlace href={enlaceAdmision(1)} variant="outline">
+                Ver todas las consultas
+              </BotonEnlace>
+            }
+          />
+        ) : (
+          <EstadoVacio
+            icono={Inbox}
+            titulo="Todavía no entró ninguna consulta"
+            accion={
+              <SoloGestion>
+                <BotonEnlace href="/admision/nueva">
                   Registrar la primera consulta
-                </AccionVacio>
-              </div>
-            </SoloGestion>
-          )}
-        </div>
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </BotonEnlace>
+              </SoloGestion>
+            }
+          >
+            Cuando una familia llame o escriba, registrala acá para hacerle el
+            seguimiento.
+          </EstadoVacio>
+        )
       ) : (
-        <ul className="mt-4 grid gap-px overflow-hidden rounded-md border border-piedra-200 bg-piedra-200">
+        <ul className="grid gap-px overflow-hidden rounded-md border border-piedra-200 bg-piedra-200">
           {consultas.map(consulta => (
             <ConsultaFila key={consulta.id} consulta={consulta} />
           ))}
@@ -240,11 +267,12 @@ function FiltroLink({
   return (
     <Link
       href={enlaceAdmision(1, estado, busqueda)}
+      aria-current={activo ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-base font-semibold transition-colors",
+        "inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-base font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:ring-offset-2",
         activo
           ? "border-ocre-400 bg-ocre-300 text-casona-950"
-          : "border-piedra-200 bg-white text-piedra-700 hover:bg-piedra-50",
+          : "border-piedra-200 bg-white text-piedra-700 hover:border-piedra-300 hover:bg-piedra-50 hover:text-piedra-900",
       )}
     >
       {children}

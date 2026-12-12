@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Aviso, EncabezadoPagina } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerFormularioFamiliar } from "@/lib/familiares-datos";
@@ -27,23 +27,24 @@ export default async function EditarRegistroPage({
   if (!registro || !persona) notFound();
   return (
     <div className="mx-auto max-w-2xl">
-      <Link
-        href={rutaRegistros(residentId, seccion)}
-        className="text-sm text-cobalto-800 underline"
-      >
-        ← Volver al listado
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold text-piedra-950">
-        Editar {CONFIG_REGISTRO[seccion].singular}
-      </h1>
-      <p className="mt-2 break-words text-piedra-700">
-        {persona.residente.first_name} {persona.residente.last_name}
-      </p>
-      <p className="mt-2 text-base text-piedra-600">
-        {CONFIG_REGISTRO[seccion].descripcion}
-      </p>
+      <EncabezadoPagina
+        volver={{ href: rutaRegistros(residentId, seccion), texto: "Volver al listado" }}
+        titulo={`Editar ${CONFIG_REGISTRO[seccion].singular}`}
+        bajada={
+          <>
+            <span className="block break-words font-semibold text-piedra-900">
+              {persona.residente.first_name} {persona.residente.last_name}
+            </span>
+            <span className="block">{CONFIG_REGISTRO[seccion].descripcion}</span>
+          </>
+        }
+      />
       {registro.archived_at ? (
-        <p className="mt-5">Este registro está archivado y es solo de consulta.</p>
+        <Aviso
+          tono="info"
+          titulo="Este registro está archivado y es solo de consulta."
+          className="mt-6"
+        />
       ) : (
         <FormularioRegistro
           residenteId={residentId}
@@ -54,7 +55,7 @@ export default async function EditarRegistroPage({
         />
       )}
       {seccion === "documentos" && (
-        <p className="mt-4 text-sm text-piedra-600">
+        <p className="mt-4 text-base text-piedra-700">
           El archivo original se conserva. Para incorporar otra imagen, agregá un nuevo
           documento.
         </p>

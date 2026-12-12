@@ -32,7 +32,8 @@ export function Sidebar({ rol }: { rol: Rol }) {
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-casona-900 text-casona-50 lg:flex">
       <Link
         href="/"
-        className="flex h-16 items-center border-b border-casona-800 px-5 text-white hover:text-casona-50"
+        aria-label="geriatrIA, ir a Inicio"
+        className="flex h-16 shrink-0 items-center border-b border-casona-800 px-5 text-white hover:text-casona-50 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ocre-300"
       >
         <MarcaGeriatria />
       </Link>
@@ -63,14 +64,14 @@ export function Sidebar({ rol }: { rol: Rol }) {
                         aria-current={activo ? "page" : undefined}
                         className={cn(
                           "flex min-h-11 items-center gap-3 rounded-md px-3 text-base font-semibold transition-colors duration-150",
-                          "focus-visible:outline-ocre-300",
+                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocre-300",
                           activo
                             ? "bg-ocre-300 text-casona-950"
                             : "text-casona-50 hover:bg-casona-800 hover:text-white",
                         )}
                       >
                         <Icono className="h-5 w-5 shrink-0" aria-hidden="true" />
-                        {item.label}
+                        <span className="min-w-0 break-words">{item.label}</span>
                       </Link>
                     </li>
                   );
@@ -80,7 +81,7 @@ export function Sidebar({ rol }: { rol: Rol }) {
           );
         })}
       </nav>
-      <p className="border-t border-casona-800 px-5 py-4 text-sm text-casona-200">
+      <p className="border-t border-casona-800 px-5 py-4 text-base text-casona-200">
         Ingresaste como{" "}
         <span className="font-semibold text-white">{ETIQUETAS_ROL[rol]}</span>
       </p>

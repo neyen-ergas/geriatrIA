@@ -1,7 +1,6 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
-import Link from "next/link";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
 import {
   Building2,
@@ -11,7 +10,15 @@ import {
   Save,
   UserRound,
 } from "lucide-react";
-import { Button, Card, Input, Label, Textarea } from "@/components/ui";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Card,
+  Input,
+  Label,
+  Textarea,
+} from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import {
   type EstadoFormularioIngreso,
@@ -27,16 +34,10 @@ function ErrorCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   if (!mensaje) return null;
 
   return (
-    <p id={id} className="mt-1.5 text-sm text-oxido-600">
+    <p id={id} className="mt-1.5 text-base text-oxido-700">
       {mensaje}
     </p>
   );
-}
-
-function claseCampo(error?: string): string | undefined {
-  return error
-    ? "border-oxido-300 focus:border-oxido-500 focus:ring-oxido-100"
-    : undefined;
 }
 
 export function FormularioPrimerIngreso({
@@ -59,23 +60,34 @@ export function FormularioPrimerIngreso({
   return (
     <form action={action} className="mt-6 space-y-6" noValidate>
       {estado.mensaje && (
-        <div
-          role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-base text-oxido-700"
+        <Aviso
+          tono="error"
+          titulo={
+            modo === "editar"
+              ? "No se pudieron guardar los cambios"
+              : "No se pudo registrar el ingreso"
+          }
+          accion={
+            pideRecargar(estado.mensaje) ? (
+              <BotonRecargar mensaje={estado.mensaje} />
+            ) : undefined
+          }
         >
           {estado.mensaje}
-          <BotonRecargar mensaje={estado.mensaje} />
-        </div>
+        </Aviso>
       )}
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-casona-50 text-casona-700">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-casona-50 text-casona-700"
+            aria-hidden="true"
+          >
             <UserRound className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="font-semibold text-piedra-900">Datos personales</h2>
-            <p className="mt-1 text-base text-piedra-500">
+            <h2 className="text-lg font-bold text-piedra-950">Datos personales</h2>
+            <p className="mt-1 text-base text-piedra-700">
               Información propia de la persona que permanecerá en su ficha.
             </p>
           </div>
@@ -95,7 +107,6 @@ export function FormularioPrimerIngreso({
                   ? "resident_first_name-error"
                   : undefined
               }
-              className={claseCampo(estado.errores.resident_first_name)}
             />
             <ErrorCampo
               id="resident_first_name-error"
@@ -114,7 +125,6 @@ export function FormularioPrimerIngreso({
               aria-describedby={
                 estado.errores.resident_last_name ? "resident_last_name-error" : undefined
               }
-              className={claseCampo(estado.errores.resident_last_name)}
             />
             <ErrorCampo
               id="resident_last_name-error"
@@ -134,7 +144,6 @@ export function FormularioPrimerIngreso({
               aria-describedby={
                 estado.errores.resident_dni ? "resident_dni-error" : undefined
               }
-              className={claseCampo(estado.errores.resident_dni)}
             />
             <ErrorCampo id="resident_dni-error" mensaje={estado.errores.resident_dni} />
           </div>
@@ -154,7 +163,6 @@ export function FormularioPrimerIngreso({
                   ? "resident_birth_date-error"
                   : undefined
               }
-              className={claseCampo(estado.errores.resident_birth_date)}
             />
             <FechaLegible id="resident_birth_date" />
             <ErrorCampo
@@ -189,22 +197,26 @@ export function FormularioPrimerIngreso({
               name="resident_notes"
               rows={3}
               defaultValue={estado.valores.resident_notes}
+              aria-describedby="resident_notes-help"
             />
-            <p className="mt-1.5 text-base text-piedra-500">
+            <p id="resident_notes-help" className="mt-1.5 text-base text-piedra-600">
               No incluyas indicaciones médicas; tendrán su sección específica.
             </p>
           </div>
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-cobalto-50 text-cobalto-700">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-piedra-100 text-piedra-700"
+            aria-hidden="true"
+          >
             <ContactRound className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="font-semibold text-piedra-900">Contacto familiar</h2>
-            <p className="mt-1 text-base text-piedra-500">
+            <h2 className="text-lg font-bold text-piedra-950">Contacto familiar</h2>
+            <p className="mt-1 text-base text-piedra-700">
               Para el primer ingreso necesitamos al menos una persona de contacto.
             </p>
           </div>
@@ -222,7 +234,6 @@ export function FormularioPrimerIngreso({
               aria-describedby={
                 estado.errores.contact_first_name ? "contact_first_name-error" : undefined
               }
-              className={claseCampo(estado.errores.contact_first_name)}
             />
             <ErrorCampo
               id="contact_first_name-error"
@@ -241,7 +252,6 @@ export function FormularioPrimerIngreso({
               aria-describedby={
                 estado.errores.contact_last_name ? "contact_last_name-error" : undefined
               }
-              className={claseCampo(estado.errores.contact_last_name)}
             />
             <ErrorCampo
               id="contact_last_name-error"
@@ -263,7 +273,6 @@ export function FormularioPrimerIngreso({
                   ? "contact_relationship-error"
                   : undefined
               }
-              className={claseCampo(estado.errores.contact_relationship)}
             />
             <ErrorCampo
               id="contact_relationship-error"
@@ -283,27 +292,26 @@ export function FormularioPrimerIngreso({
               aria-describedby={
                 estado.errores.contact_phone ? "contact_phone-error" : undefined
               }
-              className={claseCampo(estado.errores.contact_phone)}
             />
             <ErrorCampo id="contact_phone-error" mensaje={estado.errores.contact_phone} />
           </div>
 
-          <div className="space-y-3 md:col-span-2">
-            <label className="flex items-center gap-3 text-sm text-piedra-700">
+          <div className="space-y-1 md:col-span-2">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-piedra-900">
               <input
                 type="checkbox"
                 name="contact_is_emergency_contact"
                 defaultChecked={estado.valores.contact_is_emergency_contact}
-                className="h-4 w-4 rounded border-piedra-300 text-piedra-900"
+                className="h-5 w-5 shrink-0"
               />
               Es contacto de emergencia
             </label>
-            <label className="flex items-center gap-3 text-sm text-piedra-700">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-piedra-900">
               <input
                 type="checkbox"
                 name="contact_is_payment_responsible"
                 defaultChecked={estado.valores.contact_is_payment_responsible}
-                className="h-4 w-4 rounded border-piedra-300 text-piedra-900"
+                className="h-5 w-5 shrink-0"
               />
               Es responsable del pago
             </label>
@@ -321,14 +329,17 @@ export function FormularioPrimerIngreso({
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-cobalto-50 text-cobalto-700">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-piedra-100 text-piedra-700"
+            aria-hidden="true"
+          >
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="font-semibold text-piedra-900">Datos del ingreso</h2>
-            <p className="mt-1 text-base text-piedra-500">
+            <h2 className="text-lg font-bold text-piedra-950">Datos del ingreso</h2>
+            <p className="mt-1 text-base text-piedra-700">
               Condiciones administrativas acordadas para esta estadía.
             </p>
           </div>
@@ -347,7 +358,6 @@ export function FormularioPrimerIngreso({
               aria-describedby={
                 estado.errores.admitted_at ? "admitted_at-error" : undefined
               }
-              className={claseCampo(estado.errores.admitted_at)}
             />
             <FechaLegible id="admitted_at" />
             <ErrorCampo id="admitted_at-error" mensaje={estado.errores.admitted_at} />
@@ -366,7 +376,10 @@ export function FormularioPrimerIngreso({
           <div>
             <Label htmlFor="monthly_fee">Cuota mensual (ARS) *</Label>
             <div className="relative">
-              <CircleDollarSign className="pointer-events-none absolute left-3 top-2.5 h-5 w-5 text-piedra-500" />
+              <CircleDollarSign
+                className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-piedra-600"
+                aria-hidden="true"
+              />
               <Input
                 id="monthly_fee"
                 name="monthly_fee"
@@ -374,7 +387,7 @@ export function FormularioPrimerIngreso({
                 inputMode="decimal"
                 placeholder="Ej.: 500000 o 500.000"
                 defaultValue={estado.valores.monthly_fee}
-                className={`${claseCampo(estado.errores.monthly_fee) ?? ""} pl-10`}
+                className="pl-10"
                 required
                 aria-invalid={Boolean(estado.errores.monthly_fee)}
                 aria-describedby={
@@ -385,7 +398,7 @@ export function FormularioPrimerIngreso({
               />
             </div>
             <ErrorCampo id="monthly_fee-error" mensaje={estado.errores.monthly_fee} />
-            <p id="monthly_fee-help" className="mt-1.5 text-sm text-piedra-500">
+            <p id="monthly_fee-help" className="mt-1.5 text-base text-piedra-600">
               Podés usar formato argentino, con puntos de miles y coma decimal.
             </p>
           </div>
@@ -403,7 +416,6 @@ export function FormularioPrimerIngreso({
               required
               aria-invalid={Boolean(estado.errores.due_day)}
               aria-describedby={estado.errores.due_day ? "due_day-error" : undefined}
-              className={claseCampo(estado.errores.due_day)}
             />
             <ErrorCampo id="due_day-error" mensaje={estado.errores.due_day} />
           </div>
@@ -421,17 +433,14 @@ export function FormularioPrimerIngreso({
       </Card>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link
-          href="/residentes"
-          className="inline-flex h-12 items-center justify-center rounded-md border border-piedra-300 bg-white px-6 text-base font-medium text-piedra-700 transition-colors hover:bg-piedra-50"
-        >
+        <BotonEnlace href="/residentes" variant="outline" size="lg">
           Cancelar
-        </Link>
+        </BotonEnlace>
         <Button type="submit" size="lg" disabled={pendiente}>
           {pendiente ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" />
+            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
           ) : (
-            <Save className="h-5 w-5" />
+            <Save className="h-5 w-5" aria-hidden="true" />
           )}
           {pendiente
             ? "Guardando…"

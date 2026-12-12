@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { vencimientoSugerido } from "@/lib/cargar-pagos";
 import { obtenerCuenta } from "@/lib/pagos-datos";
@@ -18,11 +19,12 @@ export default async function NuevaCuotaPage({
   const hoy = hoyEnArgentina();
   const periodo = (cuenta.discharged_at ?? hoy).slice(0, 7);
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-piedra-950">Crear cuota</h1>
-      <p className="mt-2 text-piedra-600">
-        {cuenta.residents.last_name}, {cuenta.residents.first_name}
-      </p>
+    <div className="space-y-6">
+      <EncabezadoPagina
+        titulo="Crear cuota"
+        bajada={`${cuenta.residents.last_name}, ${cuenta.residents.first_name}`}
+        volver={{ href: `/contabilidad/${admissionId}`, texto: "Volver a la cuenta" }}
+      />
       <FormularioCarga
         modo="cuota"
         hoy={hoy}

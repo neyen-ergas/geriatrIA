@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { CalendarDays } from "lucide-react";
+import {
+  Aviso,
+  CLASES_ENLACE,
+  clasesBoton,
+  EncabezadoPagina,
+  EnlaceVolver,
+} from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerConsulta } from "@/lib/admision-datos";
 import { enlaceAgenda, semanaAgenda } from "@/lib/agenda";
@@ -24,40 +32,36 @@ export default async function ConsultaPage({
   const semana = semanaAgenda(parametros.semana, hoyEnArgentina());
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div>
-        <Link
-          href="/admision"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver a Admisión
-        </Link>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <EnlaceVolver href="/admision">Volver a Admisión</EnlaceVolver>
         <Link
           href={enlaceAgenda(semana.inicio)}
-          className="ml-4 text-sm font-semibold text-piedra-500 hover:text-piedra-900"
+          className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center gap-2")}
         >
+          <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
           Ver agenda
         </Link>
       </div>
-      <div>
-        <h1 className="text-3xl font-bold text-piedra-950">Consulta de Admisión</h1>
-      </div>
+      <EncabezadoPagina titulo="Consulta de Admisión" />
       {parametros.creada === "1" && (
-        <div
-          role="status"
-          className="rounded-md border border-casona-200 bg-casona-50 p-4 text-sm text-casona-950"
+        <Aviso
+          tono="exito"
+          titulo="Consulta registrada."
+          accion={
+            parametros.paso === "visita" ? (
+              <a
+                href={`#agendar-visita-${consulta.id}`}
+                className={clasesBoton("outline")}
+              >
+                Ir a agendar la visita
+              </a>
+            ) : undefined
+          }
         >
-          <strong>Consulta registrada.</strong>{" "}
-          {parametros.paso === "visita" ? (
-            <a href={`#agendar-visita-${consulta.id}`} className="font-bold underline">
-              Elegí el día y la franja de la visita.
-            </a>
-          ) : (
-            <>
-              Llamá a la familia desde el botón de teléfono y registrá lo conversado acá.
-            </>
-          )}
-        </div>
+          {parametros.paso === "visita"
+            ? "Elegí el día y la franja de la visita."
+            : "Llamá a la familia desde el botón de teléfono y registrá lo conversado acá."}
+        </Aviso>
       )}
       <ConsultaCard consulta={consulta} />
     </div>

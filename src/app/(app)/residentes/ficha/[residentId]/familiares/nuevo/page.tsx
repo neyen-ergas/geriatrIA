@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerFormularioFamiliar } from "@/lib/familiares-datos";
 import { FormularioFamiliar } from "../formulario-familiar";
@@ -19,22 +18,19 @@ export default async function NuevoFamiliarPage({
   if (!datos) notFound();
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <Link
-          href={`/residentes/ficha/${residentId}#familiares`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver a la ficha
-        </Link>
-      </div>
-      <div>
-        <h1 className="text-3xl font-bold text-piedra-950">Agregar contacto</h1>
-        <p className="mt-1 text-base text-piedra-700">
-          Familiar o persona de referencia de {datos.residente.first_name}{" "}
-          {datos.residente.last_name}. Se conserva entre sus estadías.
-        </p>
-      </div>
+      <EncabezadoPagina
+        volver={{
+          href: `/residentes/ficha/${residentId}#familiares`,
+          texto: "Volver a la ficha",
+        }}
+        titulo="Agregar contacto"
+        bajada={
+          <>
+            Familiar o persona de referencia de {datos.residente.first_name}{" "}
+            {datos.residente.last_name}. Se conserva entre sus estadías.
+          </>
+        }
+      />
       <FormularioFamiliar
         residenteId={residentId}
         contactoId={randomUUID()}
