@@ -8,11 +8,7 @@ export type DatosInvitacion = { correo: string; rol: Rol };
  * hay que agregarlo en los dos lados.
  */
 export type CodigoInvitacion =
-  | "datos_invalidos"
-  | "sin_permiso"
-  | "correo_existente"
-  | "perfil_pendiente"
-  | "fallo";
+  "datos_invalidos" | "sin_permiso" | "correo_existente" | "perfil_pendiente" | "fallo";
 
 // Alcanza para frenar errores de tipeo; la validación definitiva la hace Supabase.
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -88,11 +84,7 @@ export function rutaNuevaContrasena(tokenHash: unknown): string | null {
  * duplicado en `supabase/functions/nueva-contrasena/index.ts`.
  */
 export type CodigoNuevaContrasena =
-  | "datos_invalidos"
-  | "sin_permiso"
-  | "sin_cuenta"
-  | "suspendida"
-  | "fallo";
+  "datos_invalidos" | "sin_permiso" | "sin_cuenta" | "suspendida" | "fallo";
 
 const MENSAJES_NUEVA_CONTRASENA: Record<CodigoNuevaContrasena, string> = {
   datos_invalidos: "No encontramos esa cuenta. Volvé a cargar la página.",
