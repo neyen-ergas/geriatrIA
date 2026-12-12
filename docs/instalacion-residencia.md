@@ -93,8 +93,9 @@ Accesos; ver [permisos.md](permisos.md#alta-de-cuentas).
 ## 6. Primer ingreso y prueba
 
 1. El dueño entra con la contraseña provisoria para comprobar su perfil.
-2. Después la reemplaza desde `/login` con **Olvidé mi contraseña**: así elige
-   una contraseña propia y prueba a la vez el correo de recuperación.
+2. Después la reemplaza desde **Mi cuenta → Cambiar contraseña**, escribiendo la
+   provisoria y la nueva. Conviene probar también **Olvidé mi contraseña** desde
+   `/login` para confirmar que el correo de recuperación llega.
 3. Desde **Accesos → Invitar a una persona**, invita a alguien del equipo con el
    perfil que corresponda y le manda el enlace por WhatsApp. Esa persona lo abre
    en el celular, elige su contraseña y entra.

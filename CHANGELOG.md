@@ -24,6 +24,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Pantalla Mi cuenta (`/cuenta`) para todos los perfiles: muestra usuario y
+  perfil, y permite cambiar la propia contraseña confirmando la actual. Se abre
+  desde la barra superior en la computadora y desde «Más» en el celular. No
+  requiere migración. Ver `docs/permisos.md`.
 - Guía de instalación de una residencia nueva: proyecto de Supabase, migraciones,
   cuenta del dueño, despliegue en Vercel, correos y primera invitación. Ver
   `docs/instalacion-residencia.md`. No requiere migración.
