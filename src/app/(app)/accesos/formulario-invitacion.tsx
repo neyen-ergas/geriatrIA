@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Aviso, Button, Card, Input, Label, Select, clasesBoton } from "@/components/ui";
+import { horaVencimiento, mensajeWhatsApp } from "@/lib/bienvenida";
 import { ETIQUETAS_ROL, ROLES } from "@/lib/permisos";
 import { invitarCuenta } from "./actions";
 
@@ -80,14 +81,15 @@ export function FormularioInvitacion() {
 
 function EnlaceInvitacion({ correo, ruta }: { correo: string; ruta: string }) {
   const [enlace, setEnlace] = useState(ruta);
+  const [vence] = useState(() => horaVencimiento(new Date()));
   const [copiado, setCopiado] = useState(false);
   useEffect(() => {
     setEnlace(`${window.location.origin}${ruta}`);
   }, [ruta]);
-  const mensaje = `Te invitaron a geriatrIA. Entrá a este enlace para elegir tu contraseña: ${enlace}`;
+  const mensaje = mensajeWhatsApp({ enlace, correo, vence });
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(enlace);
+      await navigator.clipboard.writeText(mensaje);
       setCopiado(true);
     } catch {
       setCopiado(false);
@@ -104,18 +106,15 @@ function EnlaceInvitacion({ correo, ruta }: { correo: string; ruta: string }) {
           aria-hidden="true"
         />
         <span className="min-w-0">
-          Listo. Mandale este enlace a <strong className="break-all">{correo}</strong>.
-          Sirve una sola vez y vence pronto: si se le vence, volvé a invitar el mismo
-          correo y mandale el nuevo.
+          Listo. Mandale este mensaje a <strong className="break-all">{correo}</strong>.
+          El enlace sirve una sola vez y vence hoy a las <strong>{vence}</strong>. Si se
+          le vence, volvé a invitar el mismo correo y mandale el mensaje nuevo.
         </span>
       </p>
-      <Input
-        readOnly
-        aria-label="Enlace de invitación"
-        value={enlace}
-        onFocus={evento => evento.currentTarget.select()}
-        className="mt-3"
-      />
+      <p className="mt-3 text-base font-semibold text-piedra-900">Así le va a llegar:</p>
+      <p className="mt-1 rounded-md border border-piedra-200 bg-white p-3 text-base break-words whitespace-pre-line text-piedra-900">
+        {mensaje}
+      </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`}
@@ -131,9 +130,13 @@ function EnlaceInvitacion({ correo, ruta }: { correo: string; ruta: string }) {
           onClick={copiar}
           className="w-full sm:w-auto"
         >
-          {copiado ? "Enlace copiado" : "Copiar enlace"}
+          {copiado ? "Mensaje copiado" : "Copiar mensaje"}
         </Button>
       </div>
+      <p className="mt-3 text-base text-piedra-700">
+        Si la persona no se maneja con el celular, avisale en persona que le va a llegar
+        tu mensaje y acompañala la primera vez: son tres pantallas.
+      </p>
     </div>
   );
 }

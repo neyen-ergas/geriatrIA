@@ -4,6 +4,10 @@ Desde `/login`, **Olvidé mi contraseña** abre `/recuperar`. La persona escribe
 correo y Supabase envía el enlace. El mensaje de confirmación es el mismo exista
 o no una cuenta para ese correo. No crea usuarios ni concede permisos.
 
+Si el correo no llega (por ejemplo, sin SMTP propio), un Administrador puede crear
+desde Accesos un enlace de contraseña nueva y mandarlo por WhatsApp. Ese camino
+está en [invitaciones](invitaciones.md#contraseña-nueva-por-whatsapp).
+
 ## Configuración por residencia
 
 En Supabase, **Authentication → URL Configuration**:

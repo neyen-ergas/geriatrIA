@@ -20,6 +20,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- Alta guiada para personas que no se manejan con la tecnología: el enlace de
+  invitación abre una bienvenida de tres pasos con letra grande (Empezar, elegir
+  la contraseña viendo lo escrito y cuántos caracteres faltan, y Listo) y un
+  recorrido de cuatro tarjetas en Inicio. El mensaje de WhatsApp dice qué tocar,
+  el usuario y la hora en que vence. Un enlace vencido explica qué hacer en vez
+  de pedir un correo. El token se verifica al tocar «Empezar», así la vista previa
+  de WhatsApp no gasta el enlace. No requiere migración ni volver a desplegar la
+  función; los enlaces ya mandados siguen andando. Ver `docs/invitaciones.md`.
+
 - Revisión visual de todas las pantallas, pensada para el personal mayor y el
   celular: texto de lectura a 16px, controles de 44px o más, un solo botón verde
   por pantalla, enlaces en verde casona, avisos y listas vacías iguales en toda la
@@ -37,6 +46,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Contraseña nueva por WhatsApp: en Accesos, cada cuenta habilitada tiene
+  «Crear enlace para contraseña nueva». El Administrador se lo manda por WhatsApp y
+  la persona elige otra contraseña en las mismas pantallas grandes de la
+  bienvenida, sin depender del correo. La contraseña actual sigue sirviendo hasta
+  que use el enlace. Hay que desplegar la función nueva `nueva-contrasena`. No
+  requiere migración. Ver `docs/invitaciones.md`.
 - Pantalla Mi cuenta (`/cuenta`) para todos los perfiles: muestra usuario y
   perfil, y permite cambiar la propia contraseña confirmando la actual. Se abre
   desde la barra superior en la computadora y desde «Más» en el celular. No

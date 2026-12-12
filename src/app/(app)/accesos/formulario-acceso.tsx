@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { ETIQUETAS_ROL, ROLES, esRol } from "@/lib/permisos";
 import type { Acceso } from "@/lib/accesos-datos";
 import { guardarAcceso } from "./actions";
+import { NuevaContrasenaPorWhatsApp } from "./enlace-nueva-contrasena";
 
 export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
   const id = useId();
@@ -142,6 +143,9 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
           </p>
         )}
       </form>
+      {acceso.enabled && acceso.email && (
+        <NuevaContrasenaPorWhatsApp usuarioId={acceso.user_id} correo={acceso.email} />
+      )}
     </Card>
   );
 }

@@ -13,7 +13,9 @@ beforeEach(() => {
 });
 it("exige sesión antes de leer pendientes", async () => {
   mocks.sesion.mockRejectedValue(new Error("LOGIN"));
-  await expect(InicioPage()).rejects.toThrow("LOGIN");
+  await expect(InicioPage({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    "LOGIN",
+  );
   expect(mocks.datos).not.toHaveBeenCalled();
 });
 it("distingue grupos vacíos de fallidos y permite abrir cada pendiente", async () => {
@@ -42,7 +44,9 @@ it("distingue grupos vacíos de fallidos y permite abrir cada pendiente", async 
     },
     { titulo: "Cuotas", descripcion: "Vencidas", href: "/contabilidad", resumen: null },
   ]);
-  const html = renderToStaticMarkup(await InicioPage());
+  const html = renderToStaticMarkup(
+    await InicioPage({ searchParams: Promise.resolve({}) }),
+  );
   expect(html).toContain("Familia &lt;script&gt;");
   expect(html).toContain('href="/admision/consulta"');
   expect(html).toContain("Mostrando 1 de 1255");

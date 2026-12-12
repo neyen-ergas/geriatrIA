@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Aviso, CLASES_ENLACE, clasesBoton } from "@/components/ui";
 import { Baldosa } from "@/components/baldosa";
 import { PrimerosPasos } from "@/components/primeros-pasos";
+import { RecorridoBienvenida } from "@/components/recorrido-bienvenida";
 import type { Estado } from "@/lib/admision";
 
 export const metadata: Metadata = { title: "Inicio · geriatrIA" };
@@ -192,8 +193,13 @@ function proximoPaso(bloques: BloqueInicio[]): {
   return null;
 }
 
-export default async function InicioPage(): Promise<React.ReactElement> {
+export default async function InicioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ bienvenida?: string }>;
+}): Promise<React.ReactElement> {
   await requerirSesion("operational.read");
+  const recienInvitada = (await searchParams).bienvenida === "1";
   const hoy = hoyEnArgentina();
   const bloques = await obtenerInicio(hoy);
   let cuotasSinCrear: CuotaSinCrear[] | null = null;
@@ -219,6 +225,7 @@ export default async function InicioPage(): Promise<React.ReactElement> {
         </h1>
       </header>
 
+      <RecorridoBienvenida abrir={recienInvitada} />
       <PrimerosPasos />
 
       {paso ? (
