@@ -22,18 +22,20 @@ export function PantallaAcceso({
         <p className="mt-10 hidden max-w-xs text-2xl leading-snug font-bold text-casona-50 lg:block">
           El día de la residencia, de la consulta de una familia a cada cuota.
         </p>
-        <p className="mt-6 hidden text-sm text-casona-200 lg:block">
+        <p className="mt-6 hidden text-base text-casona-200 lg:block">
           Uso exclusivo del equipo de la residencia.
         </p>
       </aside>
-      <main className="flex flex-1 items-start justify-center px-4 py-10 sm:items-center sm:py-16">
+      <main className="flex flex-1 items-start justify-center px-4 py-8 sm:items-center sm:py-16">
         <div className="w-full max-w-md">
-          <h1 className="text-3xl font-bold text-piedra-950">{titulo}</h1>
-          {bajada && <p className="mt-2 text-base text-piedra-700">{bajada}</p>}
-          <div className="mt-6 rounded-md border border-piedra-200 bg-white p-6 sm:p-7">
+          <h1 className="text-3xl font-bold break-words text-piedra-950">{titulo}</h1>
+          {bajada && (
+            <p className="mt-2 text-lg leading-relaxed text-piedra-700">{bajada}</p>
+          )}
+          <div className="mt-6 rounded-md border border-piedra-200 bg-white p-5 sm:p-7">
             {children}
           </div>
-          {pie && <div className="mt-5 text-base text-piedra-700">{pie}</div>}
+          {pie && <div className="mt-4 text-base text-piedra-700">{pie}</div>}
         </div>
       </main>
     </div>

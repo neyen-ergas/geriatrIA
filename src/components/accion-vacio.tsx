@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { clasesBoton } from "@/components/ui";
 
 /** Botón para el siguiente paso cuando una lista todavía no tiene nada. */
 export function AccionVacio({
@@ -10,12 +11,9 @@ export function AccionVacio({
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md border border-casona-800 bg-casona-700 px-4 text-base font-semibold text-white hover:bg-casona-800"
-    >
-      {children}
-      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    <Link href={href} className={clasesBoton("primary", "md", "mt-4 max-w-full py-2")}>
+      <span className="min-w-0 break-words">{children}</span>
+      <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
     </Link>
   );
 }

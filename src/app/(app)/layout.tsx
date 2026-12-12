@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <CierreInactividad />
       <a
         href="#contenido-principal"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-casona-900 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-xl focus:ring-2 focus:ring-casona-500 focus:outline-none"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-casona-900 focus:inline-flex focus:min-h-11 focus:items-center focus:px-4 focus:text-base focus:font-semibold focus:text-white focus:ring-2 focus:ring-ocre-300 focus:outline-none"
       >
         Saltar al contenido principal
       </a>

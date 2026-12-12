@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { usePuedeAdministrar, usePuedeGestionar } from "@/components/permisos";
+import { CLASES_ENLACE, clasesBoton } from "@/components/ui";
 
 export const CLAVE_PRIMEROS_PASOS = "geriatria:primeros-pasos-oculto";
 
@@ -70,7 +71,7 @@ export function PrimerosPasos() {
       className="rounded-md border border-casona-300 bg-casona-50 p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 id="primeros-pasos-titulo" className="text-xl font-bold text-casona-950">
             Primeros pasos
           </h2>
@@ -81,9 +82,10 @@ export function PrimerosPasos() {
         <button
           type="button"
           onClick={ocultar}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-3 text-base font-semibold text-casona-900 hover:bg-casona-100"
+          aria-label="Ocultar primeros pasos"
+          className="-mr-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-base font-semibold text-casona-900 hover:bg-casona-100 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:outline-none"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="h-5 w-5 shrink-0" aria-hidden="true" />
           Ocultar
         </button>
       </div>
@@ -92,16 +94,16 @@ export function PrimerosPasos() {
           <li key={paso.href}>
             <Link
               href={paso.href}
-              className="group flex min-h-16 items-center gap-3 rounded-md border border-casona-200 bg-white p-3 hover:border-casona-400"
+              className="group flex min-h-16 items-center gap-3 rounded-md border border-casona-200 bg-white p-3 hover:border-casona-300 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:outline-none sm:p-4"
             >
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-casona-800 text-base font-bold text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-casona-800 text-base font-bold text-white tabular-nums"
               >
                 {indice + 1}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold text-piedra-950 group-hover:underline">
+                <span className="block text-base font-bold break-words text-piedra-950 group-hover:underline">
                   {paso.titulo}
                 </span>
                 <span className="block text-base text-piedra-700">{paso.detalle}</span>
@@ -122,7 +124,7 @@ export function PrimerosPasos() {
 export function MostrarPrimerosPasos() {
   const [listo, setListo] = useState(false);
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       <button
         type="button"
         onClick={() => {
@@ -133,14 +135,14 @@ export function MostrarPrimerosPasos() {
           }
           setListo(true);
         }}
-        className="inline-flex min-h-11 items-center rounded-md border border-piedra-400 bg-white px-4 text-base font-semibold text-piedra-900 hover:bg-piedra-50"
+        className={clasesBoton("outline", "md", "w-full py-2 sm:w-auto")}
       >
         Mostrar los primeros pasos en Inicio
       </button>
       {listo && (
-        <p role="status" className="text-base text-casona-700">
+        <p role="status" className="text-base text-casona-800">
           Listo. Los vas a ver al volver a{" "}
-          <Link href="/" className="font-semibold underline">
+          <Link href="/" className={CLASES_ENLACE}>
             Inicio
           </Link>
           .

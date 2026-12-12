@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clock, ShieldCheck, User } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
+import { ArrowRight, Clock, User } from "lucide-react";
+import { Aviso, Badge, Card, EnlaceVolver, clasesBoton } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerEventoAuditoria } from "@/lib/auditoria-datos";
 import {
@@ -29,26 +29,17 @@ export default async function EventoAuditoriaPage({
   const volver = regresoAuditoria((await searchParams).volver);
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={volver}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al historial
-        </Link>
-      </div>
-
-      <div>
-        <div className="inline-flex items-center gap-2">
-          <Badge className="border-casona-200 bg-casona-50 text-casona-800 font-bold">
+      <div className="space-y-3">
+        <EnlaceVolver href={volver}>Volver al historial</EnlaceVolver>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge className="border-casona-200 bg-casona-50 text-casona-800">
             {etiquetaTablaAuditoria(evento.table_name)}
           </Badge>
-          <Badge className="border-piedra-200 bg-piedra-100 text-piedra-700 font-semibold">
+          <Badge className="border-piedra-300 bg-piedra-100 text-piedra-700">
             {etiquetaAccionAuditoria(evento.action)}
           </Badge>
         </div>
-        <h1 className="mt-2 text-3xl font-bold text-piedra-950">
+        <h1 className="text-3xl font-bold break-words text-piedra-950">
           {evento.record_label || "Registro sin referencia de nombre"}
         </h1>
       </div>
@@ -56,14 +47,17 @@ export default async function EventoAuditoriaPage({
       <Card className="p-5">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-piedra-100 text-piedra-600">
-              <Clock className="h-4 w-4" />
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-piedra-100 text-piedra-600"
+              aria-hidden="true"
+            >
+              <Clock className="h-5 w-5" />
             </div>
-            <div>
-              <dt className="text-sm font-bold text-piedra-500">
+            <div className="min-w-0">
+              <dt className="text-sm font-semibold text-piedra-700">
                 Fecha y hora de Argentina
               </dt>
-              <dd className="mt-0.5 text-sm font-semibold text-piedra-800">
+              <dd className="mt-0.5 text-base font-semibold text-piedra-900 tabular-nums">
                 <time dateTime={evento.occurred_at}>
                   {formatearMomentoAuditoria(evento.occurred_at)}
                 </time>
@@ -71,12 +65,15 @@ export default async function EventoAuditoriaPage({
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-piedra-100 text-piedra-600">
-              <User className="h-4 w-4" />
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-piedra-100 text-piedra-600"
+              aria-hidden="true"
+            >
+              <User className="h-5 w-5" />
             </div>
-            <div>
-              <dt className="text-sm font-bold text-piedra-500">Autor</dt>
-              <dd className="mt-0.5 break-all text-sm font-semibold text-piedra-800">
+            <div className="min-w-0">
+              <dt className="text-sm font-semibold text-piedra-700">Autor</dt>
+              <dd className="mt-0.5 text-base font-semibold break-words text-piedra-900">
                 {evento.actor_label ||
                   (evento.actor_id ? "Cuenta histórica" : "Sin usuario identificado")}
               </dd>
@@ -86,19 +83,18 @@ export default async function EventoAuditoriaPage({
       </Card>
 
       {evento.origin === "historical" && (
-        <div className="rounded-md border border-ocre-200/80 bg-ocre-50/60 p-4 text-sm font-medium text-ocre-900 leading-relaxed">
-          <span className="font-bold">Historial previo:</span> se muestra solo lo que
-          estaba registrado. «No registrado» indica un dato desconocido, mientras que
-          «Vacío» indica un valor vacío confirmado. Las referencias de nombre y correo se
-          incorporaron al importar el historial.
-        </div>
+        <Aviso tono="info" titulo="Historial previo">
+          Se muestra solo lo que estaba registrado. «No registrado» indica un dato
+          desconocido, mientras que «Vacío» indica un valor vacío confirmado. Las
+          referencias de nombre y correo se incorporaron al importar el historial.
+        </Aviso>
       )}
 
       <CambiosAuditoria evento={evento} />
 
       <nav
         aria-label="Enlaces relacionados de auditoría"
-        className="flex flex-wrap items-center gap-3 border-t border-piedra-200/80 pt-4"
+        className="flex flex-col gap-2 border-t border-piedra-200 pt-4 sm:flex-row sm:flex-wrap sm:items-center"
       >
         {esTablaAuditoria(evento.table_name) && (
           <Link
@@ -106,18 +102,18 @@ export default async function EventoAuditoriaPage({
               tabla: evento.table_name,
               registro: evento.record_id,
             })}
-            className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200 bg-white px-3.5 py-2 text-sm font-semibold text-piedra-700 transition-colors hover:bg-piedra-50 hover:text-piedra-900"
+            className={clasesBoton("outline", "md", "w-full py-2 sm:w-auto")}
           >
             Todos los cambios de este registro
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
           </Link>
         )}
         <Link
           href={enlaceAuditoria({ autor: evento.actor_id || "sin-usuario" })}
-          className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200 bg-white px-3.5 py-2 text-sm font-semibold text-piedra-700 transition-colors hover:bg-piedra-50 hover:text-piedra-900"
+          className={clasesBoton("outline", "md", "w-full py-2 sm:w-auto")}
         >
           Más eventos de este autor
-          <ArrowRight className="h-3 w-3" />
+          <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
         </Link>
       </nav>
     </div>

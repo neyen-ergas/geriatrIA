@@ -17,9 +17,9 @@ export function BotonRecargar({ mensaje }: { mensaje: unknown }) {
     <button
       type="button"
       onClick={() => window.location.reload()}
-      className="mt-2 flex min-h-11 w-fit items-center gap-2 rounded-md border border-oxido-300 bg-white px-3.5 text-base font-semibold text-oxido-900 hover:bg-oxido-50"
+      className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-oxido-300 bg-white px-4 py-2 text-base font-semibold text-oxido-900 transition-colors duration-150 hover:bg-oxido-50 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:ring-offset-2 focus-visible:outline-none sm:w-fit"
     >
-      <RotateCw className="h-4 w-4" aria-hidden="true" />
+      <RotateCw className="h-5 w-5 shrink-0" aria-hidden="true" />
       Volver a cargar la página
     </button>
   );

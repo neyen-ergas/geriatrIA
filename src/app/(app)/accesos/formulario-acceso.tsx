@@ -1,9 +1,18 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
+import { CheckCircle2 } from "lucide-react";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState, useId } from "react";
 import Link from "next/link";
-import { Button, Card, Label, Select } from "@/components/ui";
+import {
+  Aviso,
+  Badge,
+  Button,
+  CLASES_ENLACE,
+  Card,
+  Label,
+  Select,
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ETIQUETAS_ROL, ROLES, esRol } from "@/lib/permisos";
 import type { Acceso } from "@/lib/accesos-datos";
@@ -16,58 +25,64 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
     { error: null, ok: false },
   );
   return (
-    <Card className="p-6 transition-colors hover:border-piedra-300/80">
+    <Card className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="break-all text-base font-bold text-piedra-900">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold break-all text-piedra-950">
             {acceso.email || "Cuenta sin correo"}
           </h2>
-          <p className="mt-0.5 text-sm text-piedra-500">
+          <p className="mt-0.5 text-base text-piedra-700">
             {esRol(acceso.role) ? ETIQUETAS_ROL[acceso.role] : "Sin perfil asignado"}
           </p>
         </div>
-        <span
+        <Badge
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold border",
             acceso.enabled
-              ? "bg-casona-50 text-casona-700 border-casona-200/80"
-              : "bg-piedra-100 text-piedra-600 border-piedra-200/80",
+              ? "border-casona-200 bg-casona-50 text-casona-800"
+              : "border-piedra-300 bg-piedra-100 text-piedra-700",
           )}
         >
           <span
+            aria-hidden="true"
             className={cn(
-              "h-1.5 w-1.5 rounded-full",
-              acceso.enabled ? "bg-casona-500" : "bg-piedra-400",
+              "h-2 w-2 rounded-sm",
+              acceso.enabled ? "bg-casona-700" : "bg-piedra-500",
             )}
           />
           {acceso.enabled ? "Habilitado" : "Sin acceso"}
-        </span>
+        </Badge>
       </div>
 
       {acceso.employee_id ? (
-        <p className="mt-3 text-sm text-piedra-600">
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 text-base text-piedra-700">
           Empleado:{" "}
           <Link
             href={`/empleados/${acceso.employee_id}`}
-            className="font-semibold text-cobalto-800 hover:text-cobalto-950 underline"
+            className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center break-words")}
           >
             {acceso.employee_name}
           </Link>
           {acceso.employee_terminated_at && (
-            <span className="ml-2 text-oxido-600 font-medium">· Dado de baja</span>
+            <span className="font-semibold text-oxido-700">· Dado de baja</span>
           )}
         </p>
       ) : (
-        <p className="mt-3 text-sm text-piedra-500">
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 text-base text-piedra-700">
           Sin ficha vinculada.{" "}
-          <Link href="/empleados" className="text-cobalto-700 underline font-medium">
+          <Link
+            href="/empleados"
+            className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center")}
+          >
             Vincular desde Empleados
           </Link>
         </p>
       )}
-      <form action={action} className="mt-5 border-t border-piedra-100 pt-4">
-        <fieldset disabled={pendiente} className="flex flex-wrap items-end gap-3.5">
-          <div>
+      <form action={action} className="mt-4 border-t border-piedra-200 pt-4">
+        <fieldset
+          disabled={pendiente}
+          className="flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-end"
+        >
+          <div className="sm:min-w-44">
             <Label htmlFor={`${id}-rol`}>Perfil</Label>
             <Select id={`${id}-rol`} name="rol" defaultValue={acceso.role || "readonly"}>
               {ROLES.map(rol => (
@@ -77,7 +92,7 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
               ))}
             </Select>
           </div>
-          <div>
+          <div className="sm:min-w-44">
             <Label htmlFor={`${id}-estado`}>Acceso</Label>
             <Select
               id={`${id}-estado`}
@@ -90,24 +105,39 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
               <option value="no">Suspendido</option>
             </Select>
           </div>
-          <Button type="submit" disabled={pendiente} className="min-h-11">
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={pendiente}
+            className="w-full sm:w-auto"
+          >
             {pendiente ? "Guardando…" : "Guardar acceso"}
           </Button>
         </fieldset>
         {acceso.employee_terminated_at && (
-          <p className="mt-3 text-sm text-piedra-500">
+          <p className="mt-3 text-base text-piedra-700">
             La cuenta debe permanecer suspendida mientras esté vinculada a un empleado
             dado de baja.
           </p>
         )}
         {estado.error && (
-          <p role="alert" className="mt-3 text-base text-oxido-700">
-            {estado.error}
-            <BotonRecargar mensaje={estado.error} />
-          </p>
+          <Aviso
+            tono="error"
+            titulo={estado.error}
+            className="mt-3"
+            accion={
+              pideRecargar(estado.error) ? (
+                <BotonRecargar mensaje={estado.error} />
+              ) : undefined
+            }
+          />
         )}
         {estado.ok && (
-          <p role="status" className="mt-3 text-sm text-casona-700">
+          <p
+            role="status"
+            className="mt-3 flex items-center gap-2 text-base font-semibold text-casona-800"
+          >
+            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
             Acceso guardado.
           </p>
         )}

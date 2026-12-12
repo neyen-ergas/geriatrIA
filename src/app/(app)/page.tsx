@@ -8,6 +8,7 @@ import { listarCuotasSinCrear, type CuotaSinCrear } from "@/lib/cuotas-sin-crear
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { formatearFechaPago } from "@/lib/pagos";
 import { cn } from "@/lib/utils";
+import { Aviso, CLASES_ENLACE, clasesBoton } from "@/components/ui";
 import { Baldosa } from "@/components/baldosa";
 import { PrimerosPasos } from "@/components/primeros-pasos";
 import type { Estado } from "@/lib/admision";
@@ -62,18 +63,24 @@ function ResumenBloque({ bloque }: { bloque: BloqueInicio }): React.ReactElement
   const vacio = resumen?.total === 0;
 
   return (
-    <section className="flex flex-col bg-white p-5" aria-labelledby={idBloque(bloque)}>
+    <section
+      className="flex min-w-0 flex-col bg-white p-4 sm:p-5"
+      aria-labelledby={idBloque(bloque)}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 id={idBloque(bloque)} className="text-lg font-bold text-piedra-950">
+          <h3
+            id={idBloque(bloque)}
+            className="text-lg font-bold break-words text-piedra-950"
+          >
             {bloque.titulo}
           </h3>
-          <p className="mt-0.5 text-sm text-piedra-600">{bloque.descripcion}</p>
+          <p className="mt-0.5 text-base text-piedra-600">{bloque.descripcion}</p>
         </div>
         {resumen && (
           <span
             className={cn(
-              "text-4xl leading-none font-bold tabular-nums",
+              "shrink-0 text-4xl leading-none font-bold tabular-nums",
               vacio ? "text-piedra-500" : COLOR_CANTIDAD[tono],
             )}
           >
@@ -83,9 +90,9 @@ function ResumenBloque({ bloque }: { bloque: BloqueInicio }): React.ReactElement
       </div>
 
       {!resumen ? (
-        <p role="alert" className="mt-4 text-base text-oxido-700">
-          No pudimos cargar este grupo. Abrí la sección para volver a consultar.
-        </p>
+        <Aviso tono="error" titulo="No pudimos cargar este grupo" className="mt-4">
+          Abrí la sección para volver a consultar.
+        </Aviso>
       ) : vacio ? (
         <p className="mt-4 text-base text-piedra-600">Nada pendiente por ahora.</p>
       ) : (
@@ -94,14 +101,16 @@ function ResumenBloque({ bloque }: { bloque: BloqueInicio }): React.ReactElement
             <li key={item.id}>
               <Link
                 href={item.href}
-                className="group flex min-h-12 items-center gap-3 py-2 hover:bg-piedra-50"
+                className="group -mx-2 flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 hover:bg-piedra-50 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:outline-none"
               >
                 {estado && <Baldosa estado={estado} titulo={false} />}
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-semibold text-piedra-950 group-hover:text-casona-800 group-hover:underline">
+                  <span className="font-semibold break-words text-piedra-950 group-hover:text-casona-800 group-hover:underline">
                     {item.titulo}
                   </span>
-                  <span className="text-sm text-piedra-600">{item.detalle}</span>
+                  <span className="text-base break-words text-piedra-600 tabular-nums">
+                    {item.detalle}
+                  </span>
                 </span>
               </Link>
             </li>
@@ -109,9 +118,9 @@ function ResumenBloque({ bloque }: { bloque: BloqueInicio }): React.ReactElement
         </ul>
       )}
 
-      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-4">
         {resumen && resumen.total > elementos.length && elementos.length > 0 ? (
-          <p className="text-sm text-piedra-600">
+          <p className="text-base text-piedra-600 tabular-nums">
             Mostrando {elementos.length} de {resumen.total}
           </p>
         ) : (
@@ -119,11 +128,14 @@ function ResumenBloque({ bloque }: { bloque: BloqueInicio }): React.ReactElement
         )}
         <Link
           href={bloque.href}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-base font-semibold text-casona-800 hover:bg-casona-50"
+          className={cn(
+            CLASES_ENLACE,
+            "-mr-2 ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-base hover:bg-casona-50",
+          )}
           aria-label={`Ver ${bloque.titulo}`}
         >
           Abrir
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
         </Link>
       </div>
     </section>
@@ -202,11 +214,9 @@ export default async function InicioPage(): Promise<React.ReactElement> {
   return (
     <div className="space-y-6">
       <header>
-        <div>
-          <h1 className="text-4xl font-bold text-piedra-950 sm:text-5xl">
-            Hoy, {fechaEnEspanol(hoy).replace(/^./, letra => letra.toLowerCase())}
-          </h1>
-        </div>
+        <h1 className="text-4xl leading-none font-bold break-words text-piedra-950 sm:text-5xl">
+          Hoy, {fechaEnEspanol(hoy).replace(/^./, letra => letra.toLowerCase())}
+        </h1>
       </header>
 
       <PrimerosPasos />
@@ -215,25 +225,33 @@ export default async function InicioPage(): Promise<React.ReactElement> {
         <Link
           href={paso.href}
           aria-label={`Próximo paso: ${paso.texto}. ${paso.accion}`}
-          className="group grid gap-4 rounded-md bg-casona-900 p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
+          className="group grid gap-4 rounded-md bg-casona-900 p-4 text-white focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:ring-offset-2 focus-visible:ring-offset-piedra-100 focus-visible:outline-none sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
         >
-          <div className="flex min-w-0 items-center gap-4">
+          <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
             {paso.estado && (
-              <Baldosa estado={paso.estado} className="h-14 w-14" titulo={false} />
+              <Baldosa
+                estado={paso.estado}
+                className="h-12 w-12 sm:h-14 sm:w-14"
+                titulo={false}
+              />
             )}
             <div className="min-w-0">
-              <p className="text-2xl font-bold sm:text-3xl">{paso.texto}</p>
-              <p className="mt-1 text-base text-casona-100">{paso.detalle}</p>
+              <p className="text-2xl leading-tight font-bold break-words sm:text-3xl">
+                {paso.texto}
+              </p>
+              <p className="mt-1.5 text-base leading-relaxed break-words text-casona-100">
+                {paso.detalle}
+              </p>
             </div>
           </div>
-          <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ocre-300 px-5 text-base font-bold text-casona-950 group-hover:bg-ocre-200">
+          <span className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-ocre-300 px-5 text-base font-bold text-casona-950 group-hover:bg-ocre-200 sm:w-auto">
             {paso.accion}
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </span>
         </Link>
       ) : (
         cargoTodo && (
-          <div className="rounded-md bg-casona-900 p-5 text-white sm:p-6">
+          <div role="status" className="rounded-md bg-casona-900 p-4 text-white sm:p-6">
             <p className="text-2xl font-bold">Todo al día</p>
             <p className="mt-1 text-base text-casona-100">
               No hay llamados, visitas de hoy ni cuotas vencidas pendientes.
@@ -243,19 +261,16 @@ export default async function InicioPage(): Promise<React.ReactElement> {
       )}
 
       {cuotasSinCrear === null ? (
-        <div
-          role="alert"
-          className="rounded-md border border-ocre-400 bg-ocre-100 p-4 text-base text-ocre-950"
-        >
+        <Aviso tono="pendiente" titulo="No pudimos verificar las cuotas de este mes">
           No pudimos verificar si faltan cuotas por crear este mes. Revisá cada cuenta en
           Pagos.
-        </div>
+        </Aviso>
       ) : cuotasSinCrear.length > 0 ? (
         <section
           aria-label="Cuotas sin crear"
           className="rounded-md border border-ocre-400 bg-ocre-100 p-4 sm:p-5"
         >
-          <h2 className="text-lg font-bold text-ocre-950">
+          <h2 className="text-lg font-bold break-words text-ocre-950 tabular-nums">
             {cuotasSinCrear.length}{" "}
             {cuotasSinCrear.length === 1 ? "cuota sin crear" : "cuotas sin crear"} en{" "}
             {mesActual}
@@ -263,21 +278,23 @@ export default async function InicioPage(): Promise<React.ReactElement> {
           <p className="mt-1 text-base text-ocre-900">
             No aparecen como deuda vencida hasta que se crean.
           </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {cuotasSinCrear.slice(0, 5).map(cuota => (
               <li key={cuota.admissionId}>
                 <Link
                   href={`/contabilidad/${cuota.admissionId}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-ocre-400 bg-white px-3 text-base font-semibold text-ocre-950 hover:bg-ocre-50"
+                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-ocre-400 bg-white px-3.5 py-2 text-base font-semibold text-ocre-950 hover:bg-ocre-50 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:outline-none sm:inline-flex sm:w-auto"
                 >
-                  Revisar cuenta de {cuota.nombre}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span className="min-w-0 break-words">
+                    Revisar cuenta de {cuota.nombre}
+                  </span>
+                  <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
           {cuotasSinCrear.length > 5 && (
-            <p className="mt-3 text-sm text-ocre-900">
+            <p className="mt-3 text-base text-ocre-900">
               Hay más cuentas por revisar en Pagos.
             </p>
           )}
@@ -293,7 +310,7 @@ export default async function InicioPage(): Promise<React.ReactElement> {
             <ResumenBloque key={bloque.titulo} bloque={bloque} />
           ))}
           <section
-            className="flex flex-col bg-piedra-50 p-5"
+            className="flex min-w-0 flex-col bg-piedra-50 p-4 sm:p-5"
             aria-labelledby="accesos-titulo"
           >
             <h3 id="accesos-titulo" className="text-lg font-bold text-piedra-950">
@@ -344,10 +361,10 @@ function AccesoRapido({
   return (
     <Link
       href={href}
-      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-piedra-300 bg-white px-3.5 text-base font-semibold text-piedra-900 hover:border-piedra-400 hover:bg-piedra-50"
+      className={clasesBoton("outline", "md", "justify-start py-2 text-left")}
     >
-      <Icono className="h-4 w-4 text-piedra-600" aria-hidden="true" />
-      {children}
+      <Icono className="h-5 w-5 shrink-0 text-piedra-600" aria-hidden="true" />
+      <span className="min-w-0 break-words">{children}</span>
     </Link>
   );
 }
