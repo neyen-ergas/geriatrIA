@@ -54,6 +54,33 @@ export function mensajeWhatsApp({
   ].join("\n");
 }
 
+/**
+ * Mensaje para quien ya tiene cuenta y se olvidó la contraseña. La contraseña
+ * anterior sigue sirviendo hasta que use el enlace.
+ */
+export function mensajeWhatsAppNuevaContrasena({
+  enlace,
+  correo,
+  vence,
+}: {
+  enlace: string;
+  correo: string;
+  vence: string;
+}): string {
+  return [
+    "¡Hola! Te mando un enlace para que elijas una contraseña nueva de geriatrIA.",
+    "",
+    "1. Tocá este enlace:",
+    enlace,
+    "2. Tocá el botón «Empezar».",
+    "3. Elegí tu contraseña nueva.",
+    "",
+    `Tu usuario sigue siendo: ${correo}`,
+    "",
+    `El enlace sirve una sola vez y vence hoy a las ${vence}. Si no te funciona, avisame y te mando otro.`,
+  ].join("\n");
+}
+
 /** Cuántas letras o números le faltan a la contraseña para llegar al mínimo. */
 export function caracteresFaltantes(contrasena: string): number {
   return Math.max(0, LARGO_MINIMO_CONTRASENA - [...contrasena].length);

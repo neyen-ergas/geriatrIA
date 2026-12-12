@@ -20,7 +20,11 @@ const CAMPO_GRANDE = "min-h-14 text-xl";
  * de error son uno solo. Muestra cuántos caracteres faltan mientras escribe y
  * deja ver lo escrito, que es lo que más cuesta cuando no se está acostumbrado.
  */
-export function FormularioContrasenaBienvenida(): React.ReactElement {
+export function FormularioContrasenaBienvenida({
+  destino,
+}: {
+  destino: string;
+}): React.ReactElement {
   const router = useRouter();
   const [estado, accion, pendiente] = useActionState(actualizarContrasena, {});
   const [contrasena, setContrasena] = useState("");
@@ -28,8 +32,8 @@ export function FormularioContrasenaBienvenida(): React.ReactElement {
   const [mostrar, setMostrar] = useState(false);
 
   useEffect(() => {
-    if (estado.actualizada) router.replace("/bienvenida/listo");
-  }, [estado.actualizada, router]);
+    if (estado.actualizada) router.replace(destino);
+  }, [estado.actualizada, router, destino]);
 
   const largoListo = caracteresFaltantes(contrasena) === 0;
   const distintas = confirmacion.length > 0 && confirmacion !== contrasena;

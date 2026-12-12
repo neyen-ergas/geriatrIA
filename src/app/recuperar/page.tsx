@@ -32,6 +32,10 @@ export default async function RecuperarPage({
         Ingresá tu correo institucional. Abrí el enlace que recibas en este mismo
         navegador.
       </p>
+      <p className="mt-3 text-base text-piedra-700">
+        ¿No te llega el correo? Pedile a quien administra geriatrIA en la residencia que
+        te mande un enlace por WhatsApp.
+      </p>
       {error && (
         <div
           role="alert"

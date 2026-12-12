@@ -11,8 +11,16 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-/** Paso 2. Solo se llega con la sesión que abrió la invitación en el paso 1. */
-export default async function ContrasenaBienvenidaPage(): Promise<React.ReactElement> {
+/**
+ * Paso 2. Solo se llega con la sesión que abrió el enlace en el paso 1.
+ * `modo=nueva` es el enlace de contraseña nueva para quien ya tiene cuenta.
+ */
+export default async function ContrasenaBienvenidaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modo?: string }>;
+}): Promise<React.ReactElement> {
+  const nueva = (await searchParams).modo === "nueva";
   const supabase = await createClient();
   const {
     data: { user },
@@ -22,14 +30,20 @@ export default async function ContrasenaBienvenidaPage(): Promise<React.ReactEle
   return (
     <PantallaBienvenida
       paso={2}
-      titulo="Elegí tu contraseña"
-      bajada="Es la clave con la que vas a entrar siempre. Elegila vos."
+      titulo={nueva ? "Elegí tu contraseña nueva" : "Elegí tu contraseña"}
+      bajada={
+        nueva
+          ? "Desde ahora vas a entrar con esta. La anterior deja de servir."
+          : "Es la clave con la que vas a entrar siempre. Elegila vos."
+      }
     >
       <div className="rounded-md border border-casona-200 bg-casona-50 p-4">
         <p className="text-lg text-piedra-800">Tu usuario es tu correo:</p>
         <p className="mt-1 text-xl font-bold break-all text-piedra-950">{user.email}</p>
       </div>
-      <FormularioContrasenaBienvenida />
+      <FormularioContrasenaBienvenida
+        destino={nueva ? "/bienvenida/listo?modo=nueva" : "/bienvenida/listo"}
+      />
     </PantallaBienvenida>
   );
 }

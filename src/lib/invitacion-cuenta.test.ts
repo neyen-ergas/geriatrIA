@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  esTipoEnlace,
   mensajeInvitacion,
+  mensajeNuevaContrasena,
   rutaInvitacion,
+  rutaNuevaContrasena,
   validarInvitacion,
 } from "./invitacion-cuenta";
 
@@ -63,4 +66,26 @@ describe("rutaInvitacion", () => {
       expect(rutaInvitacion(valor)).toBeNull();
     },
   );
+});
+
+describe("enlace de contraseña nueva", () => {
+  it("arma la ruta de recuperación solo con un token de Supabase", () => {
+    expect(rutaNuevaContrasena("ab".repeat(28))).toBe(
+      `/bienvenida?token_hash=${"ab".repeat(28)}&type=recovery`,
+    );
+    expect(rutaNuevaContrasena("x&type=invite")).toBeNull();
+    expect(rutaNuevaContrasena(undefined)).toBeNull();
+  });
+
+  it("acepta solo los dos tipos de enlace que se mandan por WhatsApp", () => {
+    expect(esTipoEnlace("invite")).toBe(true);
+    expect(esTipoEnlace("recovery")).toBe(true);
+    expect(esTipoEnlace("magiclink")).toBe(false);
+    expect(esTipoEnlace(null)).toBe(false);
+  });
+
+  it("explica qué hacer con una cuenta suspendida y oculta errores desconocidos", () => {
+    expect(mensajeNuevaContrasena("suspendida")).toContain("habilitá el acceso");
+    expect(mensajeNuevaContrasena("otra cosa")).toContain("No se pudo crear el enlace");
+  });
 });

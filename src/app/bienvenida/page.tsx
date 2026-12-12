@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BOTON_BIENVENIDA, PantallaBienvenida } from "@/components/pantalla-bienvenida";
 import { Button } from "@/components/ui";
-import { esTokenInvitacion } from "@/lib/invitacion-cuenta";
+import { esTipoEnlace, esTokenInvitacion } from "@/lib/invitacion-cuenta";
 import { empezarBienvenida } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,8 @@ export const metadata: Metadata = {
 
 /**
  * Paso 1. Abrir esta página no gasta el enlace: solo muestra qué va a pasar y
- * el botón «Empezar». La verificación ocurre al tocarlo.
+ * el botón «Empezar». La verificación ocurre al tocarlo. Con `type=recovery` es
+ * el enlace de contraseña nueva para quien ya tiene cuenta.
  */
 export default async function BienvenidaPage({
   searchParams,
@@ -22,28 +23,41 @@ export default async function BienvenidaPage({
   searchParams: Promise<{ token_hash?: string; type?: string }>;
 }): Promise<React.ReactElement> {
   const { token_hash: tokenHash, type: tipo } = await searchParams;
-  if (tipo !== "invite" || !esTokenInvitacion(tokenHash)) redirect("/bienvenida/vencido");
+  if (!esTipoEnlace(tipo) || !esTokenInvitacion(tokenHash)) {
+    redirect("/bienvenida/vencido");
+  }
+  const nueva = tipo === "recovery";
   return (
     <PantallaBienvenida
       paso={1}
-      titulo="¡Hola! Te damos la bienvenida a geriatrIA"
-      bajada="Es el sistema que usa la residencia para organizar el día a día."
+      titulo={
+        nueva
+          ? "Vamos a elegir tu contraseña nueva"
+          : "¡Hola! Te damos la bienvenida a geriatrIA"
+      }
+      bajada={
+        nueva
+          ? "Tu cuenta y tus datos siguen igual. Solo cambia la contraseña."
+          : "Es el sistema que usa la residencia para organizar el día a día."
+      }
     >
       <p className="text-xl font-semibold text-piedra-950">Vas a hacer dos cosas:</p>
       <ol className="mt-4 space-y-3 text-xl text-piedra-900">
         <li className="flex items-start gap-3">
           <Numero>1</Numero>
-          Elegir tu contraseña.
+          {nueva ? "Elegir tu contraseña nueva." : "Elegir tu contraseña."}
         </li>
         <li className="flex items-start gap-3">
           <Numero>2</Numero>
-          Entrar al sistema.
+          {nueva ? "Volver a entrar al sistema." : "Entrar al sistema."}
         </li>
       </ol>
-      <p className="mt-5 text-lg text-piedra-700">Lleva un par de minutos.</p>
+      <p className="mt-5 text-lg text-piedra-700">
+        {nueva ? "Lleva un minuto." : "Lleva un par de minutos."}
+      </p>
       <form action={empezarBienvenida} className="mt-6">
         <input type="hidden" name="token_hash" value={tokenHash} />
-        <input type="hidden" name="type" value="invite" />
+        <input type="hidden" name="type" value={tipo} />
         <Button type="submit" size="lg" className={BOTON_BIENVENIDA}>
           Empezar
         </Button>

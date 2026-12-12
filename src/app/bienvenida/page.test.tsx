@@ -35,3 +35,23 @@ it.each([{ token_hash: TOKEN }, { token_hash: "x", type: "invite" }, { type: "in
     ).rejects.toThrow("/bienvenida/vencido");
   },
 );
+
+it("el enlace de contraseña nueva usa los mismos pasos con sus propios textos", async () => {
+  const html = renderToStaticMarkup(
+    await BienvenidaPage({
+      searchParams: Promise.resolve({ token_hash: TOKEN, type: "recovery" }),
+    }),
+  );
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  expect(html).toContain("Vamos a elegir tu contraseña nueva");
+  expect(html).toContain('name="type" value="recovery"');
+  expect(html).not.toContain("Te damos la bienvenida");
+});
+
+it("no acepta otros tipos de enlace", async () => {
+  await expect(
+    BienvenidaPage({
+      searchParams: Promise.resolve({ token_hash: TOKEN, type: "magiclink" }),
+    }),
+  ).rejects.toThrow("/bienvenida/vencido");
+});

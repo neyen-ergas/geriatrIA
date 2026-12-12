@@ -5,6 +5,7 @@ import {
   caracteresFaltantes,
   horaVencimiento,
   mensajeWhatsApp,
+  mensajeWhatsAppNuevaContrasena,
 } from "./bienvenida";
 
 describe("horaVencimiento", () => {
@@ -58,4 +59,21 @@ it("el recorrido tiene pasos cortos con título y texto", () => {
     expect(paso.titulo.length).toBeGreaterThan(0);
     expect(paso.texto.length).toBeLessThan(160);
   }
+});
+
+describe("mensajeWhatsAppNuevaContrasena", () => {
+  it("dice qué tocar, que el usuario sigue igual y cuándo vence", () => {
+    const mensaje = mensajeWhatsAppNuevaContrasena({
+      enlace: "https://ejemplo.test/bienvenida?token_hash=abc&type=recovery",
+      correo: "ana@ejemplo.com",
+      vence: "16:30",
+    });
+    expect(mensaje).toContain("contraseña nueva");
+    expect(mensaje).toContain("«Empezar»");
+    expect(mensaje).toContain("Tu usuario sigue siendo: ana@ejemplo.com");
+    expect(mensaje).toContain("vence hoy a las 16:30");
+    expect(mensaje.split("\n")).toContain(
+      "https://ejemplo.test/bienvenida?token_hash=abc&type=recovery",
+    );
+  });
 });

@@ -30,8 +30,16 @@ it("verifica la invitación al tocar Empezar y pasa a elegir la contraseña", as
   expect(mocks.verifyOtp).toHaveBeenCalledWith({ type: "invite", token_hash: TOKEN });
 });
 
+it("el enlace de contraseña nueva verifica como recuperación y sigue en modo nueva", async () => {
+  mocks.verifyOtp.mockResolvedValue({ data: { user: { id: "cuenta" } }, error: null });
+  await expect(empezarBienvenida(formulario(TOKEN, "recovery"))).rejects.toThrow(
+    "/bienvenida/contrasena?modo=nueva",
+  );
+  expect(mocks.verifyOtp).toHaveBeenCalledWith({ type: "recovery", token_hash: TOKEN });
+});
+
 it.each([
-  ["otro tipo", formulario(TOKEN, "recovery")],
+  ["otro tipo", formulario(TOKEN, "magiclink")],
   ["token que no es de Supabase", formulario("x&type=recovery")],
   ["sin datos", new FormData()],
 ])("con %s no verifica y explica que el enlace no sirve", async (_caso, datos) => {

@@ -8,7 +8,11 @@ export type DatosInvitacion = { correo: string; rol: Rol };
  * hay que agregarlo en los dos lados.
  */
 export type CodigoInvitacion =
-  "datos_invalidos" | "sin_permiso" | "correo_existente" | "perfil_pendiente" | "fallo";
+  | "datos_invalidos"
+  | "sin_permiso"
+  | "correo_existente"
+  | "perfil_pendiente"
+  | "fallo";
 
 // Alcanza para frenar errores de tipeo; la validación definitiva la hace Supabase.
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -60,4 +64,47 @@ export function esTokenInvitacion(tokenHash: unknown): tokenHash is string {
 export function rutaInvitacion(tokenHash: unknown): string | null {
   if (!esTokenInvitacion(tokenHash)) return null;
   return `/bienvenida?token_hash=${tokenHash}&type=invite`;
+}
+
+/**
+ * Los dos enlaces que se mandan por WhatsApp: el de invitación (`invite`) y el
+ * de contraseña nueva para quien ya tiene cuenta (`recovery`). Los dos pasan por
+ * la misma bienvenida, que cambia los textos según el tipo.
+ */
+export type TipoEnlace = "invite" | "recovery";
+
+export function esTipoEnlace(tipo: unknown): tipo is TipoEnlace {
+  return tipo === "invite" || tipo === "recovery";
+}
+
+/** Ruta del enlace de contraseña nueva. Igual que la invitación, no se gasta al abrirla. */
+export function rutaNuevaContrasena(tokenHash: unknown): string | null {
+  if (!esTokenInvitacion(tokenHash)) return null;
+  return `/bienvenida?token_hash=${tokenHash}&type=recovery`;
+}
+
+/**
+ * Códigos que devuelve la Edge Function `nueva-contrasena`. El contrato está
+ * duplicado en `supabase/functions/nueva-contrasena/index.ts`.
+ */
+export type CodigoNuevaContrasena =
+  | "datos_invalidos"
+  | "sin_permiso"
+  | "sin_cuenta"
+  | "suspendida"
+  | "fallo";
+
+const MENSAJES_NUEVA_CONTRASENA: Record<CodigoNuevaContrasena, string> = {
+  datos_invalidos: "No encontramos esa cuenta. Volvé a cargar la página.",
+  sin_permiso: "Solo un Administrador puede crear este enlace.",
+  sin_cuenta: "Esa cuenta no tiene correo. No se puede crear el enlace.",
+  suspendida:
+    "Esta cuenta está suspendida. Primero habilitá el acceso y después creá el enlace.",
+  fallo: "No se pudo crear el enlace. Esperá unos minutos y volvé a intentar.",
+};
+
+export function mensajeNuevaContrasena(codigo: unknown): string {
+  return typeof codigo === "string" && Object.hasOwn(MENSAJES_NUEVA_CONTRASENA, codigo)
+    ? MENSAJES_NUEVA_CONTRASENA[codigo as CodigoNuevaContrasena]
+    : MENSAJES_NUEVA_CONTRASENA.fallo;
 }

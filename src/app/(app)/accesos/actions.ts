@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { requerirSesion } from "@/lib/auth";
 import {
   mensajeInvitacion,
+  mensajeNuevaContrasena,
   rutaInvitacion,
+  rutaNuevaContrasena,
   validarInvitacion,
 } from "@/lib/invitacion-cuenta";
 import { esRol } from "@/lib/permisos";
@@ -92,6 +94,37 @@ export async function invitarCuenta(
     enviadaA: validacion.valores.correo,
     enlace,
   };
+}
+
+export type ResultadoNuevaContrasena = { error: string | null; enlace: string | null };
+
+/**
+ * Crea un enlace para que una persona con cuenta elija una contraseña nueva, y
+ * devuelve su ruta para mandarla por WhatsApp. No manda correo ni cambia la
+ * contraseña actual. Igual que la invitación, la clave de servicio vive solo en
+ * la Edge Function `nueva-contrasena`, que vuelve a comprobar el permiso.
+ */
+export async function crearEnlaceContrasena(
+  usuarioId: string,
+  _anterior: ResultadoNuevaContrasena,
+  _datos: FormData,
+): Promise<ResultadoNuevaContrasena> {
+  await requerirSesion("administration");
+  const cliente = await createClient();
+  const { data: accesos, error: errorAccesos } = await cliente.rpc("list_user_access");
+  const acceso = errorAccesos ? null : accesos?.find(fila => fila.user_id === usuarioId);
+  if (!acceso) return { error: mensajeNuevaContrasena("datos_invalidos"), enlace: null };
+  if (!acceso.enabled)
+    return { error: mensajeNuevaContrasena("suspendida"), enlace: null };
+  const { data, error } = await cliente.functions.invoke("nueva-contrasena", {
+    body: { usuarioId },
+  });
+  if (error) {
+    return { error: mensajeNuevaContrasena(await codigoDeError(error)), enlace: null };
+  }
+  const enlace = rutaNuevaContrasena((data as { tokenHash?: unknown } | null)?.tokenHash);
+  if (!enlace) return { error: mensajeNuevaContrasena("fallo"), enlace: null };
+  return { error: null, enlace };
 }
 
 async function codigoDeError(error: unknown): Promise<unknown> {

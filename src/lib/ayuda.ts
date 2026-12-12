@@ -75,7 +75,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
   {
     pregunta: "Me olvidé la contraseña, ¿cómo entro?",
     respuesta:
-      "En la pantalla de ingreso tocá «Olvidé mi contraseña» y escribí tu correo. Te llega un enlace para elegir una nueva. Abrilo en el mismo celular o computadora donde lo pediste.",
+      "Lo más simple es pedirle a quien administra geriatrIA en la residencia que te mande un enlace por WhatsApp: lo tocás, tocás «Empezar» y elegís una nueva. También podés tocar «Olvidé mi contraseña» en la pantalla de ingreso y escribir tu correo; el enlace llega por correo y hay que abrirlo en el mismo celular o computadora donde lo pediste.",
   },
   {
     pregunta: "¿Cómo cambio mi contraseña?",

@@ -6,6 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- Contraseña nueva por WhatsApp: en Accesos, cada cuenta habilitada tiene
+  «Crear enlace para contraseña nueva». El Administrador se lo manda por WhatsApp y
+  la persona elige otra contraseña en las mismas pantallas grandes de la
+  bienvenida, sin depender del correo. La contraseña actual sigue sirviendo hasta
+  que use el enlace. Hay que desplegar la función nueva `nueva-contrasena`. No
+  requiere migración. Ver `docs/invitaciones.md`.
+
 ### Cambiado
 
 - Alta guiada para personas que no se manejan con la tecnología: el enlace de
