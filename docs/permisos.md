@@ -8,7 +8,9 @@ Cada residencia conserva su propia base y sus cuentas de Supabase Auth.
 | Gestión (`management`)    | Lectura y gestión                             | Sin acceso                                          |
 | Solo lectura (`readonly`) | Lectura, incluidos movimientos y comprobantes | Sin acceso                                          |
 
-Ayuda está disponible para todos los perfiles. Pagos es el nombre visible de la
+Ayuda y Mi cuenta están disponibles para todos los perfiles. En Mi cuenta cada
+persona ve su usuario y su perfil, y cambia su propia contraseña confirmando la
+actual; no puede cambiar su perfil ni su correo. Pagos es el nombre visible de la
 sección cuyas rutas siguen bajo `/contabilidad`. Turnos y Entrevistas son
 exclusivos del Administrador, tanto en las pantallas como en las políticas de
 lectura y RPC de escritura.
@@ -17,8 +19,9 @@ lectura y RPC de escritura.
 
 El Administrador invita a una persona desde **Accesos → Invitar a una persona**:
 escribe el correo y elige el perfil, y la persona entra con ese perfil después de
-elegir su contraseña. Requiere desplegar la Edge Function `invitar-cuenta` y
-configurar el correo; ver [invitaciones.md](invitaciones.md).
+elegir su contraseña. La invitación es un enlace que el Administrador comparte,
+por ejemplo por WhatsApp; requiere desplegar la Edge Function `invitar-cuenta`.
+Ver [invitaciones.md](invitaciones.md).
 
 Una cuenta creada por otra vía, por ejemplo desde el panel de Supabase, aparece
 en Accesos sin permisos hasta que un Administrador le asigne perfil y la habilite.

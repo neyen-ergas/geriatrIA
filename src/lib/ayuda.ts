@@ -78,6 +78,11 @@ export const PREGUNTAS: readonly Pregunta[] = [
       "En la pantalla de ingreso tocá «Olvidé mi contraseña» y escribí tu correo. Te llega un enlace para elegir una nueva. Abrilo en el mismo celular o computadora donde lo pediste.",
   },
   {
+    pregunta: "¿Cómo cambio mi contraseña?",
+    respuesta:
+      "Arriba a la derecha tocá «Mi cuenta». Escribí tu contraseña actual y después la nueva dos veces. Si no recordás la actual, salí y usá «Olvidé mi contraseña».",
+  },
+  {
     pregunta: "Me apareció un aviso de que el dato cambió. ¿Qué hago?",
     respuesta:
       "Otra persona modificó lo mismo mientras vos lo tenías abierto. Volvé a cargar la página, revisá cómo quedó y repetí tu cambio si sigue haciendo falta. Lo que ya estaba guardado no se pierde.",
