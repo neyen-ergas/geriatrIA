@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Aviso, BotonEnlace, EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerEmpleado } from "@/lib/empleados-datos";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
@@ -17,16 +17,25 @@ export default async function EditarEmpleadoPage({
   const volver = `/empleados/${empleado.id}`;
   if (empleado.terminated_at)
     return (
-      <p>
-        La ficha está dada de baja.{" "}
-        <Link href={volver} className="underline">
-          Ver ficha
-        </Link>
-      </p>
+      <div className="mx-auto max-w-3xl">
+        <Aviso
+          tono="info"
+          titulo="La ficha está dada de baja."
+          accion={
+            <BotonEnlace href={volver} variant="outline">
+              Ver ficha
+            </BotonEnlace>
+          }
+        />
+      </div>
     );
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-bold text-piedra-950">Editar empleado</h1>
+      <EncabezadoPagina
+        titulo="Editar empleado"
+        bajada={`${empleado.last_name}, ${empleado.first_name}`}
+        volver={{ href: volver, texto: "Volver a la ficha" }}
+      />
       <FormularioEmpleado
         key={empleado.updated_at}
         hoy={hoyEnArgentina()}

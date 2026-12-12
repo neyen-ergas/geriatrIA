@@ -3,15 +3,29 @@ import Link from "next/link";
 import {
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Filter,
   Plus,
+  RotateCw,
   Search,
+  SearchX,
   UserCheck,
   UserX,
   Users,
 } from "lucide-react";
-import { Badge, Button, Card, Input, Select } from "@/components/ui";
+import {
+  Aviso,
+  Badge,
+  BotonEnlace,
+  Button,
+  Card,
+  EncabezadoPagina,
+  EstadoVacio,
+  Input,
+  Label,
+  Select,
+} from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import {
   calcularKpisEntrevistas,
@@ -30,9 +44,10 @@ import {
   type EvaluacionMovilidad,
 } from "@/lib/entrevistas";
 import { listarEntrevistas } from "@/lib/entrevistas-datos";
+import { formatearFechaPago } from "@/lib/pagos";
 
 export const metadata: Metadata = {
-  title: "Entrevistas de Admisión · geriatrIA",
+  title: "Entrevistas de admisión · geriatrIA",
 };
 
 interface EntrevistasPageProps {
@@ -74,208 +89,214 @@ export default async function EntrevistasPage({
 
   const kpis = calcularKpisEntrevistas(entrevistas);
 
-  return (
-    <div className="space-y-8">
-      {/* Cabecera Principal */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-piedra-950">Entrevistas de Admisión</h1>
-          <p className="mt-1 text-base text-piedra-700">
-            Evaluaciones interdisciplinarias para valorar autonomía, cognición y perfil
-            asistencial de postulantes.
-          </p>
-        </div>
-        <div>
-          <Link href="/entrevistas/nueva">
-            <Button className="w-full sm:w-auto">
-              <Plus className="h-4 w-4" />
-              Nueva Entrevista
-            </Button>
-          </Link>
-        </div>
-      </div>
+  const hayFiltros = Boolean(estadoFiltro || conclusionFiltro || busquedaFiltro);
+  const tarjetasKpi: {
+    titulo: string;
+    valor: number;
+    detalle: string;
+    Icono: React.ComponentType<{ className?: string }>;
+    icono: string;
+    cifra: string;
+  }[] = [
+    {
+      titulo: "Total",
+      valor: kpis.total,
+      detalle: "Entrevistas",
+      Icono: Users,
+      icono: "bg-piedra-100 text-piedra-700",
+      cifra: "text-piedra-950",
+    },
+    {
+      titulo: "Programadas",
+      valor: kpis.programadas,
+      detalle: "Por realizar",
+      Icono: Clock,
+      icono: "bg-cobalto-50 text-cobalto-800",
+      cifra: "text-cobalto-800",
+    },
+    {
+      titulo: "Realizadas",
+      valor: kpis.completadas,
+      detalle: "Completadas",
+      Icono: CheckCircle2,
+      icono: "bg-casona-50 text-casona-700",
+      cifra: "text-casona-700",
+    },
+    {
+      titulo: "Aptas",
+      valor: kpis.aptas,
+      detalle: "Para ingreso",
+      Icono: UserCheck,
+      icono: "bg-casona-50 text-casona-700",
+      cifra: "text-casona-700",
+    },
+    {
+      titulo: "No aptas",
+      valor: kpis.noAptas,
+      detalle: "Excede perfil",
+      Icono: UserX,
+      icono: "bg-piedra-100 text-piedra-700",
+      cifra: "text-piedra-900",
+    },
+    {
+      titulo: "Pendientes",
+      valor: kpis.pendientes,
+      detalle: "En evaluación",
+      Icono: Calendar,
+      icono: "bg-ocre-100 text-ocre-800",
+      cifra: "text-ocre-800",
+    },
+  ];
 
-      {/* Manejo defensivo de error */}
+  return (
+    <div className="space-y-6">
+      <EncabezadoPagina
+        titulo="Entrevistas de admisión"
+        bajada="Evaluaciones interdisciplinarias para valorar autonomía, cognición y perfil asistencial de postulantes."
+        acciones={
+          <BotonEnlace href="/entrevistas/nueva">
+            <Plus className="h-5 w-5" aria-hidden="true" />
+            Nueva entrevista
+          </BotonEnlace>
+        }
+      />
+
       {errorCarga ? (
-        <Card className="border-oxido-200 bg-oxido-50/80 p-6 text-sm text-oxido-800">
-          <p className="font-semibold">{errorCarga}</p>
-          <p className="mt-1 text-oxido-600">
-            Ocurrió un error al comunicarse con el servidor.
-          </p>
-          <div className="mt-4">
-            <Link href="/entrevistas">
-              <Button variant="outline" size="md">
-                Reintentar carga
-              </Button>
-            </Link>
-          </div>
-        </Card>
+        <Aviso
+          tono="error"
+          titulo={errorCarga}
+          accion={
+            <BotonEnlace href="/entrevistas" variant="outline">
+              <RotateCw className="h-5 w-5" aria-hidden="true" />
+              Reintentar carga
+            </BotonEnlace>
+          }
+        >
+          Ocurrió un error al comunicarse con el servidor.
+        </Aviso>
       ) : (
         <>
-          {/* Banner de KPIs */}
           {kpis.total > 0 && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <Card className="p-4 transition-colors">
-                <div className="flex items-center gap-2 text-sm font-semibold text-piedra-500">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-piedra-100 text-piedra-500">
-                    <Users className="h-4 w-4" />
-                  </div>
-                  Total
-                </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-piedra-900">
-                  {kpis.total}
-                </div>
-                <div className="mt-0.5 text-sm text-piedra-500">Entrevistas</div>
-              </Card>
-
-              <Card className="p-4 transition-colors">
-                <div className="flex items-center gap-2 text-sm font-semibold text-cobalto-700">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-cobalto-100/80 text-cobalto-600">
-                    <Clock className="h-4 w-4" />
-                  </div>
-                  Programadas
-                </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-cobalto-900">
-                  {kpis.programadas}
-                </div>
-                <div className="mt-0.5 text-sm text-cobalto-600">Por realizar</div>
-              </Card>
-
-              <Card className="p-4 transition-colors">
-                <div className="flex items-center gap-2 text-sm font-semibold text-casona-700">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-casona-100/80 text-casona-600">
-                    <CheckCircle2 className="h-4 w-4" />
-                  </div>
-                  Realizadas
-                </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-casona-900">
-                  {kpis.completadas}
-                </div>
-                <div className="mt-0.5 text-sm text-casona-600">Completadas</div>
-              </Card>
-
-              <Card className="p-4 transition-colors">
-                <div className="flex items-center gap-2 text-sm font-semibold text-casona-700">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-casona-100/80 text-casona-600">
-                    <UserCheck className="h-4 w-4" />
-                  </div>
-                  Aptas
-                </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-casona-900">
-                  {kpis.aptas}
-                </div>
-                <div className="mt-0.5 text-sm text-casona-600">Para ingreso</div>
-              </Card>
-
-              <Card className="p-4 transition-colors">
-                <div className="flex items-center gap-2 text-sm font-semibold text-oxido-700">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-oxido-100/80 text-oxido-600">
-                    <UserX className="h-4 w-4" />
-                  </div>
-                  No Aptas
-                </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-oxido-900">
-                  {kpis.noAptas}
-                </div>
-                <div className="mt-0.5 text-sm text-oxido-600">Excede perfil</div>
-              </Card>
-
-              <Card className="p-4 transition-colors">
-                <div className="flex items-center gap-2 text-sm font-semibold text-ocre-700">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-ocre-100/80 text-ocre-600">
-                    <Calendar className="h-4 w-4" />
-                  </div>
-                  Pendientes
-                </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-ocre-900">
-                  {kpis.pendientes}
-                </div>
-                <div className="mt-0.5 text-sm text-ocre-600">En evaluación</div>
-              </Card>
-            </div>
+            <section aria-label="Resumen de entrevistas">
+              <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-piedra-200 bg-piedra-200 sm:grid-cols-3 xl:grid-cols-6">
+                {tarjetasKpi.map(({ titulo, valor, detalle, Icono, icono, cifra }) => (
+                  <li key={titulo} className="min-w-0 bg-white p-4">
+                    <div className="flex items-center gap-2 text-base font-semibold text-piedra-800">
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${icono}`}
+                      >
+                        <Icono className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 break-words">{titulo}</span>
+                    </div>
+                    <div className={`mt-3 text-3xl font-bold tabular-nums ${cifra}`}>
+                      {valor}
+                    </div>
+                    <div className="mt-0.5 text-base text-piedra-600">{detalle}</div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
-          {/* Barra de Búsqueda y Filtros */}
           <Card className="p-4">
             <form
               method="get"
-              className="flex flex-col gap-3 sm:flex-row sm:items-center"
+              role="search"
+              aria-label="Buscar y filtrar entrevistas"
+              className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end"
             >
-              <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-piedra-500" />
-                <Input
-                  name="busqueda"
-                  defaultValue={busquedaFiltro || ""}
-                  placeholder="Buscar por nombre del postulante o familiar..."
-                  className="pl-10"
-                />
+              <div className="min-w-0 flex-1 lg:min-w-64">
+                <Label htmlFor="entrevistas-busqueda">Buscar</Label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-piedra-600"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="entrevistas-busqueda"
+                    type="search"
+                    name="busqueda"
+                    defaultValue={busquedaFiltro || ""}
+                    placeholder="Nombre del postulante o familiar"
+                    className="pl-11"
+                  />
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Select
-                  name="estado"
-                  defaultValue={estadoFiltro || "todas"}
-                  aria-label="Filtrar por estado del encuentro"
-                >
-                  <option value="todas">Todos los estados</option>
-                  <option value="scheduled">Programadas</option>
-                  <option value="completed">Realizadas</option>
-                  <option value="cancelled">Canceladas</option>
-                </Select>
+              <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
+                <div>
+                  <Label htmlFor="entrevistas-estado">Estado</Label>
+                  <Select
+                    id="entrevistas-estado"
+                    name="estado"
+                    defaultValue={estadoFiltro || "todas"}
+                  >
+                    <option value="todas">Todos los estados</option>
+                    <option value="scheduled">Programadas</option>
+                    <option value="completed">Realizadas</option>
+                    <option value="cancelled">Canceladas</option>
+                  </Select>
+                </div>
 
-                <Select
-                  name="conclusion"
-                  defaultValue={conclusionFiltro || "todas"}
-                  aria-label="Filtrar por dictamen de aptitud"
-                >
-                  <option value="todas">Todos los dictámenes</option>
-                  <option value="pendiente">Pendiente</option>
-                  <option value="apto">Apto</option>
-                  <option value="apto_con_observaciones">Con observaciones</option>
-                  <option value="no_apto">No apto</option>
-                </Select>
+                <div>
+                  <Label htmlFor="entrevistas-conclusion">Dictamen</Label>
+                  <Select
+                    id="entrevistas-conclusion"
+                    name="conclusion"
+                    defaultValue={conclusionFiltro || "todas"}
+                  >
+                    <option value="todas">Todos los dictámenes</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="apto">Apto</option>
+                    <option value="apto_con_observaciones">Con observaciones</option>
+                    <option value="no_apto">No apto</option>
+                  </Select>
+                </div>
+              </div>
 
-                <Button type="submit" variant="secondary" size="md">
-                  <Filter className="h-4 w-4" />
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" variant="outline" className="grow lg:grow-0">
+                  <Filter className="h-5 w-5" aria-hidden="true" />
                   Filtrar
                 </Button>
-
-                {(estadoFiltro || conclusionFiltro || busquedaFiltro) && (
-                  <Link href="/entrevistas">
-                    <Button type="button" variant="ghost" size="md">
-                      Limpiar
-                    </Button>
-                  </Link>
+                {hayFiltros && (
+                  <BotonEnlace
+                    href="/entrevistas"
+                    variant="ghost"
+                    className="grow lg:grow-0"
+                  >
+                    Limpiar
+                  </BotonEnlace>
                 )}
               </div>
             </form>
           </Card>
 
-          {/* Listado de Entrevistas */}
           {entrevistas.length === 0 ? (
-            <Card className="p-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-piedra-100 text-piedra-500">
-                <Users className="h-7 w-7" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-piedra-800">
-                No se encontraron entrevistas
-              </h3>
-              <p className="mt-1 text-base text-piedra-500">
-                {estadoFiltro || conclusionFiltro || busquedaFiltro
-                  ? "No hay resultados para los filtros seleccionados."
-                  : "Todavía no hay entrevistas de admisión registradas."}
-              </p>
-              <div className="mt-6">
-                <Link href="/entrevistas/nueva">
-                  <Button>
-                    <Plus className="h-4 w-4" />
+            <EstadoVacio
+              icono={hayFiltros ? SearchX : Users}
+              titulo="No se encontraron entrevistas"
+              accion={
+                hayFiltros ? (
+                  <BotonEnlace href="/entrevistas" variant="outline">
+                    Limpiar filtros
+                  </BotonEnlace>
+                ) : (
+                  <BotonEnlace href="/entrevistas/nueva" variant="outline">
+                    <Plus className="h-5 w-5" aria-hidden="true" />
                     Programar primera entrevista
-                  </Button>
-                </Link>
-              </div>
-            </Card>
+                  </BotonEnlace>
+                )
+              }
+            >
+              {hayFiltros
+                ? "No hay resultados para los filtros seleccionados."
+                : "Todavía no hay entrevistas de admisión registradas."}
+            </EstadoVacio>
           ) : (
-            <div className="grid grid-cols-1 gap-4">
+            <ul className="grid grid-cols-1 gap-4">
               {entrevistas.map(ent => {
                 const estado = ent.status as EstadoEntrevista;
                 const conclusion = ent.conclusion as ConclusionEntrevista;
@@ -283,108 +304,130 @@ export default async function EntrevistasPage({
                 const cognitiva = ent.cognitive_assessment as EvaluacionCognitiva | null;
 
                 return (
-                  <Card key={ent.id} className="p-5 transition-colors">
-                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link
-                            href={`/entrevistas/${ent.id}`}
-                            className="text-lg font-bold text-piedra-900 transition-colors hover:text-casona-700 hover:underline"
-                          >
-                            {ent.candidate_name}
-                          </Link>
-                          {ent.candidate_dni && (
-                            <span className="text-sm font-medium text-piedra-500">
-                              DNI {ent.candidate_dni}
-                            </span>
-                          )}
-                          <Badge
-                            className={COLORES_ESTADO_ENTREVISTA[estado]?.badge || ""}
-                          >
-                            {ETIQUETAS_ESTADO_ENTREVISTA[estado] || estado}
-                          </Badge>
-                          <Badge className={COLORES_CONCLUSION[conclusion]?.badge || ""}>
-                            {ETIQUETAS_CONCLUSION[conclusion] || conclusion}
-                          </Badge>
-                        </div>
-
-                        {/* Evaluaciones de Movilidad y Cognición */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
-                          {movilidad ? (
-                            <span
-                              className={`inline-flex items-center rounded-md border px-2.5 py-0.5 font-medium ${COLORES_MOVILIDAD[movilidad]}`}
-                            >
-                              Movilidad: {ETIQUETAS_MOVILIDAD[movilidad]}
-                            </span>
-                          ) : (
-                            <span className="text-piedra-500">Movilidad no evaluada</span>
-                          )}
-
-                          {cognitiva ? (
-                            <span
-                              className={`inline-flex items-center rounded-md border px-2.5 py-0.5 font-medium ${COLORES_COGNITIVA[cognitiva]}`}
-                            >
-                              Cognición: {ETIQUETAS_COGNITIVA[cognitiva]}
-                            </span>
-                          ) : (
-                            <span className="text-piedra-500">Cognición no evaluada</span>
-                          )}
-                        </div>
-
-                        {/* Datos de contacto y acompañante */}
-                        <div className="text-sm text-piedra-500">
-                          {ent.companion_name && (
-                            <span>
-                              Acompañante:{" "}
-                              <strong className="text-piedra-700">
-                                {ent.companion_name}
-                              </strong>
-                              {ent.companion_relationship &&
-                                ` (${ent.companion_relationship})`}
-                              {ent.companion_phone && ` · Tel: ${ent.companion_phone}`}
-                            </span>
-                          )}
-                          {ent.interviewer && (
-                            <span className="block mt-0.5 sm:inline sm:mt-0 sm:ml-2">
-                              · Profesional:{" "}
-                              <strong className="text-piedra-700">
-                                {ent.interviewer.last_name}, {ent.interviewer.first_name}
-                              </strong>
-                              {ent.interviewer.job_title && (
-                                <span className="text-piedra-500">
-                                  {" "}
-                                  ({ent.interviewer.job_title})
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Motivo de rechazo asistencial si es no apto */}
-                        {conclusion === "no_apto" && ent.rejection_reason && (
-                          <div className="mt-2 rounded-md border border-oxido-200 bg-oxido-50/70 p-2.5 text-sm text-oxido-800">
-                            <strong>Motivo no apto:</strong> {ent.rejection_reason}
+                  <li key={ent.id}>
+                    <Card className="p-4 sm:p-5">
+                      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                        <div className="min-w-0 space-y-2.5">
+                          <div>
+                            <h2 className="break-words text-lg font-bold text-piedra-900">
+                              <Link
+                                href={`/entrevistas/${ent.id}`}
+                                className="rounded-sm hover:text-casona-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
+                              >
+                                {ent.candidate_name}
+                              </Link>
+                            </h2>
+                            {ent.candidate_dni && (
+                              <p className="text-base text-piedra-700 tabular-nums">
+                                DNI {ent.candidate_dni}
+                              </p>
+                            )}
                           </div>
-                        )}
-                      </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge
+                              className={COLORES_ESTADO_ENTREVISTA[estado]?.badge || ""}
+                            >
+                              {ETIQUETAS_ESTADO_ENTREVISTA[estado] || estado}
+                            </Badge>
+                            <Badge
+                              className={COLORES_CONCLUSION[conclusion]?.badge || ""}
+                            >
+                              {ETIQUETAS_CONCLUSION[conclusion] || conclusion}
+                            </Badge>
+                          </div>
 
-                      {/* Fecha y Link de acción */}
-                      <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-                        <div className="flex items-center gap-1.5 text-sm text-piedra-500">
-                          <Calendar className="h-3.5 w-3.5" />
-                          <span>{ent.interview_date}</span>
+                          <div className="flex flex-wrap items-center gap-2 text-sm">
+                            {movilidad ? (
+                              <span
+                                className={`inline-flex items-center rounded-sm border px-2 py-0.5 font-semibold ${COLORES_MOVILIDAD[movilidad]}`}
+                              >
+                                Movilidad: {ETIQUETAS_MOVILIDAD[movilidad]}
+                              </span>
+                            ) : (
+                              <span className="text-base text-piedra-600">
+                                Movilidad no evaluada
+                              </span>
+                            )}
+
+                            {cognitiva ? (
+                              <span
+                                className={`inline-flex items-center rounded-sm border px-2 py-0.5 font-semibold ${COLORES_COGNITIVA[cognitiva]}`}
+                              >
+                                Cognición: {ETIQUETAS_COGNITIVA[cognitiva]}
+                              </span>
+                            ) : (
+                              <span className="text-base text-piedra-600">
+                                Cognición no evaluada
+                              </span>
+                            )}
+                          </div>
+
+                          {(ent.companion_name || ent.interviewer) && (
+                            <dl className="space-y-0.5 text-base text-piedra-700">
+                              {ent.companion_name && (
+                                <div className="break-words">
+                                  <dt className="inline">Acompañante: </dt>
+                                  <dd className="inline">
+                                    <strong className="font-semibold text-piedra-900">
+                                      {ent.companion_name}
+                                    </strong>
+                                    {ent.companion_relationship &&
+                                      ` (${ent.companion_relationship})`}
+                                    {ent.companion_phone && (
+                                      <span className="tabular-nums">
+                                        {` · Tel: ${ent.companion_phone}`}
+                                      </span>
+                                    )}
+                                  </dd>
+                                </div>
+                              )}
+                              {ent.interviewer && (
+                                <div className="break-words">
+                                  <dt className="inline">Profesional: </dt>
+                                  <dd className="inline">
+                                    <strong className="font-semibold text-piedra-900">
+                                      {ent.interviewer.last_name},{" "}
+                                      {ent.interviewer.first_name}
+                                    </strong>
+                                    {ent.interviewer.job_title &&
+                                      ` (${ent.interviewer.job_title})`}
+                                  </dd>
+                                </div>
+                              )}
+                            </dl>
+                          )}
+
+                          {conclusion === "no_apto" && ent.rejection_reason && (
+                            <p className="rounded-md border border-piedra-200 bg-piedra-50 p-3 text-base text-piedra-800">
+                              <strong className="font-semibold">Motivo no apto:</strong>{" "}
+                              {ent.rejection_reason}
+                            </p>
+                          )}
                         </div>
-                        <Link href={`/entrevistas/${ent.id}`}>
-                          <Button variant="outline" size="md">
-                            Ver evaluación →
-                          </Button>
-                        </Link>
+
+                        <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                          <p className="flex items-center gap-2 text-base text-piedra-700">
+                            <Calendar className="h-5 w-5 shrink-0" aria-hidden="true" />
+                            <time dateTime={ent.interview_date} className="tabular-nums">
+                              {formatearFechaPago(ent.interview_date)}
+                            </time>
+                          </p>
+                          <BotonEnlace
+                            href={`/entrevistas/${ent.id}`}
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            aria-label={`Ver evaluación de ${ent.candidate_name}`}
+                          >
+                            Ver evaluación
+                            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                          </BotonEnlace>
+                        </div>
                       </div>
-                    </div>
-                  </Card>
+                    </Card>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </>
       )}

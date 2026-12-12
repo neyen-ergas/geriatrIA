@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card } from "@/components/ui";
+import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  EncabezadoPagina,
+  Input,
+  Label,
+} from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { enlaceTurnos, etiquetaDiaSemana, semanaTurnos } from "@/lib/turnos";
@@ -38,100 +46,108 @@ export default async function TurnosPage({
   }
 
   const esAdmin = true;
+  const esSemanaActual = semana.dias.includes(hoy);
+  const claseNavSemana =
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2 text-center text-base font-semibold text-piedra-800 transition-colors duration-150 hover:bg-piedra-100 hover:text-piedra-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 sm:px-3";
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-piedra-950">Turnos del personal</h1>
-          <p className="mt-1 text-base text-piedra-700">
-            Planificación semanal de turnos, guardias, descansos y cobertura de ausencias.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Turnos del personal"
+        bajada="Planificación semanal de turnos, guardias, descansos y cobertura de ausencias."
+      />
 
       {errorCarga ? (
-        <Card className="border-oxido-200/80 bg-oxido-50/80 p-6 text-sm text-oxido-800">
-          <p className="font-bold text-oxido-900">{errorCarga}</p>
-          <p className="mt-1 text-sm text-oxido-700">
-            Ocurrió un problema de comunicación al consultar la base de datos.
-          </p>
-          <Link
-            href={enlaceTurnos(semana.inicio)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-oxido-700 px-4 py-2 text-sm font-semibold text-white hover:bg-oxido-800 transition-colors"
-          >
-            Reintentar
-          </Link>
-        </Card>
+        <Aviso
+          tono="error"
+          titulo={errorCarga}
+          accion={
+            <BotonEnlace href={enlaceTurnos(semana.inicio)} variant="outline">
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+              Reintentar
+            </BotonEnlace>
+          }
+        >
+          Ocurrió un problema de comunicación al consultar la base de datos.
+        </Aviso>
       ) : (
         <>
           {/* Navegación semanal */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
             <nav
               aria-label="Navegación semanal de turnos"
-              className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200/80 bg-white p-1.5 text-sm font-semibold text-piedra-700"
+              className="grid grid-cols-3 gap-1 rounded-md border border-piedra-200 bg-white p-1 sm:inline-flex sm:items-center"
             >
-              {semana.anterior && (
-                <Link
-                  href={enlaceTurnos(semana.anterior)}
-                  className="rounded-md px-3 py-1.5 text-piedra-600 hover:bg-piedra-100/80 hover:text-piedra-900 transition-colors"
-                >
-                  ← Semana anterior
+              {semana.anterior ? (
+                <Link href={enlaceTurnos(semana.anterior)} className={claseNavSemana}>
+                  <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>
+                    <span className="sr-only sm:not-sr-only">Semana </span>anterior
+                  </span>
                 </Link>
+              ) : (
+                <span aria-hidden="true" />
               )}
               <Link
                 href="/turnos"
-                className="inline-flex min-h-11 items-center justify-center rounded-md bg-casona-700 px-3.5 py-1.5 text-white"
+                aria-current={esSemanaActual ? "page" : undefined}
+                className={
+                  esSemanaActual
+                    ? `${claseNavSemana} border border-ocre-400 bg-ocre-300 text-casona-950 hover:bg-ocre-200`
+                    : claseNavSemana
+                }
               >
                 Esta semana
               </Link>
-              {semana.siguiente && (
-                <Link
-                  href={enlaceTurnos(semana.siguiente)}
-                  className="rounded-md px-3 py-1.5 text-piedra-600 hover:bg-piedra-100/80 hover:text-piedra-900 transition-colors"
-                >
-                  Semana siguiente →
+              {semana.siguiente ? (
+                <Link href={enlaceTurnos(semana.siguiente)} className={claseNavSemana}>
+                  <span>
+                    <span className="sr-only sm:not-sr-only">Semana </span>siguiente
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                 </Link>
+              ) : (
+                <span aria-hidden="true" />
               )}
             </nav>
 
             <form
               action="/turnos"
               method="get"
-              className="flex items-center gap-2 rounded-md border border-piedra-200/70 bg-white/70 p-1.5"
+              className="flex flex-wrap items-end gap-2"
             >
-              <label className="text-sm font-semibold text-piedra-600 pl-2">
-                Semana:
-                <input
+              <div className="min-w-0 flex-1 sm:flex-none">
+                <Label htmlFor="turnos-semana" className="mb-1">
+                  Ir a la semana del
+                </Label>
+                <Input
+                  id="turnos-semana"
                   key={semana.inicio}
                   type="date"
                   name="semana"
                   required
                   defaultValue={semana.inicio}
-                  className="ml-2 rounded-md border border-piedra-200/90 bg-white px-3 py-1.5 text-sm text-piedra-900 focus:border-piedra-500 focus:outline-none focus:ring-2 focus:ring-piedra-200 transition-colors"
+                  className="sm:w-48"
                 />
-              </label>
-              <button
-                type="submit"
-                className="rounded-md border border-piedra-200/90 bg-white px-3.5 py-1.5 text-sm font-semibold text-piedra-800 hover:bg-piedra-50 hover:border-piedra-300 transition-colors"
-              >
+              </div>
+              <Button type="submit" variant="outline">
                 Ir
-              </button>
+              </Button>
             </form>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-piedra-700">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-base text-piedra-700">
             <p>
               Semana del{" "}
-              <span className="font-bold text-piedra-800">
+              <span className="font-bold text-piedra-900">
                 {etiquetaDiaSemana(semana.inicio)}
               </span>{" "}
               al{" "}
-              <span className="font-bold text-piedra-800">
+              <span className="font-bold text-piedra-900">
                 {etiquetaDiaSemana(semana.fin)}
               </span>
             </p>
-            <span className="font-semibold text-piedra-700 tabular-nums">
+            <span className="font-semibold text-piedra-800 tabular-nums">
               {turnos.length}{" "}
               {turnos.length === 1 ? "turno programado" : "turnos programados"}
             </span>
@@ -146,7 +162,7 @@ export default async function TurnosPage({
             esAdmin={esAdmin}
           />
 
-          <p className="mt-5 text-sm text-piedra-500">
+          <p className="text-sm leading-relaxed text-piedra-600">
             La base de datos impide turnos superpuestos para un mismo empleado en la misma
             fecha y franja. Cancelar un turno libera el horario conservando el registro
             histórico.

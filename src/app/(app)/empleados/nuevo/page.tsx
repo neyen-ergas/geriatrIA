@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { guardarEmpleado } from "../actions";
@@ -10,7 +11,10 @@ export default async function NuevoEmpleadoPage(): Promise<React.ReactElement> {
   const hoy = hoyEnArgentina();
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-bold text-piedra-950">Registrar empleado</h1>
+      <EncabezadoPagina
+        titulo="Registrar empleado"
+        volver={{ href: "/empleados", texto: "Volver a Empleados" }}
+      />
       <FormularioEmpleado
         action={guardarEmpleado.bind(null, null, null)}
         valores={{ hired_at: hoy }}

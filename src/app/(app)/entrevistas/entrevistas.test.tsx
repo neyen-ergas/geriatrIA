@@ -62,7 +62,7 @@ it("renderiza la cabecera, métricas KPI y el listado de entrevistas", async () 
   ]);
 
   const html = renderToStaticMarkup(await EntrevistasPage(parametros));
-  expect(html).toContain("Entrevistas de Admisión");
+  expect(html).toContain("Entrevistas de admisión");
   expect(html).toContain("Rosa Martínez");
   expect(html).toContain("DNI 4892110");
   expect(html).toContain("Laura Gómez");

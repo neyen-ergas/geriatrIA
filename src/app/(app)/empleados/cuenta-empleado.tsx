@@ -1,9 +1,10 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState, useId, useState } from "react";
 import Link from "next/link";
-import { Button, Card, Label, Select } from "@/components/ui";
+import { ChevronRight } from "lucide-react";
+import { Aviso, Button, Card, CLASES_ENLACE, Label, Select } from "@/components/ui";
 import type { Acceso } from "@/lib/accesos-datos";
 import { ETIQUETAS_ROL, esRol } from "@/lib/permisos";
 import { desvincularCuenta, vincularCuenta } from "./cuenta-actions";
@@ -22,8 +23,8 @@ export function CuentaEmpleado({
   const vinculada = cuentas.find(cuenta => cuenta.employee_id === empleadoId);
   const disponibles = cuentas.filter(cuenta => !cuenta.employee_id && esRol(cuenta.role));
   return (
-    <Card className="mt-5 p-6">
-      <h2 className="text-lg font-semibold">Cuenta de acceso</h2>
+    <Card className="p-5 sm:p-6">
+      <h2 className="text-xl font-bold text-piedra-950">Cuenta de acceso</h2>
       {vinculada ? (
         <CuentaVinculada
           key={`${vinculada.user_id}-${vinculada.updated_at}`}
@@ -32,7 +33,7 @@ export function CuentaEmpleado({
         />
       ) : (
         <>
-          <p className="mt-2 text-sm text-piedra-600">
+          <p className="mt-2 text-base text-piedra-700">
             Esta ficha no tiene una cuenta vinculada.
           </p>
           {!inactivo && (
@@ -45,7 +46,7 @@ export function CuentaEmpleado({
             />
           )}
           {inactivo && (
-            <p className="mt-3 text-sm text-piedra-500">
+            <p className="mt-3 text-base text-piedra-700">
               No se asignan cuentas nuevas a empleados dados de baja.
             </p>
           )}
@@ -53,7 +54,7 @@ export function CuentaEmpleado({
       )}
       <Link
         href="/accesos"
-        className="mt-4 inline-block text-sm text-cobalto-800 underline"
+        className={`${CLASES_ENLACE} mt-3 inline-flex min-h-11 items-center text-base`}
       >
         Administrar perfiles y accesos
       </Link>
@@ -68,21 +69,29 @@ function CuentaVinculada({ empleadoId, cuenta }: { empleadoId: string; cuenta: A
   );
   return (
     <>
-      <p className="mt-2 break-all font-medium">{cuenta.email || "Cuenta sin correo"}</p>
-      <p className="mt-1 text-base text-piedra-600">
+      <p className="mt-2 break-all text-base font-semibold text-piedra-950">
+        {cuenta.email || "Cuenta sin correo"}
+      </p>
+      <p className="mt-1 text-base text-piedra-700">
         {esRol(cuenta.role) ? ETIQUETAS_ROL[cuenta.role] : "Sin perfil"} ·{" "}
         {cuenta.enabled ? "Habilitada" : "Suspendida"}
       </p>
       {cuenta.enabled && (
-        <p className="mt-3 text-sm text-ocre-800">
-          Antes de dar de baja al empleado, suspendé esta cuenta desde Accesos.
-        </p>
+        <Aviso
+          tono="pendiente"
+          className="mt-4"
+          titulo="Antes de dar de baja al empleado, suspendé esta cuenta desde Accesos."
+        />
       )}
-      <details className="mt-4 text-sm">
-        <summary className="cursor-pointer text-piedra-600 underline">
+      <details className="group mt-4 text-base">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md font-semibold text-casona-800 underline decoration-casona-800/40 underline-offset-[0.2em] hover:text-casona-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            className="h-5 w-5 shrink-0 transition-transform duration-150 group-open:rotate-90"
+            aria-hidden="true"
+          />
           Corregir vínculo
         </summary>
-        <p className="my-3 text-piedra-600">
+        <p className="my-3 max-w-[70ch] leading-relaxed text-piedra-700">
           Desvincular separa la cuenta de esta ficha. No suspende el acceso ni cambia el
           perfil; el cambio queda registrado.
         </p>
@@ -93,10 +102,16 @@ function CuentaVinculada({ empleadoId, cuenta }: { empleadoId: string; cuenta: A
         </form>
       </details>
       {estado.error && (
-        <p role="alert" className="mt-3 text-base text-oxido-700">
-          {estado.error}
-          <BotonRecargar mensaje={estado.error} />
-        </p>
+        <Aviso
+          tono="error"
+          className="mt-3"
+          titulo={estado.error}
+          accion={
+            pideRecargar(estado.error) ? (
+              <BotonRecargar mensaje={estado.error} />
+            ) : undefined
+          }
+        />
       )}
     </>
   );
@@ -118,14 +133,14 @@ function SelectorCuenta({
   const cuenta = cuentas.find(candidata => candidata.user_id === seleccion);
   if (!cuentas.length)
     return (
-      <p className="mt-3 text-sm text-piedra-600">
+      <p className="mt-3 text-base leading-relaxed text-piedra-700">
         No hay cuentas con perfil disponibles. Asigná primero un perfil desde Accesos; no
         hace falta habilitarlo para vincularlo.
       </p>
     );
   return (
     <form action={action} className="mt-4">
-      <p className="mb-3 text-sm text-piedra-600">
+      <p className="mb-3 text-base leading-relaxed text-piedra-700">
         Elegí la cuenta de esta persona. Vincular no crea usuarios, no habilita el acceso
         ni cambia permisos.
       </p>
@@ -148,15 +163,26 @@ function SelectorCuenta({
           ))}
         </Select>
         <input type="hidden" name="version" value={cuenta?.updated_at || ""} />
-        <Button type="submit" disabled={!cuenta}>
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={!cuenta}
+          className="w-full sm:w-auto"
+        >
           Vincular cuenta
         </Button>
       </fieldset>
       {estado.error && (
-        <p role="alert" className="mt-3 text-base text-oxido-700">
-          {estado.error}
-          <BotonRecargar mensaje={estado.error} />
-        </p>
+        <Aviso
+          tono="error"
+          className="mt-3"
+          titulo={estado.error}
+          accion={
+            pideRecargar(estado.error) ? (
+              <BotonRecargar mensaje={estado.error} />
+            ) : undefined
+          }
+        />
       )}
     </form>
   );

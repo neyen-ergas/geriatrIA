@@ -1,8 +1,15 @@
 "use client";
-import { BotonRecargar } from "@/components/boton-recargar";
-import Link from "next/link";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
-import { Button, Card, Input, Label, Textarea } from "@/components/ui";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Card,
+  Input,
+  Label,
+  Textarea,
+} from "@/components/ui";
 import type { CampoEmpleado, EstadoEmpleado } from "@/lib/empleados";
 
 const CAMPOS: {
@@ -43,12 +50,17 @@ export function FormularioEmpleado({
   return (
     <form action={enviar} noValidate className="mt-6 space-y-5">
       {estado.mensaje && (
-        <p role="alert" className="rounded-md bg-oxido-50 p-4 text-base text-oxido-800">
-          {estado.mensaje}
-          <BotonRecargar mensaje={estado.mensaje} />
-        </p>
+        <Aviso
+          tono="error"
+          titulo={estado.mensaje}
+          accion={
+            pideRecargar(estado.mensaje) ? (
+              <BotonRecargar mensaje={estado.mensaje} />
+            ) : undefined
+          }
+        />
       )}
-      <Card className="grid gap-5 p-6 sm:grid-cols-2">
+      <Card className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
         {(baja
           ? [
               {
@@ -77,7 +89,10 @@ export function FormularioEmpleado({
               }
             />
             {estado.errores[campo.campo] && (
-              <p id={`${campo.campo}-error`} className="mt-1 text-sm text-oxido-700">
+              <p
+                id={`${campo.campo}-error`}
+                className="mt-1.5 text-base font-semibold text-oxido-700"
+              >
                 {estado.errores[campo.campo]}
               </p>
             )}
@@ -94,25 +109,36 @@ export function FormularioEmpleado({
             required={baja}
             maxLength={baja ? 1000 : 2000}
             rows={3}
-            aria-describedby="notas-error"
+            aria-invalid={Boolean(estado.errores[baja ? "termination_reason" : "notes"])}
+            aria-describedby={
+              estado.errores[baja ? "termination_reason" : "notes"]
+                ? "notas-error"
+                : undefined
+            }
           />
-          <p id="notas-error" className="mt-1 text-sm text-oxido-700">
-            {estado.errores[baja ? "termination_reason" : "notes"]}
-          </p>
+          {estado.errores[baja ? "termination_reason" : "notes"] && (
+            <p id="notas-error" className="mt-1.5 text-base font-semibold text-oxido-700">
+              {estado.errores[baja ? "termination_reason" : "notes"]}
+            </p>
+          )}
         </div>
       </Card>
       {baja && (
-        <p className="text-sm text-piedra-600">
+        <p className="text-base text-piedra-700">
           La ficha quedará guardada en Bajas y será solo de consulta.
         </p>
       )}
-      <div className="flex items-center gap-4">
-        <Button disabled={pendiente} variant={baja ? "danger" : "primary"}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <Button
+          disabled={pendiente}
+          variant={baja ? "danger" : "primary"}
+          className="w-full sm:w-auto"
+        >
           {pendiente ? "Guardando…" : baja ? "Confirmar baja" : "Guardar empleado"}
         </Button>
-        <Link href={volver} className="text-sm underline">
+        <BotonEnlace href={volver} variant="ghost" className="w-full sm:w-auto">
           Cancelar
-        </Link>
+        </BotonEnlace>
       </div>
     </form>
   );

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui";
+import { Badge, EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import {
   COLORES_CONCLUSION,
@@ -16,11 +15,12 @@ import {
   listarEntrevistadores,
   obtenerEntrevistaPorId,
 } from "@/lib/entrevistas-datos";
+import { formatearFechaPago } from "@/lib/pagos";
 import { FormularioEntrevista } from "../formulario-entrevista";
 import { AccionesRapidasEntrevista } from "./acciones-rapidas";
 
 export const metadata: Metadata = {
-  title: "Detalle de Entrevista · geriatrIA",
+  title: "Detalle de entrevista · geriatrIA",
 };
 
 interface EntrevistaDetallePageProps {
@@ -50,47 +50,44 @@ export default async function EntrevistaDetallePage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link
-            href="/entrevistas"
-            className="inline-flex items-center text-sm text-piedra-500 hover:text-piedra-900"
-          >
-            ← Volver a entrevistas
-          </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-bold text-piedra-950">
-              {entrevista.candidate_name}
-            </h1>
-            <Badge className={COLORES_ESTADO_ENTREVISTA[estado]?.badge || ""}>
-              {ETIQUETAS_ESTADO_ENTREVISTA[estado] || estado}
-            </Badge>
-            <Badge className={COLORES_CONCLUSION[conclusion]?.badge || ""}>
-              {ETIQUETAS_CONCLUSION[conclusion] || conclusion}
-            </Badge>
-          </div>
-          <p className="mt-1 text-base text-piedra-500">
+      <EncabezadoPagina
+        volver={{ href: "/entrevistas", texto: "Volver a entrevistas" }}
+        titulo={entrevista.candidate_name}
+        bajada={
+          <>
             Fecha de entrevista:{" "}
-            <span className="font-medium text-piedra-700">
-              {entrevista.interview_date}
-            </span>
+            <time
+              dateTime={entrevista.interview_date}
+              className="font-semibold text-piedra-900 tabular-nums"
+            >
+              {formatearFechaPago(entrevista.interview_date)}
+            </time>
             {entrevista.interviewer && (
               <>
                 {" · "}
                 Profesional:{" "}
-                <span className="font-medium text-piedra-700">
+                <span className="font-semibold text-piedra-900">
                   {entrevista.interviewer.last_name}, {entrevista.interviewer.first_name}
                 </span>
               </>
             )}
-          </p>
-        </div>
-
-        <AccionesRapidasEntrevista
-          id={entrevista.id}
-          estado={estado}
-          version={entrevista.updated_at}
-        />
+          </>
+        }
+        acciones={
+          <AccionesRapidasEntrevista
+            id={entrevista.id}
+            estado={estado}
+            version={entrevista.updated_at}
+          />
+        }
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge className={COLORES_ESTADO_ENTREVISTA[estado]?.badge || ""}>
+          {ETIQUETAS_ESTADO_ENTREVISTA[estado] || estado}
+        </Badge>
+        <Badge className={COLORES_CONCLUSION[conclusion]?.badge || ""}>
+          {ETIQUETAS_CONCLUSION[conclusion] || conclusion}
+        </Badge>
       </div>
 
       <FormularioEntrevista
