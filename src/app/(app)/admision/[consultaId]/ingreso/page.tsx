@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card } from "@/components/ui";
+import { Aviso, BotonEnlace, CLASES_ENLACE, EncabezadoPagina } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { requerirSesion } from "@/lib/auth";
 import {
   obtenerConsultaConversion,
@@ -27,28 +28,32 @@ export default async function IngresoConsultaPage({
   const vinculo = (await listarVinculosConsultas([consultaId]))[consultaId];
   if (vinculo)
     return (
-      <Card className="p-6">
-        <h1 className="text-3xl font-bold text-piedra-950">
-          Esta consulta ya tiene un ingreso registrado
-        </h1>
-        <Link
-          href={`/contabilidad/${vinculo}`}
-          className="mt-4 inline-block text-cobalto-700"
-        >
-          Ver cuenta de la estadía
-        </Link>
-      </Card>
+      <div className="mx-auto max-w-4xl">
+        <EncabezadoPagina
+          titulo="Esta consulta ya tiene un ingreso registrado"
+          volver={{ href: "/admision", texto: "Volver a Admisión" }}
+          acciones={
+            <BotonEnlace href={`/contabilidad/${vinculo}`}>
+              Ver cuenta de la estadía
+            </BotonEnlace>
+          }
+        />
+      </div>
     );
   if (!["visita_agendada", "ingreso"].includes(consulta.estado))
     return (
-      <Card className="p-6">
-        <h1 className="text-3xl font-bold text-piedra-950">
-          La consulta no está disponible para registrar un ingreso
-        </h1>
-        <Link href="/admision" className="mt-4 inline-block text-cobalto-700">
-          Volver a Admisión
-        </Link>
-      </Card>
+      <div className="mx-auto max-w-4xl">
+        <EncabezadoPagina
+          titulo="La consulta no está disponible para registrar un ingreso"
+          bajada="El ingreso se registra cuando la consulta tiene una visita agendada."
+          volver={{ href: "/admision", texto: "Volver a Admisión" }}
+          acciones={
+            <BotonEnlace href={`/admision/${consultaId}`} variant="outline">
+              Abrir la consulta
+            </BotonEnlace>
+          }
+        />
+      </div>
     );
   const { residente: residentId } = await searchParams;
   if (residentId && !/^[0-9a-f-]{36}$/i.test(residentId)) notFound();
@@ -56,23 +61,26 @@ export default async function IngresoConsultaPage({
   const hoy = hoyEnArgentina();
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href="/admision" className="text-sm font-medium text-cobalto-700">
-        ← Volver a Admisión
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold text-piedra-950">
-        Registrar ingreso desde consulta
-      </h1>
-      <p className="mt-2 text-base text-piedra-600">
-        Consulta de {consulta.nombre} · {consulta.telefono}
-      </p>
-      <p className="mt-2 text-base text-piedra-500">
-        Al confirmar, el ingreso quedará vinculado a esta consulta.
-      </p>
+      <EncabezadoPagina
+        titulo="Registrar ingreso desde consulta"
+        volver={{ href: "/admision", texto: "Volver a Admisión" }}
+        bajada={
+          <>
+            Consulta de <span className="font-semibold">{consulta.nombre}</span> ·{" "}
+            <span className="tabular-nums">{consulta.telefono}</span>
+          </>
+        }
+      />
+      <Aviso
+        tono="info"
+        titulo="Al confirmar, el ingreso quedará vinculado a esta consulta."
+        className="mt-5"
+      />
       <BuscarPersona consultaId={consultaId} />
       {residentId ? (
         existente ? (
           <>
-            <h2 className="mt-6 text-lg font-semibold">
+            <h2 className="mt-8 break-words text-xl font-bold text-piedra-950">
               Reingreso: {existente.resident.first_name} {existente.resident.last_name}
             </h2>
             <FormularioReingreso
@@ -92,17 +100,23 @@ export default async function IngresoConsultaPage({
             />
           </>
         ) : (
-          <Card className="mt-6 p-5">
+          <Aviso
+            tono="pendiente"
+            titulo="No se puede registrar un reingreso para esta persona."
+            className="mt-6"
+            accion={
+              <BotonEnlace href="/residentes" variant="outline">
+                Revisar Residentes
+              </BotonEnlace>
+            }
+          >
             La persona tiene un ingreso activo o no hay una baja anterior disponible.
-            <Link href="/residentes" className="mt-3 block text-cobalto-700">
-              Revisar Residentes
-            </Link>
-          </Card>
+          </Aviso>
         )
       ) : (
         <>
-          <h2 className="mt-6 text-lg font-semibold">Persona nueva</h2>
-          <p className="mt-1 text-base text-piedra-500">
+          <h2 className="mt-8 text-xl font-bold text-piedra-950">Persona nueva</h2>
+          <p className="mt-1 max-w-[70ch] text-base text-piedra-700">
             Revisá el nombre y apellido del contacto sugerido. Los datos del residente se
             completan por separado.
           </p>
@@ -123,7 +137,7 @@ export default async function IngresoConsultaPage({
       {residentId && (
         <Link
           href={`/admision/${consultaId}/ingreso`}
-          className="mt-5 inline-block text-cobalto-700"
+          className={cn(CLASES_ENLACE, "mt-5 inline-flex min-h-11 items-center")}
         >
           Registrar otra persona nueva
         </Link>
