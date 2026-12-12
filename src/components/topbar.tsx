@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import { MarcaGeriatria } from "@/components/baldosa";
 import { MobileNav } from "@/components/mobile-nav";
 import { Button } from "@/components/ui";
@@ -21,6 +21,13 @@ export function Topbar({ rol }: { rol: Rol }) {
             <span className="hidden text-sm text-piedra-600 sm:inline lg:hidden">
               {ETIQUETAS_ROL[rol]}
             </span>
+            <Link
+              href="/cuenta"
+              className="hidden min-h-11 items-center gap-2 sm:inline-flex rounded-md px-3 text-[0.9375rem] font-semibold text-piedra-700 hover:bg-piedra-200/70 hover:text-piedra-950 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <UserRound className="h-4 w-4" aria-hidden="true" />
+              <span>Mi cuenta</span>
+            </Link>
             <form action={logout}>
               <Button
                 type="submit"

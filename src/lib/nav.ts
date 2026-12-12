@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   History,
   LifeBuoy,
+  UserRound,
 } from "lucide-react";
 
 // Ordenadas según el recorrido del negocio: primero entra la consulta, después
@@ -24,4 +25,6 @@ export const NAV = [
   { href: "/accesos", label: "Accesos", icon: ShieldCheck },
   { href: "/auditoria", label: "Auditoría", icon: History },
   { href: "/ayuda", label: "Ayuda", icon: LifeBuoy },
+  // En la computadora se abre desde la barra superior; en el celular, desde «Más».
+  { href: "/cuenta", label: "Mi cuenta", icon: UserRound },
 ];
