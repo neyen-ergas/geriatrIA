@@ -186,19 +186,21 @@ export function Aviso({
   accion,
   icono,
   className,
-}: {
+  role,
+  ...props
+}: Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
   tono: TonoAviso;
   titulo: React.ReactNode;
   children?: React.ReactNode;
   accion?: React.ReactNode;
   icono?: React.ComponentType<{ className?: string }>;
-  className?: string;
 }) {
   const estilo = TONOS_AVISO[tono];
   const Icono = icono ?? estilo.Icono;
   return (
     <div
-      role={tono === "error" ? "alert" : "status"}
+      {...props}
+      role={role ?? (tono === "error" ? "alert" : "status")}
       className={cn(
         "flex items-start gap-3.5 rounded-md border p-4 sm:p-5",
         estilo.caja,
@@ -221,7 +223,9 @@ export function Aviso({
             {children}
           </div>
         )}
-        {accion && <div className="mt-3 flex flex-wrap gap-2">{accion}</div>}
+        {accion ? (
+          <div className="mt-3 flex flex-wrap gap-2 empty:hidden">{accion}</div>
+        ) : null}
       </div>
     </div>
   );
@@ -263,7 +267,11 @@ export function EstadoVacio({
           {children}
         </div>
       )}
-      {accion && <div className="mt-5 flex flex-wrap justify-center gap-2">{accion}</div>}
+      {accion ? (
+        <div className="mt-5 flex flex-wrap justify-center gap-2 empty:hidden [&>*]:mt-0">
+          {accion}
+        </div>
+      ) : null}
     </Card>
   );
 }
@@ -380,6 +388,7 @@ export function StatCard({
     <Card className="p-5">
       <div className="flex items-center gap-2.5">
         <div
+          aria-hidden="true"
           className={cn("flex h-8 w-8 items-center justify-center rounded-sm", iconClass)}
         >
           <Icon className="h-4 w-4" />
