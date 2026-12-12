@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, UserCheck, AlertCircle, Clock } from "lucide-react";
-import { Card, Select } from "@/components/ui";
+import { Plus, UserCheck, AlertCircle, Clock, Users } from "lucide-react";
+import {
+  BotonEnlace,
+  Card,
+  clasesBoton,
+  EstadoVacio,
+  Label,
+  Select,
+} from "@/components/ui";
 import {
   COLORES_FRANJA,
   ETIQUETAS_CORTAS_FRANJA,
@@ -43,7 +50,7 @@ export function GrillaTurnos({
   );
 
   return (
-    <div className="mt-6">
+    <div>
       {modalAbierto && (
         <ModalTurno
           modo={modalAbierto.modo}
@@ -58,19 +65,27 @@ export function GrillaTurnos({
       )}
 
       {empleados.length === 0 ? (
-        <Card className="flex h-48 items-center justify-center p-6 text-sm text-piedra-500">
-          No hay empleados activos para planificar turnos. Registrá personal en la sección
-          Empleados.
-        </Card>
+        <EstadoVacio
+          icono={Users}
+          titulo="No hay empleados activos para planificar turnos"
+          accion={
+            <BotonEnlace href="/empleados" variant="outline">
+              Ir a empleados
+            </BotonEnlace>
+          }
+        >
+          Registrá personal en la sección Empleados para empezar a asignar turnos.
+        </EstadoVacio>
       ) : (
         <>
-          <div className="space-y-3 md:hidden">
-            <label className="block text-sm font-semibold text-piedra-800">
-              Día a revisar
+          <div className="space-y-3 lg:hidden">
+            <div>
+              <Label htmlFor="turnos-dia-movil">Día a revisar</Label>
               <Select
+                id="turnos-dia-movil"
                 value={diaMovil}
                 onChange={evento => setDiaMovil(evento.target.value)}
-                className="mt-1 block w-full"
+                className="block w-full"
               >
                 {semana.dias.map(dia => (
                   <option key={dia} value={dia}>
@@ -79,7 +94,7 @@ export function GrillaTurnos({
                   </option>
                 ))}
               </Select>
-            </label>
+            </div>
             {empleados.map(empleado => {
               const turnosDelDia = turnos.filter(
                 turno =>
@@ -90,12 +105,12 @@ export function GrillaTurnos({
               );
               return (
                 <Card key={empleado.id} className="p-4">
-                  <h2 className="font-bold text-piedra-900">
+                  <h2 className="break-words text-lg font-bold text-piedra-900">
                     {empleado.last_name}, {empleado.first_name}
                   </h2>
-                  <p className="text-sm text-piedra-500">{empleado.job_title}</p>
+                  <p className="text-base text-piedra-600">{empleado.job_title}</p>
                   {turnosDelDia.length === 0 && (
-                    <p className="mt-3 text-sm text-piedra-500">Sin turnos ese día.</p>
+                    <p className="mt-3 text-base text-piedra-600">Sin turnos ese día.</p>
                   )}
                   <ul className="mt-3 space-y-2">
                     {turnosDelDia.map(turno => (
@@ -103,13 +118,17 @@ export function GrillaTurnos({
                         key={turno.id}
                         className="rounded-md border border-piedra-200 bg-piedra-50 p-3"
                       >
-                        <p className="text-sm font-bold text-piedra-900">
+                        <p className="text-base font-bold text-piedra-900 tabular-nums">
                           {ETIQUETAS_CORTAS_FRANJA[turno.shift_type as FranjaTurno] ||
                             turno.shift_type}{" "}
                           · {horarioTurno(turno)}
                         </p>
                         {turno.status === "absent" && (
-                          <p className="text-sm font-bold text-oxido-700">
+                          <p className="mt-1 flex items-center gap-1.5 text-base font-bold text-oxido-700">
+                            <AlertCircle
+                              className="h-4 w-4 shrink-0"
+                              aria-hidden="true"
+                            />
                             Ausente
                             {turno.covered_by
                               ? ` · Cubre ${turno.covered_by.last_name}`
@@ -117,14 +136,20 @@ export function GrillaTurnos({
                           </p>
                         )}
                         {turno.covered_by_employee_id === empleado.id && (
-                          <p className="text-sm text-casona-800">
+                          <p className="mt-1 flex items-center gap-1.5 text-base font-semibold text-casona-800">
+                            <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                             Cubre a {turno.employee?.last_name || "otro empleado"}
+                          </p>
+                        )}
+                        {turno.notes && (
+                          <p className="mt-1 break-words text-base text-piedra-700">
+                            {turno.notes}
                           </p>
                         )}
                         {esAdmin &&
                           turno.employee_id === empleado.id &&
                           ["scheduled", "absent"].includes(turno.status) && (
-                            <div className="mt-2 flex flex-wrap gap-2">
+                            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -135,7 +160,7 @@ export function GrillaTurnos({
                                     fecha: diaMovil,
                                   })
                                 }
-                                className="rounded-md border border-piedra-300 bg-white px-3 py-2 text-sm font-semibold"
+                                className={clasesBoton("outline", "md")}
                               >
                                 Editar
                               </button>
@@ -145,7 +170,7 @@ export function GrillaTurnos({
                                   onClick={() =>
                                     setModalAbierto({ modo: "cubrir", turno })
                                   }
-                                  className="rounded-md border border-ocre-300 bg-white px-3 py-2 text-sm font-semibold text-ocre-900"
+                                  className={clasesBoton("outline", "md")}
                                 >
                                   {turno.status === "absent"
                                     ? "Cambiar cobertura"
@@ -168,17 +193,17 @@ export function GrillaTurnos({
                           idSolicitud: crypto.randomUUID(),
                         })
                       }
-                      className="min-h-11 mt-3 inline-flex w-full items-center justify-center gap-1 rounded-md bg-casona-700 px-3 py-2.5 text-sm font-semibold text-white"
+                      className={clasesBoton("outline", "md", "mt-3 w-full")}
                     >
-                      <Plus className="h-4 w-4" /> Asignar turno
+                      <Plus className="h-5 w-5" aria-hidden="true" /> Asignar turno
                     </button>
                   )}
                 </Card>
               );
             })}
           </div>
-          <div className="hidden overflow-x-auto rounded-md border border-piedra-200 bg-white md:block">
-            <table className="w-full table-fixed border-collapse text-left text-sm">
+          <div className="hidden overflow-x-auto rounded-md border border-piedra-200 bg-white lg:block">
+            <table className="w-full min-w-[56rem] table-fixed border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-piedra-200 bg-piedra-50/80">
                   <th className="sticky left-0 z-10 w-36 bg-piedra-50 p-3 text-sm font-semibold text-piedra-700 xl:w-52">
@@ -214,7 +239,7 @@ export function GrillaTurnos({
                         <div className="font-semibold text-piedra-900">
                           {empleado.last_name}, {empleado.first_name}
                         </div>
-                        <div className="text-sm text-piedra-500">
+                        <div className="text-sm text-piedra-600">
                           {empleado.job_title}
                         </div>
                       </td>
@@ -256,13 +281,19 @@ export function GrillaTurnos({
                                   </span>
                                   {turnoDelDia.status === "absent" &&
                                   turnoDelDia.employee_id === empleado.id ? (
-                                    <AlertCircle className="h-3.5 w-3.5 text-oxido-600" />
+                                    <AlertCircle
+                                      className="h-4 w-4 shrink-0 text-oxido-700"
+                                      aria-hidden="true"
+                                    />
                                   ) : (
-                                    <Clock className="h-3 w-3 opacity-60" />
+                                    <Clock
+                                      className="h-4 w-4 shrink-0 opacity-70"
+                                      aria-hidden="true"
+                                    />
                                   )}
                                 </div>
 
-                                <div className="mt-1 text-sm">
+                                <div className="mt-1 text-sm tabular-nums">
                                   <HorarioSinCortes texto={horarioTurno(turnoDelDia)} />
                                 </div>
                                 {turnoDelDia.covered_by_employee_id === empleado.id && (
@@ -277,7 +308,10 @@ export function GrillaTurnos({
                                       <div className="font-medium">Ausente</div>
                                       {turnoDelDia.covered_by && (
                                         <div className="flex items-center gap-1 text-sm text-casona-800">
-                                          <UserCheck className="h-3 w-3" />
+                                          <UserCheck
+                                            className="h-4 w-4 shrink-0"
+                                            aria-hidden="true"
+                                          />
                                           Cubre: {turnoDelDia.covered_by.last_name}
                                         </div>
                                       )}
@@ -285,7 +319,10 @@ export function GrillaTurnos({
                                   )}
 
                                 {turnoDelDia.notes && (
-                                  <div className="mt-1 truncate text-sm text-piedra-600">
+                                  <div
+                                    className="mt-1 truncate text-sm text-piedra-700"
+                                    title={turnoDelDia.notes}
+                                  >
                                     {turnoDelDia.notes}
                                   </div>
                                 )}
@@ -305,8 +342,13 @@ export function GrillaTurnos({
                                               turno: turnoDelDia,
                                             })
                                           }
-                                          className="min-h-9 flex-1 rounded-sm border border-piedra-300 bg-white px-2 text-sm font-semibold text-piedra-800 hover:bg-piedra-100"
+                                          className="min-h-10 flex-1 rounded-sm border border-piedra-300 bg-white px-2 text-sm font-semibold text-piedra-800 transition-colors duration-150 hover:bg-piedra-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
                                           title="Registrar ausencia o reemplazo"
+                                          aria-label={`${
+                                            turnoDelDia.status === "absent"
+                                              ? "Cambiar cobertura"
+                                              : "Cubrir"
+                                          } del turno de ${empleado.last_name} el ${etiquetaDiaSemana(dia)}`}
                                         >
                                           {turnoDelDia.status === "absent"
                                             ? "Cambiar cobertura"
@@ -323,7 +365,8 @@ export function GrillaTurnos({
                                             fecha: dia,
                                           })
                                         }
-                                        className="min-h-9 flex-1 rounded-sm border border-piedra-300 bg-white px-2 text-sm font-semibold text-piedra-800 hover:bg-piedra-100"
+                                        aria-label={`Editar turno de ${empleado.last_name} el ${etiquetaDiaSemana(dia)}`}
+                                        className="min-h-10 flex-1 rounded-sm border border-piedra-300 bg-white px-2 text-sm font-semibold text-piedra-800 transition-colors duration-150 hover:bg-piedra-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
                                       >
                                         Editar
                                       </button>
@@ -332,7 +375,7 @@ export function GrillaTurnos({
                               </div>
                             ))}
                             {turnosDelDia.length === 0 && !esAdmin && (
-                              <span className="text-piedra-500">Sin turnos</span>
+                              <span className="text-piedra-600">Sin turnos</span>
                             )}
                             {esAdmin && (
                               <button
@@ -346,8 +389,8 @@ export function GrillaTurnos({
                                   })
                                 }
                                 aria-label={`Asignar turno a ${empleado.last_name}, ${empleado.first_name} el ${etiquetaDiaSemana(dia)}`}
-                                className={`flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-piedra-300 text-sm font-semibold text-piedra-600 hover:border-casona-600 hover:bg-casona-50 hover:text-casona-800 ${
-                                  turnosDelDia.length > 0 ? "min-h-9" : "min-h-11"
+                                className={`flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-piedra-300 text-sm font-semibold text-piedra-700 transition-colors duration-150 hover:border-casona-600 hover:bg-casona-50 hover:text-casona-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 ${
+                                  turnosDelDia.length > 0 ? "min-h-10" : "min-h-11"
                                 }`}
                               >
                                 <Plus className="h-4 w-4" aria-hidden="true" />

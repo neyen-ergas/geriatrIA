@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Filter } from "lucide-react";
-import { Button, Card, Input, Label, Select } from "@/components/ui";
+import { Filter } from "lucide-react";
+import { Button, Card, EncabezadoPagina, Input, Label, Select } from "@/components/ui";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { enlaceVencimientos, mesVencimientos } from "@/lib/vencimientos";
 import { listarVencimientos } from "@/lib/vencimientos-datos";
+import { cn } from "@/lib/utils";
 import { ListaVencimientos } from "./lista-vencimientos";
+
+const CLASES_ALCANCE =
+  "inline-flex min-h-11 items-center rounded-md border px-4 text-base font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:ring-offset-2";
+const ALCANCE_ACTIVO = "border-ocre-400 bg-ocre-300 text-casona-950";
+const ALCANCE_INACTIVO =
+  "border-piedra-200 bg-white text-piedra-700 hover:bg-piedra-50 hover:text-piedra-900";
 
 export const metadata: Metadata = { title: "Vencimientos · geriatrIA" };
 
@@ -34,68 +41,46 @@ export default async function VencimientosPage({
   );
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href="/contabilidad"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver a Pagos
-        </Link>
-      </div>
+      <EncabezadoPagina
+        volver={{ href: "/contabilidad", texto: "Volver a Pagos" }}
+        titulo={
+          todosLosMeses ? "Cuotas vencidas de todos los meses" : "Vencimientos del mes"
+        }
+        bajada="Cuotas creadas con saldo pendiente, incluidas las de estadías finalizadas. Se usa el vencimiento confirmado al crear cada cuota."
+      />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-piedra-950">
-            {todosLosMeses
-              ? "Cuotas vencidas de todos los meses"
-              : "Vencimientos del mes"}
-          </h1>
-          <p className="mt-1 text-base text-piedra-700">
-            Cuotas creadas con saldo pendiente, incluidas las de estadías finalizadas. Se
-            usa el vencimiento confirmado al crear cada cuota.
-          </p>
-        </div>
-      </div>
-
-      {/* Segmented Control de Alcance */}
-      <nav
-        aria-label="Alcance de vencimientos"
-        className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200/80 bg-white p-1.5 text-sm font-semibold text-piedra-700"
-      >
+      <nav aria-label="Alcance de vencimientos" className="flex flex-wrap gap-2">
         <Link
           href="/contabilidad/vencimientos"
-          className={`rounded-md px-4 py-2 transition-colors ${
-            !todosLosMeses
-              ? "bg-ocre-300 text-casona-950"
-              : "text-piedra-600 hover:bg-piedra-100/80 hover:text-piedra-900"
-          }`}
+          aria-current={!todosLosMeses ? "page" : undefined}
+          className={cn(
+            CLASES_ALCANCE,
+            !todosLosMeses ? ALCANCE_ACTIVO : ALCANCE_INACTIVO,
+          )}
         >
           Consultar un mes
         </Link>
         <Link
           href="/contabilidad/vencimientos?alcance=todas"
-          className={`rounded-md px-4 py-2 transition-colors ${
-            todosLosMeses
-              ? "bg-ocre-300 text-casona-950"
-              : "text-piedra-600 hover:bg-piedra-100/80 hover:text-piedra-900"
-          }`}
+          aria-current={todosLosMeses ? "page" : undefined}
+          className={cn(
+            CLASES_ALCANCE,
+            todosLosMeses ? ALCANCE_ACTIVO : ALCANCE_INACTIVO,
+          )}
         >
           Ver todas las cuotas vencidas
         </Link>
       </nav>
 
       {!todosLosMeses && (
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
           <form
             action="/contabilidad/vencimientos"
             method="get"
-            className="flex flex-wrap items-end gap-4"
+            className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
           >
-            <div className="min-w-[180px]">
-              <Label htmlFor="mes" className="text-sm font-bold text-piedra-700">
-                Mes de vencimiento
-              </Label>
+            <div className="min-w-0">
+              <Label htmlFor="mes">Mes de vencimiento</Label>
               <Input
                 id="mes"
                 name="mes"
@@ -103,26 +88,22 @@ export default async function VencimientosPage({
                 required
                 defaultValue={mes}
                 key={mes}
-                className="mt-1.5"
               />
             </div>
-            <div className="min-w-[180px]">
-              <Label htmlFor="estado" className="text-sm font-bold text-piedra-700">
-                Mostrar
-              </Label>
+            <div className="min-w-0">
+              <Label htmlFor="estado">Mostrar</Label>
               <Select
                 id="estado"
                 name="estado"
                 defaultValue={vencidas ? "vencidas" : "pendientes"}
                 key={String(vencidas)}
-                className="mt-1.5 w-full"
               >
                 <option value="pendientes">Todas con saldo</option>
                 <option value="vencidas">Solo vencidas</option>
               </Select>
             </div>
-            <Button type="submit" size="sm" className="h-10 px-5">
-              <Filter className="h-3.5 w-3.5" />
+            <Button type="submit" className="w-full sm:w-auto">
+              <Filter className="h-5 w-5" aria-hidden="true" />
               Consultar
             </Button>
           </form>
@@ -143,7 +124,7 @@ export default async function VencimientosPage({
         siguiente={enlaceVencimientos(mes, vencidas, pagina + 1, todosLosMeses)}
       />
 
-      <p className="mt-4 text-sm text-piedra-500">
+      <p className="text-sm text-piedra-600">
         {todosLosMeses
           ? "Este listado incluye vencimientos de cualquier mes, pero no períodos sin cuota creada."
           : "Este listado no incluye períodos sin cuota creada ni saldos de otros meses."}

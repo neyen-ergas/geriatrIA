@@ -1,9 +1,9 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
-import { useActionState, useEffect, useState } from "react";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { X, Calendar, UserCheck, AlertTriangle } from "lucide-react";
-import { Button, Input, Label, Textarea, Select } from "@/components/ui";
+import { Aviso, Button, Input, Label, Textarea, Select } from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import {
   FRANJAS_TURNO,
@@ -57,16 +57,60 @@ export function ModalTurno({
   const [franja, setFranja] = useState(turnoExistente?.shift_type || franjaInicial);
   const pendiente = pendienteAsignar || pendienteCubrir || pendienteCancelar;
 
-  // Escuchar tecla Escape para cerrar modal accesiblemente
+  const refVentana = useRef<HTMLDivElement>(null);
+  const refCerrar = useRef(onCerrar);
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onCerrar();
+    refCerrar.current = onCerrar;
+  }, [onCerrar]);
+
+  // Al abrir: foco dentro de la ventana, el fondo no se desplaza, Escape cierra y
+  // Tab no se escapa. Al cerrar, el foco vuelve al botón que la abrió.
+  useEffect(() => {
+    const anterior =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const ventana = refVentana.current;
+    const enfocables = (): HTMLElement[] =>
+      ventana
+        ? Array.from(
+            ventana.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          )
+        : [];
+    const primerCampo = ventana?.querySelector<HTMLElement>(
+      'form input:not([type="hidden"]), form select, form textarea',
+    );
+    (primerCampo ?? ventana)?.focus();
+
+    const desbordeAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const alPresionar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") {
+        evento.preventDefault();
+        refCerrar.current();
+        return;
+      }
+      if (evento.key !== "Tab") return;
+      const lista = enfocables();
+      if (lista.length === 0) return;
+      const primero = lista[0];
+      const ultimo = lista[lista.length - 1];
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primero.focus();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onCerrar]);
+    window.addEventListener("keydown", alPresionar);
+    return () => {
+      window.removeEventListener("keydown", alPresionar);
+      document.body.style.overflow = desbordeAnterior;
+      if (anterior?.isConnected) anterior.focus();
+    };
+  }, []);
 
   useEffect(() => {
     if (estadoAsignar.ok || estadoCubrir.ok || estadoCancelar.ok) onCerrar();
@@ -78,25 +122,38 @@ export function ModalTurno({
       aria-modal="true"
       aria-labelledby="modal-turno-titulo"
       aria-describedby="modal-turno-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-piedra-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-piedra-900/50 p-0 sm:items-center sm:p-4"
     >
-      <div className="w-full max-w-lg rounded-md border border-piedra-200 bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between border-b border-piedra-100 pb-4">
-          <div className="flex items-center gap-2.5">
+      <div
+        ref={refVentana}
+        tabIndex={-1}
+        className="max-h-[100dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-md border border-piedra-200 bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_12px_32px_-8px_oklch(0.2_0.04_165/0.35)] focus:outline-none sm:max-h-[calc(100dvh-2rem)] sm:rounded-md sm:p-6"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-piedra-200 pb-4">
+          <div className="flex min-w-0 items-start gap-3">
             {modo === "asignar" ? (
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-cobalto-100 text-cobalto-700">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-cobalto-50 text-cobalto-800"
+                aria-hidden="true"
+              >
                 <Calendar className="h-5 w-5" />
               </div>
             ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ocre-100 text-ocre-700">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ocre-100 text-ocre-800"
+                aria-hidden="true"
+              >
                 <AlertTriangle className="h-5 w-5" />
               </div>
             )}
-            <div>
-              <h3 id="modal-turno-titulo" className="text-lg font-bold text-piedra-900">
+            <div className="min-w-0">
+              <h2
+                id="modal-turno-titulo"
+                className="break-words text-xl font-bold text-piedra-950"
+              >
                 {modo === "asignar" ? "Asignar turno" : "Registrar ausencia y cobertura"}
-              </h3>
-              <p id="modal-turno-desc" className="text-sm text-piedra-500">
+              </h2>
+              <p id="modal-turno-desc" className="mt-0.5 text-base text-piedra-700">
                 {modo === "asignar"
                   ? "Programá el horario de un empleado para la jornada."
                   : "Marcá el motivo de ausencia y asigná quién cubre el turno."}
@@ -106,10 +163,10 @@ export function ModalTurno({
           <button
             type="button"
             onClick={onCerrar}
-            className="rounded-md p-1.5 text-piedra-500 hover:bg-piedra-100 hover:text-piedra-600"
+            className="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-piedra-700 transition-colors duration-150 hover:bg-piedra-100 hover:text-piedra-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
             aria-label="Cerrar ventana"
           >
-            <X className="h-5 w-5" />
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
 
@@ -124,10 +181,16 @@ export function ModalTurno({
           </form>
         )}
         {estadoCancelar.error && (
-          <p role="alert" className="mt-3 text-base text-oxido-700">
-            {estadoCancelar.error}
-            <BotonRecargar mensaje={estadoCancelar.error} />
-          </p>
+          <Aviso
+            tono="error"
+            titulo={estadoCancelar.error}
+            className="mt-4"
+            accion={
+              pideRecargar(estadoCancelar.error) ? (
+                <BotonRecargar mensaje={estadoCancelar.error} />
+              ) : undefined
+            }
+          />
         )}
         {modo === "asignar" ? (
           <form action={accionAsignar} className="mt-5 space-y-4">
@@ -205,14 +268,14 @@ export function ModalTurno({
                   required
                   defaultValue={turnoExistente?.guard_start?.slice(0, 5) || ""}
                 />
-                <p className="mt-1 text-base text-piedra-500">
+                <p className="mt-1 text-base text-piedra-700">
                   La hora de inicio corresponde a la fecha indicada. Puede terminar al día
                   siguiente.
                 </p>
               </div>
             )}
             {franja === "franco" && (
-              <p className="text-sm text-piedra-500">
+              <p className="text-base text-piedra-700">
                 El franco reserva todo el día, de 00:00 a 24:00, y no permite turnos ni
                 coberturas superpuestos.
               </p>
@@ -231,16 +294,18 @@ export function ModalTurno({
             </div>
 
             {estadoAsignar.error && (
-              <p
-                role="alert"
-                className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-700"
-              >
-                {estadoAsignar.error}
-                <BotonRecargar mensaje={estadoAsignar.error} />
-              </p>
+              <Aviso
+                tono="error"
+                titulo={estadoAsignar.error}
+                accion={
+                  pideRecargar(estadoAsignar.error) ? (
+                    <BotonRecargar mensaje={estadoAsignar.error} />
+                  ) : undefined
+                }
+              />
             )}
 
-            <div className="flex items-center justify-between border-t border-piedra-100 pt-4">
+            <div className="flex flex-col-reverse gap-3 border-t border-piedra-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
               {turnoExistente?.status === "scheduled" ? (
                 <Button
                   type="submit"
@@ -249,20 +314,27 @@ export function ModalTurno({
                   variant="danger"
                   size="md"
                   disabled={pendiente}
+                  className="w-full sm:w-auto"
                 >
                   {pendienteCancelar ? "Cancelando..." : "Cancelar turno"}
                 </Button>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
 
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={onCerrar}>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onCerrar}
+                  className="w-full sm:w-auto"
+                >
                   Volver
                 </Button>
                 <Button
                   type="submit"
                   disabled={pendiente || (!turnoExistente && !idSolicitud)}
+                  className="w-full sm:w-auto"
                 >
                   {pendienteAsignar ? "Guardando..." : "Guardar turno"}
                 </Button>
@@ -278,13 +350,13 @@ export function ModalTurno({
               value={turnoExistente?.updated_at || ""}
             />
 
-            <div className="rounded-md bg-piedra-50 p-3.5 text-sm text-piedra-700">
-              <div className="font-semibold text-piedra-900">
+            <div className="rounded-md border border-piedra-200 bg-piedra-50 p-3.5 text-base text-piedra-700">
+              <div className="font-semibold text-piedra-900 tabular-nums">
                 Turno: {turnoExistente?.shift_date} ·{" "}
                 {turnoExistente &&
                   ETIQUETAS_FRANJA_TURNO[turnoExistente.shift_type as FranjaTurno]}
               </div>
-              <div className="mt-1 text-piedra-600">
+              <div className="mt-1 text-piedra-700">
                 Titular: {turnoExistente?.employee?.last_name},{" "}
                 {turnoExistente?.employee?.first_name}
               </div>
@@ -336,21 +408,28 @@ export function ModalTurno({
             </div>
 
             {estadoCubrir.error && (
-              <p
-                role="alert"
-                className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-700"
-              >
-                {estadoCubrir.error}
-                <BotonRecargar mensaje={estadoCubrir.error} />
-              </p>
+              <Aviso
+                tono="error"
+                titulo={estadoCubrir.error}
+                accion={
+                  pideRecargar(estadoCubrir.error) ? (
+                    <BotonRecargar mensaje={estadoCubrir.error} />
+                  ) : undefined
+                }
+              />
             )}
 
-            <div className="flex justify-end gap-2 border-t border-piedra-100 pt-4">
-              <Button type="button" variant="outline" onClick={onCerrar}>
+            <div className="flex flex-col-reverse gap-2 border-t border-piedra-200 pt-4 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCerrar}
+                className="w-full sm:w-auto"
+              >
                 Volver
               </Button>
-              <Button type="submit" disabled={pendiente}>
-                <UserCheck className="h-4 w-4" />
+              <Button type="submit" disabled={pendiente} className="w-full sm:w-auto">
+                <UserCheck className="h-5 w-5" aria-hidden="true" />
                 {pendienteCubrir ? "Registrando..." : "Confirmar cobertura"}
               </Button>
             </div>

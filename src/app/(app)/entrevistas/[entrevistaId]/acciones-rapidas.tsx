@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
+import { CheckCircle2, RotateCw, XCircle } from "lucide-react";
+import { Aviso, Button, clasesBoton } from "@/components/ui";
 import type { EstadoEntrevista } from "@/lib/entrevistas";
 import {
   cancelarEntrevistaAction,
@@ -50,18 +51,19 @@ export function AccionesRapidasEntrevista({
   if (estado !== "scheduled" && !resultado) return null;
 
   return (
-    <div className="space-y-2" aria-busy={pendiente}>
+    <div className="w-full space-y-3 sm:w-auto" aria-busy={pendiente}>
       {estado === "scheduled" && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
           <Button
             type="button"
             variant="outline"
             size="md"
             disabled={pendiente || (resultado?.ok && versionEnviada === version)}
             onClick={() => cambiarEstado("completed")}
-            className="text-casona-700 hover:bg-casona-50 hover:text-casona-800"
+            className="w-full text-casona-800 hover:bg-casona-50 hover:text-casona-900 sm:w-auto"
           >
-            ✓ Marcar realizada
+            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            Marcar realizada
           </Button>
           <Button
             type="button"
@@ -69,29 +71,32 @@ export function AccionesRapidasEntrevista({
             size="md"
             disabled={pendiente || (resultado?.ok && versionEnviada === version)}
             onClick={() => cambiarEstado("cancelled")}
-            className="text-piedra-500 hover:bg-oxido-50 hover:text-oxido-700"
+            className="w-full text-oxido-800 hover:bg-oxido-50 hover:text-oxido-900 sm:w-auto"
           >
+            <XCircle className="h-5 w-5" aria-hidden="true" />
             Cancelar entrevista
           </Button>
         </div>
       )}
       {pendiente && (
-        <p role="status" className="text-sm">
+        <p role="status" className="text-base font-semibold text-piedra-700">
           Guardando cambio…
         </p>
       )}
-      {resultado?.ok && (
-        <p role="status" className="text-sm text-casona-700">
-          {resultado.mensaje}
-        </p>
+      {resultado?.ok && resultado.mensaje && (
+        <Aviso tono="exito" titulo={resultado.mensaje} />
       )}
       {resultado?.error && (
-        <div role="alert" className="text-base text-oxido-700">
-          <p>{resultado.error}</p>
-          <a href={`/entrevistas/${id}`} className="underline">
-            Recargar entrevista
-          </a>
-        </div>
+        <Aviso
+          tono="error"
+          titulo={resultado.error}
+          accion={
+            <a href={`/entrevistas/${id}`} className={clasesBoton("outline")}>
+              <RotateCw className="h-5 w-5" aria-hidden="true" />
+              Recargar entrevista
+            </a>
+          }
+        />
       )}
     </div>
   );

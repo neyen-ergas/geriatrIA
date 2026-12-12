@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Aviso, BotonEnlace, Card, EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerCuenta, obtenerCuota } from "@/lib/pagos-datos";
 import { formatearFechaPago, formatearImporte } from "@/lib/pagos";
@@ -20,25 +20,43 @@ export default async function NuevoPagoPage({
   if (!cuota) notFound();
   const hoy = hoyEnArgentina();
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-piedra-950">Registrar pago</h1>
-      <p className="mt-2 text-piedra-600">
-        {cuenta.residents.last_name}, {cuenta.residents.first_name}
-      </p>
-      <p className="mt-1 text-base text-piedra-600">
-        {formatearFechaPago(cuota.period, true)} · Saldo{" "}
-        {formatearImporte(cuota.balance, cuota.currency)}
-      </p>
+    <div className="space-y-6">
+      <EncabezadoPagina
+        titulo="Registrar pago"
+        bajada={`${cuenta.residents.last_name}, ${cuenta.residents.first_name}`}
+        volver={{ href: `/contabilidad/${admissionId}`, texto: "Volver a la cuenta" }}
+      />
+      <Card className="max-w-2xl overflow-hidden">
+        <dl className="grid gap-px bg-piedra-200 sm:grid-cols-2">
+          <div className="bg-white p-4 sm:p-5">
+            <dt className="text-base font-semibold text-piedra-700">Cuota</dt>
+            <dd className="mt-1 text-lg font-bold text-piedra-950">
+              {formatearFechaPago(cuota.period, true)}
+            </dd>
+          </div>
+          <div className="bg-white p-4 sm:p-5 sm:text-right">
+            <dt className="text-base font-semibold text-piedra-700">Saldo pendiente</dt>
+            <dd className="mt-1 text-2xl font-bold tabular-nums text-piedra-950">
+              {formatearImporte(cuota.balance, cuota.currency)}
+            </dd>
+          </div>
+        </dl>
+      </Card>
       {cuota.payment_status === "cancelled" || cuota.balance <= 0 ? (
-        <div className="mt-6">
-          <p>Esta cuota está anulada o ya no tiene saldo pendiente.</p>
-          <Link
-            href={`/contabilidad/${admissionId}`}
-            className="mt-4 inline-block text-cobalto-700"
-          >
-            Volver a la cuenta
-          </Link>
-        </div>
+        <Aviso
+          tono="info"
+          titulo="Esta cuota está anulada o ya no tiene saldo pendiente"
+          className="max-w-2xl"
+          accion={
+            <BotonEnlace
+              href={`/contabilidad/${admissionId}`}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              Volver a la cuenta
+            </BotonEnlace>
+          }
+        />
       ) : (
         <FormularioCarga
           modo="pago"

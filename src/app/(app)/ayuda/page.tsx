@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { ChevronRight } from "lucide-react";
 import { MostrarPrimerosPasos } from "@/components/primeros-pasos";
+import { EncabezadoPagina } from "@/components/ui";
 import { requerirSesion } from "@/lib/auth";
 import { GLOSARIO, PREGUNTAS } from "@/lib/ayuda";
 
@@ -9,12 +11,10 @@ export default async function AyudaPage(): Promise<React.ReactElement> {
   await requerirSesion();
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold text-piedra-950">Ayuda</h1>
-        <p className="mt-2 max-w-2xl text-base text-piedra-700">
-          Qué significa cada palabra del sistema y respuestas a las dudas más comunes.
-        </p>
-      </header>
+      <EncabezadoPagina
+        titulo="Ayuda"
+        bajada="Qué significa cada palabra del sistema y respuestas a las dudas más comunes."
+      />
 
       <section aria-labelledby="preguntas-titulo">
         <h2 id="preguntas-titulo" className="mb-3 text-xl font-bold text-piedra-950">
@@ -23,16 +23,16 @@ export default async function AyudaPage(): Promise<React.ReactElement> {
         <div className="divide-y divide-piedra-200 rounded-md border border-piedra-200 bg-white">
           {PREGUNTAS.map(({ pregunta, respuesta }) => (
             <details key={pregunta} className="group">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 text-base font-semibold text-piedra-950 marker:hidden hover:bg-piedra-50">
-                <span
-                  className="mr-3 text-casona-700 group-open:rotate-90"
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 text-base font-semibold text-piedra-950 marker:hidden hover:bg-piedra-50 focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:outline-none focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+                <ChevronRight
+                  className="h-5 w-5 shrink-0 text-casona-700 transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"
                   aria-hidden="true"
-                >
-                  ›
-                </span>
-                {pregunta}
+                />
+                <span className="min-w-0 break-words">{pregunta}</span>
               </summary>
-              <p className="px-4 pb-4 pl-10 text-base text-piedra-700">{respuesta}</p>
+              <p className="max-w-[70ch] px-4 pb-4 pl-12 text-base leading-relaxed text-piedra-700">
+                {respuesta}
+              </p>
             </details>
           ))}
         </div>
@@ -46,7 +46,9 @@ export default async function AyudaPage(): Promise<React.ReactElement> {
           {GLOSARIO.map(({ palabra, significado }) => (
             <div key={palabra} className="bg-white p-4">
               <dt className="text-base font-bold text-piedra-950">{palabra}</dt>
-              <dd className="mt-1 text-base text-piedra-700">{significado}</dd>
+              <dd className="mt-1 text-base leading-relaxed text-piedra-700">
+                {significado}
+              </dd>
             </div>
           ))}
         </dl>

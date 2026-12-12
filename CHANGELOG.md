@@ -8,6 +8,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- Revisión visual de todas las pantallas, pensada para el personal mayor y el
+  celular: texto de lectura a 16px, controles de 44px o más, un solo botón verde
+  por pantalla, enlaces en verde casona, avisos y listas vacías iguales en toda la
+  app, «Volver» siempre igual, errores junto al campo, tablas que pasan a
+  tarjetas en el celular, menú «Más» que se cierra con Escape o tocando afuera,
+  botón «Mostrar» en los campos de contraseña y ventana de turnos con el foco
+  atrapado. Componentes nuevos en `src/components/ui.tsx`: `Aviso`, `EstadoVacio`,
+  `EncabezadoPagina`, `EnlaceVolver`, `BotonEnlace`, `clasesBoton` y
+  `CLASES_ENLACE`. No requiere migración.
+
 - Invitar desde Accesos ya no manda correo: crea la invitación y muestra un enlace
   con los botones «Mandar por WhatsApp» y «Copiar enlace». Funciona sin SMTP
   propio. Hay que volver a desplegar la función `invitar-cuenta`. No requiere

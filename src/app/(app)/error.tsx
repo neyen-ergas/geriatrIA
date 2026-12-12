@@ -1,7 +1,6 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
-import { Button, Card } from "@/components/ui";
+import { Aviso, Button } from "@/components/ui";
 
 /**
  * Cubre las secciones que no tienen su propio `error.tsx`. No muestra el
@@ -12,22 +11,22 @@ export default function ErrorSeccion(_props: {
   reset: () => void;
 }): React.ReactElement {
   return (
-    <Card role="alert" className="border-oxido-200 bg-oxido-50 p-6">
-      <div className="flex items-start gap-3">
-        <TriangleAlert aria-hidden="true" className="h-5 w-5 shrink-0 text-oxido-600" />
-        <div>
-          <h1 className="text-2xl font-bold text-piedra-950">
-            No pudimos cargar esta sección
-          </h1>
-          <p className="mt-2 text-base text-oxido-800">
-            Volvé a cargar la página. Si el problema continúa, intentá más tarde o
-            contactá al responsable.
-          </p>
-          <Button className="mt-4" onClick={() => window.location.reload()}>
+    <div className="space-y-4">
+      <h1 className="text-3xl font-bold break-words text-piedra-950">
+        No pudimos cargar esta sección
+      </h1>
+      <Aviso
+        tono="error"
+        titulo="Hubo un problema al leer los datos"
+        accion={
+          <Button className="w-full sm:w-auto" onClick={() => window.location.reload()}>
             Volver a cargar
           </Button>
-        </div>
-      </div>
-    </Card>
+        }
+      >
+        Volvé a cargar la página. Si el problema continúa, intentá más tarde o contactá al
+        responsable.
+      </Aviso>
+    </div>
   );
 }

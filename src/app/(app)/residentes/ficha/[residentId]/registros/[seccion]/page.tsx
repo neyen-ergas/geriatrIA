@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ArrowLeft, CheckCircle2, Download, Edit, Plus } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
+import { Archive, ClipboardList, Download, Pencil, Plus } from "lucide-react";
+import {
+  Aviso,
+  Badge,
+  BotonEnlace,
+  Card,
+  EncabezadoPagina,
+  EstadoVacio,
+  clasesBoton,
+} from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { tienePermiso } from "@/lib/permisos";
@@ -46,116 +55,89 @@ export default async function RegistrosPage({
     ruta = rutaRegistros(residentId, seccion);
   const gestionar = tienePermiso(rol, "operational.write"),
     hoy = hoyEnArgentina();
+  const alta =
+    seccion === "pertenencias"
+      ? {
+          href: `/residentes/ficha/${residentId}#estadias`,
+          texto: "Elegir estadía para agregar",
+        }
+      : { href: `${ruta}/nuevo`, texto: `Agregar ${config.singular}` };
   const pagina = (numero: number) =>
     `${ruta}?estado=${archivados ? "archivados" : "actuales"}&pagina=${numero}`;
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={`/residentes/ficha/${residentId}`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver a la ficha
-        </Link>
-      </div>
+      <EncabezadoPagina
+        volver={{ href: `/residentes/ficha/${residentId}`, texto: "Volver a la ficha" }}
+        titulo={config.titulo}
+        bajada={
+          <>
+            <span className="block break-words font-semibold text-piedra-900">
+              {persona.residente.first_name} {persona.residente.last_name}
+            </span>
+            <span className="block">{config.descripcion}</span>
+          </>
+        }
+        acciones={
+          gestionar && (
+            <BotonEnlace href={alta.href}>
+              <Plus className="h-5 w-5" aria-hidden="true" />
+              {alta.texto}
+            </BotonEnlace>
+          )
+        }
+      />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-piedra-950">{config.titulo}</h1>
-          <p className="mt-1 text-base font-semibold text-piedra-700">
-            {persona.residente.first_name} {persona.residente.last_name}
-          </p>
-          <p className="mt-0.5 text-base text-piedra-500">{config.descripcion}</p>
-        </div>
+      {parametros.guardado === "1" && <Aviso tono="exito" titulo="Cambio guardado." />}
 
-        {gestionar && (
-          <Link
-            href={
-              seccion === "pertenencias"
-                ? `/residentes/ficha/${residentId}#estadias`
-                : `${ruta}/nuevo`
-            }
-            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-md bg-casona-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-casona-800"
-          >
-            <Plus className="h-4 w-4 text-casona-400" />
-            {seccion === "pertenencias"
-              ? "Elegir estadía para agregar"
-              : `Agregar ${config.singular}`}
-          </Link>
-        )}
-      </div>
-
-      {parametros.guardado === "1" && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-md border border-casona-200 bg-casona-50/80 p-4 text-sm font-semibold text-casona-800"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-casona-600" />
-          Cambio guardado.
-        </div>
-      )}
-
-      {/* Segmented Control de Estado */}
       <nav
         aria-label="Estado de los registros"
-        className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200/80 bg-white p-1.5 text-sm font-semibold text-piedra-700"
+        className="inline-flex gap-1 rounded-md border border-piedra-200 bg-white p-1 text-base font-semibold"
       >
         <Link
           href={ruta}
           aria-current={!archivados ? "page" : undefined}
-          className={`rounded-md px-4 py-2 transition-colors ${
-            !archivados
-              ? "bg-ocre-300 text-casona-950"
-              : "text-piedra-600 hover:bg-piedra-100/80 hover:text-piedra-900"
-          }`}
+          className={claseFiltro(!archivados)}
         >
           Vigentes
         </Link>
         <Link
           href={`${ruta}?estado=archivados`}
           aria-current={archivados ? "page" : undefined}
-          className={`rounded-md px-4 py-2 transition-colors ${
-            archivados
-              ? "bg-ocre-300 text-casona-950"
-              : "text-piedra-600 hover:bg-piedra-100/80 hover:text-piedra-900"
-          }`}
+          className={claseFiltro(archivados)}
         >
           Archivados
         </Link>
       </nav>
 
       {!listado.registros.length ? (
-        <Card className="p-10 text-center text-sm text-piedra-500">
-          {archivados
-            ? `No hay ${config.titulo.toLowerCase()} archivados para esta persona.`
-            : `Todavía no hay ${config.titulo.toLowerCase()} cargados para esta persona.`}
-          {gestionar && !archivados && (
-            <Link
-              href={
-                seccion === "pertenencias"
-                  ? `/residentes/ficha/${residentId}#estadias`
-                  : `${ruta}/nuevo`
-              }
-              className="mt-3 block font-bold text-casona-800 underline"
-            >
-              {seccion === "pertenencias"
-                ? "Elegir estadía para agregar"
-                : `Agregar ${config.singular}`}
-            </Link>
-          )}
-        </Card>
+        <EstadoVacio
+          icono={archivados ? Archive : ClipboardList}
+          titulo={
+            archivados
+              ? `No hay ${config.titulo.toLowerCase()} archivados para esta persona.`
+              : `Todavía no hay ${config.titulo.toLowerCase()} cargados para esta persona.`
+          }
+          accion={
+            gestionar &&
+            !archivados && (
+              <BotonEnlace href={alta.href} variant="outline">
+                <Plus className="h-5 w-5" aria-hidden="true" />
+                {alta.texto}
+              </BotonEnlace>
+            )
+          }
+        />
       ) : (
         <ul className="space-y-4">
           {listado.registros.map(registro => (
             <li key={registro.id}>
-              <Card className="p-5 transition-colors">
-                <div className="mb-4 flex items-center justify-between">
-                  <Badge className="border-piedra-200/90 bg-piedra-50 text-piedra-700 font-bold">
+              <Card className="p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <Badge className="border-piedra-300 bg-piedra-50 text-piedra-800">
                     {estadoRegistro(registro, hoy)}
                   </Badge>
                   {registro.updated_at && (
-                    <span className="text-sm font-medium text-piedra-500">
+                    <span className="text-base text-piedra-600 tabular-nums">
                       Actualizado:{" "}
                       {new Date(registro.updated_at).toLocaleDateString("es-AR", {
                         timeZone: "America/Argentina/Buenos_Aires",
@@ -167,41 +149,47 @@ export default async function RegistrosPage({
                 <DetalleRegistro seccion={seccion} registro={registro} />
 
                 {registro.archived_at && (
-                  <div className="mt-4 rounded-md border border-ocre-200/80 bg-ocre-50/60 p-3 text-sm text-ocre-900">
+                  <p className="mt-4 rounded-md border border-piedra-200 bg-piedra-50 p-3 text-base text-piedra-800">
                     <span className="font-bold">Motivo del archivo:</span>{" "}
                     {registro.archived_reason}
-                  </div>
+                  </p>
                 )}
 
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-piedra-100 pt-3 text-sm font-semibold">
-                  {seccion === "documentos" && (
-                    <Link
-                      href={`${ruta}/${registro.id}/archivo`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200 bg-white px-3 py-1.5 text-piedra-700 hover:bg-piedra-50 hover:text-piedra-900"
-                    >
-                      <Download className="h-3.5 w-3.5 text-casona-600" />
-                      Descargar archivo
-                    </Link>
-                  )}
-                  {gestionar && !registro.archived_at && (
-                    <>
+                {(seccion === "documentos" || (gestionar && !registro.archived_at)) && (
+                  <div className="mt-5 flex flex-col gap-2 border-t border-piedra-200 pt-4 sm:flex-row sm:flex-wrap">
+                    {seccion === "documentos" && (
                       <Link
-                        href={`${ruta}/${registro.id}/editar`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-piedra-200 bg-white px-3 py-1.5 text-piedra-700 hover:bg-piedra-50 hover:text-piedra-900"
+                        href={`${ruta}/${registro.id}/archivo`}
+                        className={clasesBoton("outline")}
                       >
-                        <Edit className="h-3.5 w-3.5 text-piedra-500" />
-                        Editar
+                        <Download className="h-5 w-5" aria-hidden="true" />
+                        Descargar archivo
                       </Link>
-                      <Link
-                        href={`${ruta}/${registro.id}/archivar`}
-                        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-oxido-600 hover:bg-oxido-50 hover:text-oxido-800 transition-colors"
-                      >
-                        <Archive className="h-3.5 w-3.5" />
-                        Archivar con motivo
-                      </Link>
-                    </>
-                  )}
-                </div>
+                    )}
+                    {gestionar && !registro.archived_at && (
+                      <>
+                        <Link
+                          href={`${ruta}/${registro.id}/editar`}
+                          className={clasesBoton("outline")}
+                        >
+                          <Pencil className="h-5 w-5" aria-hidden="true" />
+                          Editar
+                        </Link>
+                        <Link
+                          href={`${ruta}/${registro.id}/archivar`}
+                          className={clasesBoton(
+                            "ghost",
+                            "md",
+                            "text-oxido-800 hover:bg-oxido-50 hover:text-oxido-900 focus-visible:ring-oxido-700",
+                          )}
+                        >
+                          <Archive className="h-5 w-5" aria-hidden="true" />
+                          Archivar con motivo
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
               </Card>
             </li>
           ))}
@@ -216,5 +204,15 @@ export default async function RegistrosPage({
         siguiente={pagina(listado.pagina + 1)}
       />
     </div>
+  );
+}
+
+/** Filtro segmentado: el activo va en ocre, como todo "estás acá". */
+function claseFiltro(activo: boolean): string {
+  return cn(
+    "inline-flex min-h-11 items-center rounded-md px-5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700",
+    activo
+      ? "bg-ocre-300 text-casona-950"
+      : "text-piedra-700 hover:bg-piedra-100 hover:text-piedra-950",
   );
 }

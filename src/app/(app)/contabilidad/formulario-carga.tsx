@@ -1,9 +1,17 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
-import Link from "next/link";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState, useState } from "react";
-import { Button, Card, Input, Label, Textarea, Select } from "@/components/ui";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Card,
+  Input,
+  Label,
+  Textarea,
+  Select,
+} from "@/components/ui";
 import { FechaLegible } from "@/components/fecha-legible";
 import { MAX_COMPROBANTE_BYTES, TIPOS_COMPROBANTE } from "@/lib/comprobantes";
 import {
@@ -37,31 +45,45 @@ export function FormularioCarga({
   const [periodo, setPeriodo] = useState(valoresIniciales.periodo ?? "");
   const [vencimiento, setVencimiento] = useState(valoresIniciales.vencimiento ?? "");
   const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
-  const atributos = (campo: string) => ({
-    id: campo,
-    name: campo,
-    "aria-invalid": Boolean(estado.errores[campo]),
-    "aria-describedby": estado.errores[campo] ? `${campo}-error` : undefined,
-  });
+  const atributos = (campo: string, ...ayudas: (string | false | null)[]) => {
+    const descripciones = [
+      ...ayudas,
+      estado.errores[campo] ? `${campo}-error` : null,
+    ].filter(Boolean);
+    return {
+      id: campo,
+      name: campo,
+      "aria-invalid": Boolean(estado.errores[campo]),
+      "aria-describedby": descripciones.length > 0 ? descripciones.join(" ") : undefined,
+    };
+  };
   const errorCampo = (campo: string) =>
     estado.errores[campo] && (
-      <p id={`${campo}-error`} className="mt-1 text-sm text-oxido-700">
+      <p id={`${campo}-error`} className="mt-1.5 text-base font-semibold text-oxido-700">
         {estado.errores[campo]}
       </p>
     );
   return (
-    <form action={action} className="mt-6 max-w-2xl space-y-4" noValidate>
+    <form action={action} className="max-w-2xl space-y-4" noValidate>
       {estado.mensaje && (
-        <p role="alert" className="rounded-md bg-oxido-50 p-4 text-base text-oxido-700">
-          {estado.mensaje}
-          <BotonRecargar mensaje={estado.mensaje} />
-        </p>
+        <Aviso
+          tono="error"
+          titulo={estado.mensaje}
+          accion={
+            pideRecargar(estado.mensaje) ? (
+              <BotonRecargar mensaje={estado.mensaje} />
+            ) : undefined
+          }
+        />
       )}
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <fieldset disabled={pendiente || estado.bloqueado} className="space-y-5">
           <legend className="sr-only">
             {modo === "cuota" ? "Datos de la cuota" : "Datos del pago"}
           </legend>
+          <p className="text-base text-piedra-700">
+            Los campos marcados con * son obligatorios.
+          </p>
           {modo === "cuota" ? (
             <>
               <div>
@@ -112,12 +134,14 @@ export function FormularioCarga({
           <div>
             <Label htmlFor="importe">Importe ({moneda}) *</Label>
             <Input
-              {...atributos("importe")}
+              {...atributos("importe", "importe-ayuda")}
               inputMode="decimal"
+              autoComplete="off"
               required
               defaultValue={estado.valores.importe}
+              className="text-lg font-semibold tabular-nums"
             />
-            <p className="mt-1 text-base text-piedra-500">
+            <p id="importe-ayuda" className="mt-1.5 text-base text-piedra-600">
               {modo === "cuota"
                 ? "Confirmá o ajustá el importe sugerido. "
                 : "Podés registrar un pago total o parcial. "}
@@ -154,8 +178,13 @@ export function FormularioCarga({
               <div>
                 <Label htmlFor="comprobante">Comprobante (opcional)</Label>
                 <Input
-                  {...atributos("comprobante")}
+                  {...atributos(
+                    "comprobante",
+                    "comprobante-ayuda",
+                    errorArchivo && "comprobante-archivo-error",
+                  )}
                   type="file"
+                  className="py-1.5 file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-sm file:border file:border-piedra-300 file:bg-piedra-100 file:px-3 file:text-base file:font-semibold file:text-piedra-900 hover:file:bg-piedra-200"
                   accept={TIPOS_COMPROBANTE}
                   onChange={evento => {
                     const archivo = evento.target.files?.[0];
@@ -166,12 +195,16 @@ export function FormularioCarga({
                     );
                   }}
                 />
-                <p className="mt-1 text-base text-piedra-500">
+                <p id="comprobante-ayuda" className="mt-1.5 text-base text-piedra-600">
                   JPG, PNG o PDF, hasta 3 MB. Se guarda de forma privada. Si el envío
                   falla, seleccioná el archivo nuevamente.
                 </p>
                 {errorArchivo && (
-                  <p role="alert" className="mt-1 text-base text-oxido-700">
+                  <p
+                    id="comprobante-archivo-error"
+                    role="alert"
+                    className="mt-1.5 text-base font-semibold text-oxido-700"
+                  >
                     {errorArchivo}
                   </p>
                 )}
@@ -187,21 +220,24 @@ export function FormularioCarga({
             <Textarea {...atributos("notas")} defaultValue={estado.valores.notas} />
             {errorCampo("notas")}
           </div>
-          <Button type="submit" disabled={Boolean(errorArchivo)}>
-            {pendiente
-              ? "Guardando…"
-              : modo === "cuota"
-                ? "Crear cuota"
-                : "Registrar pago"}
-          </Button>
+          <div className="flex flex-col gap-2 border-t border-piedra-200 pt-5 sm:flex-row sm:items-center">
+            <Button
+              type="submit"
+              disabled={Boolean(errorArchivo)}
+              className="w-full sm:w-auto"
+            >
+              {pendiente
+                ? "Guardando…"
+                : modo === "cuota"
+                  ? "Crear cuota"
+                  : "Registrar pago"}
+            </Button>
+            <BotonEnlace href={volver} variant="outline" className="w-full sm:w-auto">
+              Cancelar
+            </BotonEnlace>
+          </div>
         </fieldset>
       </Card>
-      <Link
-        href={volver}
-        className="inline-block py-2 text-sm font-medium text-cobalto-700 hover:underline"
-      >
-        Volver a la cuenta
-      </Link>
     </form>
   );
 }

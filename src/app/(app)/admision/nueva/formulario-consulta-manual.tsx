@@ -1,8 +1,16 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
-import Link from "next/link";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState, useState } from "react";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Input,
+  Label,
+  Select,
+  Textarea,
+} from "@/components/ui";
 import { crearConsultaManual, type ResultadoConsultaManual } from "./actions";
 
 const inicial: ResultadoConsultaManual = {
@@ -10,8 +18,15 @@ const inicial: ResultadoConsultaManual = {
   duplicadoId: null,
   telefonoDuplicado: null,
 };
-const campo =
-  "mt-1 block w-full rounded-md border border-piedra-300 bg-white px-3 py-2.5 text-base text-piedra-900 focus:border-casona-600 focus:outline-none focus:ring-2 focus:ring-casona-100";
+
+function Obligatorio() {
+  return (
+    <span aria-hidden="true" className="text-piedra-700">
+      {" "}
+      *
+    </span>
+  );
+}
 
 export function FormularioConsultaManual(): React.ReactElement {
   const [estado, enviar, pendiente] = useActionState(crearConsultaManual, inicial);
@@ -30,36 +45,35 @@ export function FormularioConsultaManual(): React.ReactElement {
       className="space-y-5 rounded-md border border-piedra-200 bg-white p-5 sm:p-7"
     >
       {estado.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 p-3 text-base text-oxido-800"
-        >
-          {estado.error}
-          <BotonRecargar mensaje={estado.error} />
-        </p>
+        <Aviso tono="error" titulo={estado.error}>
+          {pideRecargar(estado.error) && <BotonRecargar mensaje={estado.error} />}
+        </Aviso>
       )}
       {duplicadoVigente && (
-        <div
-          role="alert"
-          className="rounded-md border border-ocre-300 bg-ocre-50 p-4 text-base text-ocre-950"
+        <Aviso
+          tono="pendiente"
+          titulo="Ya hay una consulta abierta con este teléfono."
+          accion={
+            <BotonEnlace
+              href={`/admision/${estado.duplicadoId}`}
+              className="w-full sm:w-auto"
+            >
+              Abrir la consulta existente
+            </BotonEnlace>
+          }
         >
-          <p className="font-bold">Ya hay una consulta abierta con este teléfono.</p>
-          <p className="mt-1">
-            Revisala antes de crear otra, para no dividir la historia de la familia.
-          </p>
-          <Link
-            href={`/admision/${estado.duplicadoId}`}
-            className="mt-2 inline-block font-bold underline"
-          >
-            Abrir la consulta existente
-          </Link>
-        </div>
+          Revisala antes de crear otra, para no dividir la historia de la familia.
+        </Aviso>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-piedra-800">
-          Nombre de quien consulta <span aria-hidden="true">*</span>
-          <input
+        <div>
+          <Label htmlFor="consulta-nombre">
+            Nombre de quien consulta
+            <Obligatorio />
+          </Label>
+          <Input
+            id="consulta-nombre"
             name="nombre"
             value={nombre}
             onChange={evento => setNombre(evento.target.value)}
@@ -67,12 +81,15 @@ export function FormularioConsultaManual(): React.ReactElement {
             maxLength={80}
             autoComplete="name"
             placeholder="Ej.: Ana Pérez"
-            className={campo}
           />
-        </label>
-        <label className="text-sm font-semibold text-piedra-800">
-          Teléfono de contacto <span aria-hidden="true">*</span>
-          <input
+        </div>
+        <div>
+          <Label htmlFor="consulta-telefono">
+            Teléfono de contacto
+            <Obligatorio />
+          </Label>
+          <Input
+            id="consulta-telefono"
             name="telefono"
             type="tel"
             value={telefono}
@@ -81,14 +98,19 @@ export function FormularioConsultaManual(): React.ReactElement {
             maxLength={30}
             autoComplete="tel"
             placeholder="Ej.: 11 5555 1234"
-            className={campo}
+            aria-invalid={duplicadoVigente ? true : undefined}
+            className="tabular-nums"
           />
-        </label>
+        </div>
       </div>
 
-      <label className="block text-sm font-semibold text-piedra-800">
-        ¿Qué necesita la familia? <span aria-hidden="true">*</span>
-        <textarea
+      <div>
+        <Label htmlFor="consulta-motivo">
+          ¿Qué necesita la familia?
+          <Obligatorio />
+        </Label>
+        <Textarea
+          id="consulta-motivo"
           name="motivo"
           value={motivo}
           onChange={evento => setMotivo(evento.target.value)}
@@ -96,80 +118,73 @@ export function FormularioConsultaManual(): React.ReactElement {
           maxLength={1000}
           rows={3}
           placeholder="Una frase alcanza; se puede ampliar después."
-          className={campo}
         />
-      </label>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-piedra-800">
-          Llegó por
-          <select
+        <div>
+          <Label htmlFor="consulta-origen">Llegó por</Label>
+          <Select
+            id="consulta-origen"
             name="origen"
             value={origen}
             onChange={evento => setOrigen(evento.target.value)}
-            className={campo}
           >
             <option value="telefono">Llamada telefónica</option>
             <option value="presencial">Visita presencial</option>
-          </select>
-        </label>
-        <label className="text-sm font-semibold text-piedra-800">
-          Mejor momento para llamar
-          <select
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="consulta-momento">Mejor momento para llamar</Label>
+          <Select
+            id="consulta-momento"
             name="momento"
             value={momento}
             onChange={evento => setMomento(evento.target.value)}
-            className={campo}
           >
             <option value="indistinto">Cualquier momento</option>
             <option value="manana">Mañana</option>
             <option value="tarde">Tarde</option>
-          </select>
-        </label>
+          </Select>
+        </div>
       </div>
 
-      <label className="block text-sm font-semibold text-piedra-800">
-        Próximo paso
-        <select
+      <div>
+        <Label htmlFor="consulta-proximo-paso">Próximo paso</Label>
+        <Select
+          id="consulta-proximo-paso"
           name="proximo_paso"
           value={proximoPaso}
           onChange={evento => setProximoPaso(evento.target.value)}
-          className={campo}
         >
           <option value="llamar">Llamar a la familia</option>
           <option value="visita">Agendar visita</option>
-        </select>
-      </label>
-      <p className="text-sm text-piedra-500">
+        </Select>
+      </div>
+      <p className="text-base text-piedra-600">
         * Campos obligatorios. La consulta quedará en Admisión como nueva.
       </p>
 
-      <div className="flex flex-wrap gap-3 border-t border-piedra-100 pt-4">
+      <div className="flex flex-col gap-3 border-t border-piedra-200 pt-4 sm:flex-row sm:flex-wrap">
         {duplicadoVigente ? (
-          <button
+          <Button
             type="submit"
             name="permitir_duplicado"
             value="si"
+            variant="outline"
             disabled={pendiente}
-            className="rounded-md bg-ocre-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="w-full sm:w-auto"
           >
             {pendiente ? "Guardando…" : "Es otra familia: crear igual"}
-          </button>
+          </Button>
         ) : (
-          <button
-            type="submit"
-            disabled={pendiente}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-casona-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
-          >
+          <Button type="submit" disabled={pendiente} className="w-full sm:w-auto">
             {pendiente ? "Guardando…" : "Registrar consulta"}
-          </button>
+          </Button>
         )}
-        <Link
-          href="/admision"
-          className="rounded-md border border-piedra-300 px-4 py-2.5 text-sm font-semibold text-piedra-700"
-        >
+        <BotonEnlace href="/admision" variant="ghost" className="w-full sm:w-auto">
           Cancelar
-        </Link>
+        </BotonEnlace>
       </div>
     </form>
   );

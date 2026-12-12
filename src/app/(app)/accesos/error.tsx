@@ -1,19 +1,22 @@
 "use client";
 
-import { Button, Card } from "@/components/ui";
+import { Aviso, Button } from "@/components/ui";
 
 export default function ErrorAccesos({ reset }: { reset: () => void }) {
   return (
-    <Card className="p-6">
-      <h1 className="text-2xl font-bold text-piedra-950">
-        No se pudieron cargar los accesos
-      </h1>
-      <p className="my-4 text-piedra-600">
+    <div className="space-y-4">
+      <h1 className="text-3xl font-bold break-words text-piedra-950">Accesos</h1>
+      <Aviso
+        tono="error"
+        titulo="No se pudieron cargar los accesos"
+        accion={
+          <Button type="button" className="w-full sm:w-auto" onClick={reset}>
+            Reintentar
+          </Button>
+        }
+      >
         Intentá nuevamente. Si el problema continúa, revisá tu conexión y tus permisos.
-      </p>
-      <Button type="button" onClick={reset}>
-        Reintentar
-      </Button>
-    </Card>
+      </Aviso>
+    </div>
   );
 }

@@ -1,8 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, Search } from "lucide-react";
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Calendar, Clock, Search, Users } from "lucide-react";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Card,
+  CLASES_ENLACE,
+  EncabezadoPagina,
+  EnlaceVolver,
+  EstadoVacio,
+  Input,
+} from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { FRANJAS, esFranja, formatearDia } from "@/lib/admision";
@@ -31,23 +42,21 @@ export default async function ReservarPage({
   const semana = semanaAgenda(fecha, hoyEnArgentina());
   if (!semana.dias.includes(fecha)) notFound();
   const volver = (
-    <Link
-      href={enlaceAgenda(semana.inicio)}
-      className="inline-flex items-center gap-1.5 text-sm font-semibold text-piedra-500 transition-colors hover:text-piedra-900"
-    >
-      <ArrowLeft className="h-3.5 w-3.5" />
-      Volver a la agenda
-    </Link>
+    <EnlaceVolver href={enlaceAgenda(semana.inicio)}>Volver a la agenda</EnlaceVolver>
   );
   if (fecha < hoyEnArgentina())
     return (
       <div className="mx-auto max-w-4xl space-y-4">
         {volver}
-        <Card className="border-ocre-200/80 bg-ocre-50/50 p-6">
-          <p className="text-sm font-semibold text-ocre-900">
-            Ese día ya pasó. Elegí otro turno.
-          </p>
-        </Card>
+        <Aviso
+          tono="pendiente"
+          titulo="Ese día ya pasó. Elegí otro turno."
+          accion={
+            <BotonEnlace href={enlaceAgenda(semana.inicio)} variant="outline">
+              Elegir otro turno en la agenda
+            </BotonEnlace>
+          }
+        />
       </div>
     );
   const ocupada = (await listarVisitasSemana(semana.inicio)).find(
@@ -57,17 +66,23 @@ export default async function ReservarPage({
     return (
       <div className="mx-auto max-w-4xl space-y-4">
         {volver}
-        <Card className="border-oxido-200/80 bg-oxido-50/50 p-6">
-          <p className="text-sm font-semibold text-oxido-900">
-            El turno ya está ocupado.
-          </p>
-          <Link
-            href={`/admision/${ocupada.id}?semana=${semana.inicio}`}
-            className="mt-3 inline-flex items-center text-sm font-semibold text-oxido-700 hover:text-oxido-900 hover:underline"
-          >
-            Ver la consulta agendada →
-          </Link>
-        </Card>
+        <Aviso
+          tono="pendiente"
+          titulo="El turno ya está ocupado."
+          accion={
+            <>
+              <BotonEnlace
+                href={`/admision/${ocupada.id}?semana=${semana.inicio}`}
+                variant="outline"
+              >
+                Ver la consulta agendada
+              </BotonEnlace>
+              <BotonEnlace href={enlaceAgenda(semana.inicio)} variant="ghost">
+                Elegir otro turno
+              </BotonEnlace>
+            </>
+          }
+        />
       </div>
     );
   const busqueda = busquedaConsultas(buscar);
@@ -81,94 +96,127 @@ export default async function ReservarPage({
     <div className="mx-auto max-w-4xl space-y-6">
       <div>{volver}</div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-casona-200 bg-casona-50 px-2.5 py-0.5 text-sm font-bold text-casona-800">
-              <Calendar className="h-3 w-3" />
-              {formatearDia(fecha)}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-piedra-200 bg-piedra-100 px-2.5 py-0.5 text-sm font-bold text-piedra-700">
-              <Clock className="h-3 w-3" />
-              {FRANJAS[franja]}
-            </span>
-          </div>
-          <h1 className="mt-2 text-3xl font-bold text-piedra-950">Reservar visita</h1>
-          <p className="mt-1 text-base text-piedra-700">
-            Elegí la familia con la que acordaste la visita. Se muestran consultas nuevas
-            o contactadas que todavía no tienen turno.
-          </p>
-        </div>
+      <EncabezadoPagina
+        titulo="Reservar visita"
+        bajada="Elegí la familia con la que acordaste la visita. Se muestran consultas nuevas o contactadas que todavía no tienen turno."
+      />
+
+      <div
+        role="group"
+        aria-label="Turno elegido"
+        className="flex flex-wrap items-center gap-2"
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-sm border border-casona-200 bg-casona-50 px-2 py-1 text-base font-semibold text-casona-900">
+          <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {formatearDia(fecha)}
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-sm border border-piedra-300 bg-piedra-100 px-2 py-1 text-base font-semibold text-piedra-800">
+          <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {FRANJAS[franja]}
+        </span>
       </div>
 
       <Card className="p-4">
         <form
           action="/admision/agenda/reservar"
-          className="flex flex-wrap items-center gap-3"
+          role="search"
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
         >
           <input type="hidden" name="fecha" value={fecha} />
           <input type="hidden" name="franja" value={franja} />
-          <div className="relative flex-1 min-w-[240px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-piedra-500" />
-            <Input
-              key={busqueda}
-              name="buscar"
-              maxLength={80}
-              defaultValue={busqueda}
-              placeholder="Buscar por nombre o teléfono..."
-              className="pl-9"
-            />
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="reservar-buscar"
+              className="mb-1.5 block text-base font-semibold text-piedra-800"
+            >
+              Buscar familia por nombre o teléfono
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-piedra-500"
+                aria-hidden="true"
+              />
+              <Input
+                id="reservar-buscar"
+                key={busqueda}
+                name="buscar"
+                type="search"
+                maxLength={80}
+                defaultValue={busqueda}
+                className="pl-10"
+              />
+            </div>
           </div>
-          <Button type="submit" size="sm" className="h-10 px-5">
+          <Button type="submit" variant="outline" className="w-full sm:w-auto">
             Buscar
           </Button>
         </form>
       </Card>
 
       {consultas.length === 0 && (
-        <Card className="p-8 text-center text-sm text-piedra-500">
-          No hay familias disponibles con esta búsqueda.{" "}
-          <Link
-            href="/admision"
-            className="font-semibold text-casona-700 hover:text-casona-900 hover:underline"
-          >
-            Revisar Admisión
-          </Link>
-        </Card>
+        <EstadoVacio
+          icono={Users}
+          titulo="No hay familias disponibles con esta búsqueda."
+          accion={
+            <>
+              {busqueda && (
+                <BotonEnlace
+                  href={`/admision/agenda/reservar?${new URLSearchParams({ fecha, franja })}`}
+                  variant="outline"
+                >
+                  Limpiar búsqueda
+                </BotonEnlace>
+              )}
+              <BotonEnlace href="/admision" variant="outline">
+                Revisar Admisión
+              </BotonEnlace>
+            </>
+          }
+        >
+          Solo aparecen consultas nuevas o contactadas que todavía no tienen turno.
+        </EstadoVacio>
       )}
 
-      <div className="space-y-3">
-        {consultas.map(consulta => (
-          <Card
-            key={`${consulta.id}-${consulta.actualizado_en}`}
-            className="flex flex-wrap items-center justify-between gap-4 p-5 transition-colors"
-          >
-            <div>
-              <h2 className="text-base font-bold text-piedra-900">{consulta.nombre}</h2>
-              <p className="mt-0.5 text-sm font-semibold text-piedra-500">
-                {consulta.telefono}
-              </p>
-              <p className="mt-1 text-base text-piedra-600">
-                Consulta del{" "}
-                {new Intl.DateTimeFormat("es-AR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  timeZone: "America/Argentina/Buenos_Aires",
-                }).format(new Date(consulta.creado_en))}
-                {consulta.mensaje ? ` · ${consulta.mensaje.slice(0, 90)}` : ""}
-              </p>
-              <Link
-                href={`/admision/${consulta.id}`}
-                className="mt-2 inline-block text-sm font-semibold text-casona-800 underline"
-              >
-                Ver consulta antes de reservar
-              </Link>
-            </div>
-            <FormularioReserva consulta={consulta} fecha={fecha} franja={franja} />
-          </Card>
-        ))}
-      </div>
+      {consultas.length > 0 && (
+        <ul className="space-y-3">
+          {consultas.map(consulta => (
+            <li key={`${consulta.id}-${consulta.actualizado_en}`}>
+              <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h2 className="break-words text-lg font-bold text-piedra-950">
+                    {consulta.nombre}
+                  </h2>
+                  <p className="mt-0.5 text-base font-semibold tabular-nums text-piedra-700">
+                    {consulta.telefono}
+                  </p>
+                  <p className="mt-1 break-words text-base text-piedra-600">
+                    Consulta del{" "}
+                    <span className="tabular-nums">
+                      {new Intl.DateTimeFormat("es-AR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        timeZone: "America/Argentina/Buenos_Aires",
+                      }).format(new Date(consulta.creado_en))}
+                    </span>
+                    {consulta.mensaje ? ` · ${consulta.mensaje.slice(0, 90)}` : ""}
+                  </p>
+                  <Link
+                    href={`/admision/${consulta.id}`}
+                    className={cn(
+                      CLASES_ENLACE,
+                      "mt-1 inline-flex min-h-11 items-center",
+                    )}
+                  >
+                    Ver consulta antes de reservar
+                  </Link>
+                </div>
+                <FormularioReserva consulta={consulta} fecha={fecha} franja={franja} />
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <PaginacionListado
         pagina={pagina}

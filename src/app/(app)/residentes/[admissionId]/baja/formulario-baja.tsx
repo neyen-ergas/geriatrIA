@@ -1,10 +1,17 @@
 "use client";
 
-import { BotonRecargar } from "@/components/boton-recargar";
-import Link from "next/link";
+import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
 import { LoaderCircle, LogOut } from "lucide-react";
-import { Button, Card, Input, Label, Textarea } from "@/components/ui";
+import {
+  Aviso,
+  BotonEnlace,
+  Button,
+  Card,
+  Input,
+  Label,
+  Textarea,
+} from "@/components/ui";
 import type { EstadoBajaResidente } from "@/lib/baja-residente";
 
 type AccionBaja = (
@@ -16,7 +23,7 @@ function ErrorCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   if (!mensaje) return null;
 
   return (
-    <p id={id} className="mt-1.5 text-sm text-oxido-600">
+    <p id={id} className="mt-1.5 text-base text-oxido-700">
       {mensaje}
     </p>
   );
@@ -38,16 +45,20 @@ export function FormularioBaja({
   return (
     <form action={action} className="mt-6 space-y-6" noValidate>
       {estado.mensaje && (
-        <div
-          role="alert"
-          className="rounded-md border border-oxido-200 bg-oxido-50 px-4 py-3 text-base text-oxido-700"
+        <Aviso
+          tono="error"
+          titulo="No se pudo registrar la baja"
+          accion={
+            pideRecargar(estado.mensaje) ? (
+              <BotonRecargar mensaje={estado.mensaje} />
+            ) : undefined
+          }
         >
           {estado.mensaje}
-          <BotonRecargar mensaje={estado.mensaje} />
-        </div>
+        </Aviso>
       )}
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <Label htmlFor="discharged_at">Fecha de baja *</Label>
@@ -61,11 +72,6 @@ export function FormularioBaja({
               aria-invalid={Boolean(estado.errores.discharged_at)}
               aria-describedby={
                 estado.errores.discharged_at ? "discharged_at-error" : undefined
-              }
-              className={
-                estado.errores.discharged_at
-                  ? "border-oxido-300 focus:border-oxido-500 focus:ring-oxido-100"
-                  : undefined
               }
             />
             <ErrorCampo id="discharged_at-error" mensaje={estado.errores.discharged_at} />
@@ -84,11 +90,6 @@ export function FormularioBaja({
               aria-describedby={
                 estado.errores.discharge_reason ? "discharge_reason-error" : undefined
               }
-              className={
-                estado.errores.discharge_reason
-                  ? "border-oxido-300 focus:border-oxido-500 focus:ring-oxido-100"
-                  : undefined
-              }
             />
             <ErrorCampo
               id="discharge_reason-error"
@@ -99,17 +100,14 @@ export function FormularioBaja({
       </Card>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link
-          href="/residentes"
-          className="inline-flex h-12 items-center justify-center rounded-md border border-piedra-300 bg-white px-6 text-base font-medium text-piedra-700 transition-colors hover:bg-piedra-50"
-        >
+        <BotonEnlace href="/residentes" variant="outline" size="lg">
           Cancelar
-        </Link>
+        </BotonEnlace>
         <Button type="submit" size="lg" variant="danger" disabled={pendiente}>
           {pendiente ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" />
+            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
           ) : (
-            <LogOut className="h-5 w-5" />
+            <LogOut className="h-5 w-5" aria-hidden="true" />
           )}
           {pendiente ? "Registrando…" : "Confirmar baja"}
         </Button>
