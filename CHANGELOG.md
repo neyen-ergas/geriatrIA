@@ -6,6 +6,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Seguridad
+
+- `/restablecer` ya no cambia la contraseña de una sesión abierta con contraseña:
+  esa sesión va a Mi cuenta, que pide la actual. Sigue igual para quien llega
+  desde un enlace de recuperación o una invitación. No requiere migración.
+- Encabezados de seguridad en todas las respuestas: CSP, `frame-ancestors 'none'`,
+  `X-Frame-Options`, `nosniff`, `Referrer-Policy` y `Permissions-Policy`. Ver
+  `docs/seguridad.md`.
+- Las funciones de trigger dejan de poder llamarse por la API (`/rpc/...`). Requiere
+  la migración `20261212000000_revoke_trigger_functions`.
+- Next.js 15.5.29, que corrige tres avisos de seguridad de 15.5.28.
+
 ### Cambiado
 
 - Revisión visual de todas las pantallas, pensada para el personal mayor y el

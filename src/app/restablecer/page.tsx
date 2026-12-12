@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PantallaAcceso } from "@/components/pantalla-acceso";
+import { sesionPermiteRestablecer } from "@/lib/sesion-restablecer";
 import { createClient } from "@/lib/supabase/server";
 import { FormularioContrasena } from "./formulario";
 
@@ -24,6 +25,9 @@ export default async function RestablecerPage({
     error,
   } = await supabase.auth.getUser();
   if (error || !user) redirect("/recuperar?error=sesion");
+  // Una sesión abierta con contraseña cambia la clave en Mi cuenta, que pide la actual.
+  const { data } = await supabase.auth.getClaims();
+  if (!sesionPermiteRestablecer(data?.claims)) redirect("/cuenta");
   return (
     <PantallaAcceso
       titulo={bienvenida ? "Te damos la bienvenida" : "Elegí una contraseña nueva"}

@@ -42,6 +42,14 @@ async function esperarLogin() {
 try {
   const login = await esperarLogin();
   assert.equal(login.status, 200, "El login debe responder sin sesión");
+  const politica = login.headers.get("content-security-policy") ?? "";
+  assert.match(politica, /frame-ancestors 'none'/, "La app no debe poder embeberse");
+  assert.match(politica, /object-src 'none'/);
+  assert.match(politica, /connect-src 'self' https:\/\/example\.supabase\.co /);
+  assert.doesNotMatch(politica, /unsafe-eval/, "Producción no habilita eval");
+  assert.equal(login.headers.get("x-frame-options"), "DENY");
+  assert.equal(login.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(login.headers.get("x-powered-by"), null);
   const contenido = await login.text();
   assert.match(contenido, /name="email"/);
   assert.match(contenido, /name="password"/);
