@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requerirSesion } from "@/lib/auth";
-import { mensajeInvitacion, validarInvitacion } from "@/lib/invitacion-cuenta";
+import {
+  mensajeInvitacion,
+  rutaInvitacion,
+  validarInvitacion,
+} from "@/lib/invitacion-cuenta";
 import { esRol } from "@/lib/permisos";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,10 +50,15 @@ export async function guardarAcceso(
   return { error: null, ok: true };
 }
 
-export type ResultadoInvitacion = { error: string | null; enviadaA: string | null };
+export type ResultadoInvitacion = {
+  error: string | null;
+  enviadaA: string | null;
+  enlace: string | null;
+};
 
 /**
- * Invita a una persona por correo. La cuenta se crea en la Edge Function
+ * Crea la invitación y devuelve la ruta del enlace para compartir. No manda
+ * correo: así funciona aunque la instalación no tenga SMTP propio. La cuenta se crea en la Edge Function
  * `invitar-cuenta`, que es la única pieza con la clave de servicio: el CRM sigue
  * sin usarla. La función vuelve a comprobar que quien invita sea Administrador.
  */
@@ -59,20 +68,30 @@ export async function invitarCuenta(
 ): Promise<ResultadoInvitacion> {
   await requerirSesion("administration");
   const validacion = validarInvitacion(datos);
-  if (!validacion.ok) return { error: validacion.error, enviadaA: null };
+  if (!validacion.ok) return { error: validacion.error, enviadaA: null, enlace: null };
   const cliente = await createClient();
   const { data, error } = await cliente.functions.invoke("invitar-cuenta", {
     body: validacion.valores,
   });
   if (error) {
-    return { error: mensajeInvitacion(await codigoDeError(error)), enviadaA: null };
+    return {
+      error: mensajeInvitacion(await codigoDeError(error)),
+      enviadaA: null,
+      enlace: null,
+    };
   }
-  const codigo = (data as { codigo?: unknown } | null)?.codigo;
+  const respuesta = data as { codigo?: unknown; tokenHash?: unknown } | null;
+  const enlace = rutaInvitacion(respuesta?.tokenHash);
   revalidatePath("/accesos");
-  if (codigo === "perfil_pendiente") {
-    return { error: mensajeInvitacion(codigo), enviadaA: null };
-  }
-  return { error: null, enviadaA: validacion.valores.correo };
+  if (!enlace) return { error: mensajeInvitacion("fallo"), enviadaA: null, enlace: null };
+  return {
+    error:
+      respuesta?.codigo === "perfil_pendiente"
+        ? mensajeInvitacion("perfil_pendiente")
+        : null,
+    enviadaA: validacion.valores.correo,
+    enlace,
+  };
 }
 
 async function codigoDeError(error: unknown): Promise<unknown> {
