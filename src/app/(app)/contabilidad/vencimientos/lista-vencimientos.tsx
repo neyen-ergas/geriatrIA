@@ -1,14 +1,20 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, DollarSign, FileText } from "lucide-react";
+import { ArrowRight, CalendarCheck, FileText, TriangleAlert, Wallet } from "lucide-react";
 import { SoloGestion } from "@/components/permisos";
-import { Badge, Card } from "@/components/ui";
+import { Badge, BotonEnlace, Card, CLASES_ENLACE, EstadoVacio } from "@/components/ui";
 import {
   COLORES_CUOTA,
   ETIQUETAS_CUOTA,
   formatearFechaPago,
   formatearImporte,
 } from "@/lib/pagos";
+import { cn } from "@/lib/utils";
 import type { Vencimiento } from "@/lib/vencimientos-datos";
+
+const CLASES_ENLACE_TARJETA = cn(
+  CLASES_ENLACE,
+  "inline-flex min-h-11 items-center justify-center gap-2 px-2 text-base sm:justify-start",
+);
 
 export function ListaVencimientos({
   vencimientos,
@@ -21,90 +27,112 @@ export function ListaVencimientos({
 }): React.ReactElement {
   if (vencimientos.length === 0)
     return (
-      <Card className="mt-6 p-10 text-center text-sm text-piedra-500">
-        {todosLosMeses
-          ? "No hay cuotas vencidas con saldo pendiente."
-          : vencidas
-            ? "No hay cuotas vencidas con saldo en el mes elegido."
-            : "No hay cuotas creadas con saldo pendiente en el mes elegido."}
-      </Card>
+      <EstadoVacio
+        icono={CalendarCheck}
+        titulo={
+          todosLosMeses
+            ? "No hay cuotas vencidas con saldo pendiente"
+            : vencidas
+              ? "No hay cuotas vencidas con saldo en el mes elegido"
+              : "No hay cuotas creadas con saldo pendiente en el mes elegido"
+        }
+        accion={
+          todosLosMeses ? (
+            <BotonEnlace href="/contabilidad" variant="outline">
+              Ir a Pagos
+            </BotonEnlace>
+          ) : (
+            <BotonEnlace
+              href="/contabilidad/vencimientos?alcance=todas"
+              variant="outline"
+            >
+              Ver todas las cuotas vencidas
+            </BotonEnlace>
+          )
+        }
+      />
     );
   return (
-    <ul className="mt-6 space-y-4">
+    <ul className="space-y-4">
       {vencimientos.map(({ cuota, estadia, residente }) => (
         <li key={cuota.id}>
-          <Card className="p-5 transition-colors duration-200">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h2 className="text-base font-bold text-piedra-900">
+          <Card className="p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="break-words text-lg font-bold text-piedra-950">
                   {residente.last_name}, {residente.first_name}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-piedra-500">
+                <p className="mt-0.5 text-base tabular-nums text-piedra-600">
+                  <span className="font-semibold text-piedra-700">
                     DNI {residente.dni}
                   </span>
-                  <span className="text-piedra-500">·</span>
-                  <span className="text-sm text-piedra-500">
-                    Ingreso {formatearFechaPago(estadia.admitted_at)}
-                    {estadia.discharged_at &&
-                      ` · Baja ${formatearFechaPago(estadia.discharged_at)}`}
+                  <span className="mx-1.5" aria-hidden="true">
+                    ·
                   </span>
-                </div>
+                  Ingreso {formatearFechaPago(estadia.admitted_at)}
+                  {estadia.discharged_at &&
+                    ` · Baja ${formatearFechaPago(estadia.discharged_at)}`}
+                </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 <Badge className={COLORES_CUOTA[cuota.payment_status]}>
                   {ETIQUETAS_CUOTA[cuota.payment_status]}
                 </Badge>
                 {cuota.is_overdue && (
                   <Badge className="border-oxido-200 bg-oxido-50 text-oxido-700">
-                    <AlertTriangle className="mr-1 h-3 w-3" />
+                    <TriangleAlert className="h-4 w-4" aria-hidden="true" />
                     Vencida
                   </Badge>
                 )}
               </div>
             </div>
 
-            <p className="mt-3 text-sm font-semibold text-piedra-600">
+            <p className="mt-3 text-base font-semibold tabular-nums text-piedra-900">
               Cuota de {formatearFechaPago(cuota.period, true)} · Vence{" "}
               {formatearFechaPago(cuota.due_date)}
             </p>
 
-            <div className="mt-3 rounded-md border border-piedra-200/80 bg-piedra-50/70 p-3.5">
-              <div className="flex items-baseline justify-between">
-                <span className="text-sm font-bold text-piedra-500">Saldo pendiente</span>
-                <span className="text-lg font-bold tabular-nums text-piedra-900">
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-md border border-piedra-200 bg-piedra-50 p-3.5 text-base tabular-nums text-piedra-700">
+              <div className="col-span-2 flex flex-wrap items-baseline justify-between gap-x-3">
+                <dt className="font-semibold">Saldo pendiente</dt>
+                <dd className="text-xl font-bold text-piedra-950">
                   {formatearImporte(cuota.balance, cuota.currency)}
-                </span>
+                </dd>
               </div>
-              <p className="mt-1 text-sm tabular-nums text-piedra-500">
-                Importe {formatearImporte(cuota.amount_due, cuota.currency)} · Pagado{" "}
-                {formatearImporte(cuota.paid_amount, cuota.currency)}
-              </p>
-            </div>
+              <div className="flex flex-wrap gap-x-1.5">
+                <dt>Importe</dt>
+                <dd>{formatearImporte(cuota.amount_due, cuota.currency)}</dd>
+              </div>
+              <div className="flex flex-wrap justify-end gap-x-1.5 text-right">
+                <dt>Pagado</dt>
+                <dd>{formatearImporte(cuota.paid_amount, cuota.currency)}</dd>
+              </div>
+            </dl>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-piedra-100 pt-3 text-sm font-semibold">
-              <Link
-                href={`/contabilidad/${estadia.id}/cuotas/${cuota.id}`}
-                className="inline-flex items-center gap-1 rounded-md border border-piedra-200/90 bg-white px-3 py-1.5 text-piedra-700 transition-colors hover:bg-piedra-50 hover:text-piedra-900"
-              >
-                <FileText className="h-3 w-3" />
-                Ver movimientos
-              </Link>
+            <div className="mt-4 flex flex-col gap-2 border-t border-piedra-200 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
               <SoloGestion>
-                <Link
+                <BotonEnlace
                   href={`/contabilidad/${estadia.id}/pago/${cuota.id}`}
-                  className="inline-flex items-center gap-1 rounded-md bg-casona-600 px-3 py-1.5 text-white transition-colors hover:bg-casona-700"
+                  variant="outline"
+                  className="w-full sm:w-auto"
                 >
-                  <DollarSign className="h-3 w-3" />
+                  <Wallet className="h-5 w-5" aria-hidden="true" />
                   Registrar pago
-                </Link>
+                </BotonEnlace>
               </SoloGestion>
               <Link
+                href={`/contabilidad/${estadia.id}/cuotas/${cuota.id}`}
+                className={CLASES_ENLACE_TARJETA}
+              >
+                <FileText className="h-5 w-5" aria-hidden="true" />
+                Ver movimientos
+              </Link>
+              <Link
                 href={`/contabilidad/${estadia.id}`}
-                className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-piedra-500 transition-colors hover:bg-piedra-100/80 hover:text-piedra-900"
+                className={CLASES_ENLACE_TARJETA}
               >
                 Ver cuenta
-                <ArrowRight className="h-3 w-3" />
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </div>
           </Card>
