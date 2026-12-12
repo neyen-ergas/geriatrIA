@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { mensajeInvitacion, validarInvitacion } from "./invitacion-cuenta";
+import {
+  mensajeInvitacion,
+  rutaInvitacion,
+  validarInvitacion,
+} from "./invitacion-cuenta";
 
 function formulario(correo: string, rol: string): FormData {
   const datos = new FormData();
@@ -41,7 +45,22 @@ describe("mensajeInvitacion", () => {
   it.each([undefined, 42, "otro", "constructor"])(
     "usa un mensaje genérico para %j",
     codigo => {
-      expect(mensajeInvitacion(codigo)).toContain("No se pudo mandar la invitación");
+      expect(mensajeInvitacion(codigo)).toContain("No se pudo crear la invitación");
+    },
+  );
+});
+
+describe("rutaInvitacion", () => {
+  it("arma la ruta de confirmación con el token de Supabase", () => {
+    expect(rutaInvitacion("ab12".repeat(14))).toBe(
+      `/auth/confirmar?token_hash=${"ab12".repeat(14)}&type=invite`,
+    );
+  });
+
+  it.each([undefined, null, 42, "", "corto", "x&type=recovery", "a".repeat(129)])(
+    "rechaza %s",
+    valor => {
+      expect(rutaInvitacion(valor)).toBeNull();
     },
   );
 });

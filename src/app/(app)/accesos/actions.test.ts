@@ -59,7 +59,8 @@ it.each([
 });
 
 describe("invitarCuenta", () => {
-  const INICIAL_INVITACION = { error: null, enviadaA: null };
+  const INICIAL_INVITACION = { error: null, enviadaA: null, enlace: null };
+  const TOKEN = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
   const invocar = vi.fn();
   function datos(correo = "Ana@Ejemplo.com", rol = "readonly") {
     const formulario = new FormData();
@@ -70,7 +71,10 @@ describe("invitarCuenta", () => {
   beforeEach(() => {
     invocar.mockReset();
     mocks.cliente.mockResolvedValue({ functions: { invoke: invocar } });
-    invocar.mockResolvedValue({ data: { codigo: "invitada" }, error: null });
+    invocar.mockResolvedValue({
+      data: { codigo: "invitada", tokenHash: TOKEN },
+      error: null,
+    });
   });
 
   it("exige administración antes de llamar a la función", async () => {
@@ -86,13 +90,27 @@ describe("invitarCuenta", () => {
     expect(invocar).not.toHaveBeenCalled();
   });
 
-  it("invita con el correo normalizado y avisa a quién", async () => {
+  it("invita con el correo normalizado y devuelve el enlace para compartir", async () => {
     const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
     expect(invocar).toHaveBeenCalledWith("invitar-cuenta", {
       body: { correo: "ana@ejemplo.com", rol: "readonly" },
     });
-    expect(resultado).toEqual({ error: null, enviadaA: "ana@ejemplo.com" });
+    expect(resultado).toEqual({
+      error: null,
+      enviadaA: "ana@ejemplo.com",
+      enlace: `/auth/confirmar?token_hash=${TOKEN}&type=invite`,
+    });
     expect(mocks.revalidar).toHaveBeenCalledWith("/accesos");
+  });
+
+  it("no arma un enlace con un token que no sea de Supabase", async () => {
+    invocar.mockResolvedValue({
+      data: { codigo: "invitada", tokenHash: "x&type=recovery" },
+      error: null,
+    });
+    const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
+    expect(resultado.enlace).toBeNull();
+    expect(resultado.error).toContain("No se pudo crear la invitación");
   });
 
   it("traduce el código que devuelve la función", async () => {
@@ -112,14 +130,18 @@ describe("invitarCuenta", () => {
   it("no muestra detalles internos si la función falla sin código", async () => {
     invocar.mockResolvedValue({ data: null, error: new Error("DATO PRIVADO") });
     const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
-    expect(resultado.error).toContain("No se pudo mandar la invitación");
+    expect(resultado.error).toContain("No se pudo crear la invitación");
     expect(resultado.error).not.toContain("DATO PRIVADO");
   });
 
   it("avisa si la invitación salió pero falta el perfil", async () => {
-    invocar.mockResolvedValue({ data: { codigo: "perfil_pendiente" }, error: null });
+    invocar.mockResolvedValue({
+      data: { codigo: "perfil_pendiente", tokenHash: TOKEN },
+      error: null,
+    });
     const resultado = await invitarCuenta(INICIAL_INVITACION, datos());
     expect(resultado.error).toContain("Asignáselo");
+    expect(resultado.enlace).toContain(TOKEN);
     expect(mocks.revalidar).toHaveBeenCalledWith("/accesos");
   });
 });

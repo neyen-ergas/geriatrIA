@@ -18,7 +18,7 @@ En Supabase, **Authentication → URL Configuration**:
    no significa contraseña incorrecta ni garantiza que se haya enviado un correo.
    Si hay un bloqueo por cuota, esperar el plazo del proveedor o revisar SMTP.
    Para una residencia en uso hace falta un SMTP propio; los pasos están en
-   [invitaciones](invitaciones.md#entrega-de-correos-invitación-y-recuperación).
+   [invitaciones](invitaciones.md#entrega-de-correos-recuperación-de-contraseña).
 
 No son variables nuevas de Vercel ni una migración de base. El formulario toma
 el origen del sitio donde se abre. Para probar en otra instalación, autorizar

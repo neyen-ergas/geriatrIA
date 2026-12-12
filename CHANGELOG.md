@@ -6,6 +6,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Invitar desde Accesos ya no manda correo: crea la invitación y muestra un enlace
+  con los botones «Mandar por WhatsApp» y «Copiar enlace». Funciona sin SMTP
+  propio. Hay que volver a desplegar la función `invitar-cuenta`. No requiere
+  migración. Ver `docs/invitaciones.md`.
+
 ### Agregado
 
 - Guía de instalación de una residencia nueva: proyecto de Supabase, migraciones,

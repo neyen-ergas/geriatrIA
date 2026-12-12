@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Card, Input, Label, Select } from "@/components/ui";
 import { ETIQUETAS_ROL, ROLES } from "@/lib/permisos";
 import { invitarCuenta } from "./actions";
@@ -9,17 +9,18 @@ export function FormularioInvitacion() {
   const [estado, action, pendiente] = useActionState(invitarCuenta, {
     error: null,
     enviadaA: null,
+    enlace: null,
   });
   const formulario = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (estado.enviadaA) formulario.current?.reset();
-  }, [estado.enviadaA]);
+    if (estado.enlace) formulario.current?.reset();
+  }, [estado.enlace]);
   return (
     <Card className="p-6">
       <h2 className="text-xl font-bold text-piedra-950">Invitar a una persona</h2>
       <p className="mt-1 text-base text-piedra-700">
-        Le llega un correo con un enlace para elegir su contraseña. Ya entra con el perfil
-        que elijas acá.
+        Te damos un enlace para mandarle por WhatsApp. Con ese enlace elige su contraseña
+        y ya entra con el perfil que elijas acá.
       </p>
       <form ref={formulario} action={action} className="mt-4">
         <fieldset disabled={pendiente} className="flex flex-wrap items-end gap-3.5">
@@ -46,7 +47,7 @@ export function FormularioInvitacion() {
             </Select>
           </div>
           <Button type="submit" disabled={pendiente} className="min-h-11">
-            {pendiente ? "Enviando…" : "Mandar invitación"}
+            {pendiente ? "Creando…" : "Crear invitación"}
           </Button>
         </fieldset>
         {estado.error && (
@@ -54,14 +55,62 @@ export function FormularioInvitacion() {
             {estado.error}
           </p>
         )}
-        {estado.enviadaA && (
-          <p role="status" className="mt-3 text-base text-casona-700">
-            Listo. Le mandamos la invitación a {estado.enviadaA}. Si no la ve, que revise
-            el correo no deseado. Si el enlace se le vence, puede usar «Olvidé mi
-            contraseña» en la pantalla de ingreso.
-          </p>
-        )}
       </form>
+      {estado.enlace && estado.enviadaA && (
+        <EnlaceInvitacion
+          key={estado.enlace}
+          correo={estado.enviadaA}
+          ruta={estado.enlace}
+        />
+      )}
     </Card>
+  );
+}
+
+function EnlaceInvitacion({ correo, ruta }: { correo: string; ruta: string }) {
+  const [enlace, setEnlace] = useState(ruta);
+  const [copiado, setCopiado] = useState(false);
+  useEffect(() => {
+    setEnlace(`${window.location.origin}${ruta}`);
+  }, [ruta]);
+  const mensaje = `Te invitaron a geriatrIA. Entrá a este enlace para elegir tu contraseña: ${enlace}`;
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(enlace);
+      setCopiado(true);
+    } catch {
+      setCopiado(false);
+    }
+  }
+  return (
+    <div
+      role="status"
+      className="mt-4 rounded-md border border-casona-200 bg-casona-50 p-4"
+    >
+      <p className="text-base text-piedra-900">
+        Listo. Mandale este enlace a <strong>{correo}</strong>. Sirve una sola vez y vence
+        pronto: si se le vence, volvé a invitar el mismo correo y mandale el nuevo.
+      </p>
+      <Input
+        readOnly
+        aria-label="Enlace de invitación"
+        value={enlace}
+        onFocus={evento => evento.currentTarget.select()}
+        className="mt-3"
+      />
+      <div className="mt-3 flex flex-wrap gap-3">
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center justify-center rounded-md border border-casona-800 bg-casona-700 px-4 text-[0.9375rem] font-semibold text-white hover:bg-casona-800"
+        >
+          Mandar por WhatsApp
+        </a>
+        <Button type="button" variant="outline" onClick={copiar}>
+          {copiado ? "Enlace copiado" : "Copiar enlace"}
+        </Button>
+      </div>
+    </div>
   );
 }

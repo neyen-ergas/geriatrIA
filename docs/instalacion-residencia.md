@@ -83,11 +83,12 @@ Accesos; ver [permisos.md](permisos.md#alta-de-cuentas).
    npx supabase functions deploy invitar-cuenta
    ```
 
-3. En **Authentication → Emails → Invite user**, usar el asunto «Te invitaron a
-   geriatrIA» y pegar `supabase/templates/invitacion.html`.
-4. Configurar un SMTP propio con un remitente que el equipo reconozca. Sin él,
-   Supabase envía muy pocos correos por hora y pueden no llegar. Pasos en
-   [invitaciones.md](invitaciones.md#entrega-de-correos-invitación-y-recuperación).
+3. Las invitaciones no mandan correo: Accesos muestra un enlace para compartir
+   por WhatsApp, así que no hace falta plantilla ni SMTP para invitar.
+4. Para que «Olvidé mi contraseña» llegue a cualquier persona, configurar un SMTP
+   propio con un remitente que el equipo reconozca. Sin él, Supabase envía muy
+   pocos correos y solo a miembros del equipo del proyecto. Pasos en
+   [invitaciones.md](invitaciones.md#entrega-de-correos-recuperación-de-contraseña).
 
 ## 6. Primer ingreso y prueba
 
@@ -95,8 +96,8 @@ Accesos; ver [permisos.md](permisos.md#alta-de-cuentas).
 2. Después la reemplaza desde `/login` con **Olvidé mi contraseña**: así elige
    una contraseña propia y prueba a la vez el correo de recuperación.
 3. Desde **Accesos → Invitar a una persona**, invita a alguien del equipo con el
-   perfil que corresponda. Esa persona abre el correo en el celular, elige su
-   contraseña y entra.
+   perfil que corresponda y le manda el enlace por WhatsApp. Esa persona lo abre
+   en el celular, elige su contraseña y entra.
 4. Si un correo no llega, revisar correo no deseado y los registros de Auth antes
    de repetir el envío: repetirlo puede invalidar el enlace anterior.
 

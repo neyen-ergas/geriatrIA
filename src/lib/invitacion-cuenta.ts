@@ -36,12 +36,23 @@ const MENSAJES: Record<CodigoInvitacion, string> = {
   correo_existente:
     "Ese correo ya tiene una cuenta. Buscala en la lista de abajo para cambiar su perfil o habilitarla.",
   perfil_pendiente:
-    "Mandamos la invitación, pero no se pudo guardar el perfil. Asignáselo en la lista de abajo.",
-  fallo: "No se pudo mandar la invitación. Esperá unos minutos y volvé a intentar.",
+    "Creamos la invitación, pero no se pudo guardar el perfil. Asignáselo en la lista de abajo.",
+  fallo: "No se pudo crear la invitación. Esperá unos minutos y volvé a intentar.",
 };
 
 export function mensajeInvitacion(codigo: unknown): string {
   return typeof codigo === "string" && Object.hasOwn(MENSAJES, codigo)
     ? MENSAJES[codigo as CodigoInvitacion]
     : MENSAJES.fallo;
+}
+
+/**
+ * Ruta del enlace de invitación. La arma el CRM con el token que devuelve la
+ * función; la pantalla le agrega el origen de la instalación. Solo se aceptan
+ * tokens hexadecimales, como los que genera Supabase.
+ */
+export function rutaInvitacion(tokenHash: unknown): string | null {
+  if (typeof tokenHash !== "string" || !/^[0-9a-f]{20,128}$/i.test(tokenHash))
+    return null;
+  return `/auth/confirmar?token_hash=${tokenHash}&type=invite`;
 }
