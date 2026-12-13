@@ -52,13 +52,8 @@ export default async function EditarRegistroPage({
           registroId={registroId}
           version={registro.updated_at}
           iniciales={valoresRegistro(registro)}
+          tieneArchivo={"file_path" in registro && Boolean(registro.file_path)}
         />
-      )}
-      {seccion === "documentos" && (
-        <p className="mt-4 text-base text-piedra-700">
-          El archivo original se conserva. Para incorporar otra imagen, agregá un nuevo
-          documento.
-        </p>
       )}
     </div>
   );

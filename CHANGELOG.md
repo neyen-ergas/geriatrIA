@@ -8,6 +8,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Documentos de la ficha: el archivo es opcional y se puede adjuntar o
+  reemplazar después, desde «Editar». Se aceptan fotos HEIC del celular y
+  archivos de hasta 10 MB; las fotos grandes se achican antes de cargarlas.
+  Requiere la migración `20261213040000_resident_document_files`.
 - El Administrador puede borrar para siempre una consulta cargada por error,
   desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
   `20261213000000_delete_consultation`.

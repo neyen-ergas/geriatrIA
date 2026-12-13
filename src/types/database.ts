@@ -797,7 +797,7 @@ export type Database = {
           created_at: string
           created_by: string
           document_type: string
-          file_path: string
+          file_path: string | null
           id: string
           issued_on: string | null
           notes: string | null
@@ -812,7 +812,7 @@ export type Database = {
           created_at?: string
           created_by: string
           document_type: string
-          file_path: string
+          file_path?: string | null
           id: string
           issued_on?: string | null
           notes?: string | null
@@ -827,7 +827,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           document_type?: string
-          file_path?: string
+          file_path?: string | null
           id?: string
           issued_on?: string | null
           notes?: string | null

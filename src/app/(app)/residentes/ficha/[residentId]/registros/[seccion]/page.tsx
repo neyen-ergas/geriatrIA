@@ -157,15 +157,23 @@ export default async function RegistrosPage({
 
                 {(seccion === "documentos" || (gestionar && !registro.archived_at)) && (
                   <div className="mt-5 flex flex-col gap-2 border-t border-piedra-200 pt-4 sm:flex-row sm:flex-wrap">
-                    {seccion === "documentos" && (
-                      <Link
-                        href={`${ruta}/${registro.id}/archivo`}
-                        className={clasesBoton("outline")}
-                      >
-                        <Download className="h-5 w-5" aria-hidden="true" />
-                        Descargar archivo
-                      </Link>
-                    )}
+                    {seccion === "documentos" &&
+                      ("file_path" in registro && registro.file_path ? (
+                        <Link
+                          href={`${ruta}/${registro.id}/archivo`}
+                          className={clasesBoton("outline")}
+                        >
+                          <Download className="h-5 w-5" aria-hidden="true" />
+                          Descargar archivo
+                        </Link>
+                      ) : (
+                        <p className="flex min-h-11 items-center text-base font-semibold text-ocre-900">
+                          Falta adjuntar el archivo.
+                          {gestionar &&
+                            !registro.archived_at &&
+                            " Tocá «Editar» para sumarlo."}
+                        </p>
+                      ))}
                     {gestionar && !registro.archived_at && (
                       <>
                         <Link

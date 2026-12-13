@@ -1,13 +1,20 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requerirSesion } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { esIdFamiliar } from "@/lib/familiares";
-import { validarComprobante } from "@/lib/comprobantes";
+import {
+  BUCKET_DOCUMENTOS,
+  MAX_DOCUMENTO_BYTES,
+  MENSAJE_FORMATO,
+  MENSAJE_TAMANIO,
+  extensionDeRuta,
+  extensionDocumento,
+  rutaDocumentoValida,
+} from "@/lib/documentos";
 import { obtenerRegistroResidente } from "@/lib/registros-residente-datos";
 import {
   camposRegistro,
@@ -55,39 +62,24 @@ export async function guardarRegistro(
   try {
     const cliente = await createClient();
     if (seccion === "documentos") {
-      if (version) {
-        const anterior = await obtenerRegistroResidente(residenteId, seccion, registroId);
-        if (!anterior || !("file_path" in anterior))
-          return { ...estado, mensaje: "El documento no está disponible." };
-        valores.file_path = anterior.file_path;
-      } else {
-        const archivo = await validarComprobante(formData.get("archivo"));
-        if (!archivo.ok || !archivo.datos)
+      const anterior = version
+        ? await obtenerRegistroResidente(residenteId, seccion, registroId)
+        : null;
+      if (version && (!anterior || !("file_path" in anterior)))
+        return { ...estado, mensaje: "El documento no está disponible." };
+      const ruta = formData.get("archivo_ruta");
+      if (typeof ruta === "string" && ruta) {
+        const archivo = await comprobarArchivo(cliente, ruta, residenteId);
+        if (!archivo.ok)
           return {
             ...estado,
-            errores: {
-              archivo: archivo.ok
-                ? "Seleccioná un archivo."
-                : archivo.error.replaceAll("comprobante", "documento"),
-            },
+            errores: { archivo: archivo.error },
             mensaje: "Revisá el archivo seleccionado.",
           };
-        const { data: identidad, error: errorIdentidad } = await cliente.auth.getClaims();
-        if (errorIdentidad || !identidad?.claims.sub)
-          return { ...estado, mensaje: "Volvé a iniciar sesión." };
-        const ruta = `${identidad.claims.sub}/${residenteId}/${randomUUID()}.${archivo.datos.extension}`;
-        const { error: errorCarga } = await cliente.storage
-          .from("resident-documents")
-          .upload(ruta, archivo.datos.archivo, {
-            upsert: false,
-            contentType: archivo.datos.archivo.type,
-          });
-        if (errorCarga)
-          return {
-            ...estado,
-            mensaje: "No se pudo cargar el archivo. Intentá nuevamente.",
-          };
         valores.file_path = ruta;
+      } else {
+        valores.file_path =
+          anterior && "file_path" in anterior ? anterior.file_path : null;
       }
     }
     const { data, error } = await cliente.rpc("save_resident_record", {
@@ -147,4 +139,42 @@ export async function archivarRegistro(
   revalidatePath(rutaRegistros(residenteId, seccion));
   revalidatePath("/auditoria");
   redirect(`${rutaRegistros(residenteId, seccion)}?estado=archivados&guardado=1`);
+}
+
+/**
+ * El navegador carga el archivo directo al almacenamiento. Antes de registrarlo
+ * se comprueba que esté en la carpeta de quien guarda y de esa persona, que no
+ * supere el tamaño y que su contenido coincida con la extensión.
+ */
+async function comprobarArchivo(
+  cliente: Awaited<ReturnType<typeof createClient>>,
+  ruta: string,
+  residenteId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { data: identidad, error: errorIdentidad } = await cliente.auth.getClaims();
+  const usuario = identidad?.claims.sub;
+  if (errorIdentidad || !usuario) return { ok: false, error: "Volvé a iniciar sesión." };
+  if (!rutaDocumentoValida(ruta, usuario, residenteId))
+    return { ok: false, error: "Volvé a seleccionar el archivo." };
+  const almacen = cliente.storage.from(BUCKET_DOCUMENTOS);
+  const { data: archivo, error } = await almacen.download(ruta);
+  if (error || !archivo)
+    return {
+      ok: false,
+      error: "No se encontró el archivo cargado. Volvé a seleccionarlo.",
+    };
+  const extension = extensionDocumento(
+    new Uint8Array(await archivo.slice(0, 16).arrayBuffer()),
+  );
+  const problema =
+    archivo.size > MAX_DOCUMENTO_BYTES
+      ? MENSAJE_TAMANIO
+      : !extension || extension !== extensionDeRuta(ruta)
+        ? MENSAJE_FORMATO
+        : null;
+  if (problema) {
+    await almacen.remove([ruta]);
+    return { ok: false, error: problema };
+  }
+  return { ok: true };
 }

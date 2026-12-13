@@ -10,7 +10,8 @@ insert into residents(id,first_name,last_name,dni,birth_date) values
 insert into admissions(id,resident_id,admitted_at,monthly_fee,due_day) values
  ('88000000-0000-4000-8000-000000000030','88000000-0000-4000-8000-000000000010','2025-01-01',100,10);
 select ok(not public,'documentos privados') from storage.buckets where id = 'resident-documents';
-select is(file_size_limit,3145728::bigint,'límite de tamaño en Storage') from storage.buckets where id = 'resident-documents';
+select is(file_size_limit,10485760::bigint,'límite de tamaño en Storage') from storage.buckets where id = 'resident-documents';
+select ok('image/heic' = any(allowed_mime_types),'acepta fotos HEIC del celular') from storage.buckets where id = 'resident-documents';
 select ok(not has_table_privilege('authenticated', t, 'insert,update,delete'),'sin DML directo: ' || t)
  from unnest(array['resident_documents','medical_indications','medications','special_needs','inventory_items']) t;
 set local role authenticated;
@@ -67,7 +68,17 @@ select save_resident_record('resident_documents','88000000-0000-4000-8000-000000
  jsonb_build_object('title','Documento ficticio','document_type','Prueba','file_path',:'ruta'));
 select updated_at as version_doc from resident_documents where id = '88000000-0000-4000-8000-000000000024' \gset
 select throws_ok(format($$select save_resident_record('resident_documents','88000000-0000-4000-8000-000000000010','88000000-0000-4000-8000-000000000024',
- '{"title":"Cambio","document_type":"Prueba","file_path":"otra.pdf"}',%L)$$, :'version_doc'),'23514','document_file_immutable','archivo original no se reemplaza');
+ '{"title":"Cambio","document_type":"Prueba","file_path":"otra.pdf"}',%L)$$, :'version_doc'),'23514','invalid_resident_document','un reemplazo debe estar cargado en la carpeta de la persona');
+select throws_ok(format($$select save_resident_record('resident_documents','88000000-0000-4000-8000-000000000010','88000000-0000-4000-8000-000000000024',
+ '{"title":"Cambio","document_type":"Prueba","file_path":null}',%L)$$, :'version_doc'),'23514','document_file_required','un archivo adjunto no se puede quitar');
+select lives_ok($$select save_resident_record('resident_documents','88000000-0000-4000-8000-000000000010','88000000-0000-4000-8000-000000000025',
+ '{"title":"Pendiente","document_type":"Prueba","file_path":null}')$$,'se registra un documento sin archivo');
+select '88000000-0000-4000-8000-000000000001/88000000-0000-4000-8000-000000000010/88000000-0000-4000-8000-000000000025.heic' as ruta_foto \gset
+select lives_ok(format($$insert into storage.objects(bucket_id,name) values ('resident-documents',%L)$$, :'ruta_foto'),'carga una foto HEIC');
+select updated_at as version_pendiente from resident_documents where id = '88000000-0000-4000-8000-000000000025' \gset
+select lives_ok(format($$select save_resident_record('resident_documents','88000000-0000-4000-8000-000000000010','88000000-0000-4000-8000-000000000025',
+ jsonb_build_object('title','Pendiente','document_type','Prueba','file_path',%L::text),%L)$$, :'ruta_foto', :'version_pendiente'),'adjunta el archivo después');
+select is((select file_path from resident_documents where id = '88000000-0000-4000-8000-000000000025'),:'ruta_foto','el documento queda con su archivo');
 select set_config('request.jwt.claim.sub','88000000-0000-4000-8000-000000000002',true);
 select is((select count(*) from storage.objects where name = :'ruta'),1::bigint,'Solo lectura descarga documento registrado');
 select is((select count(*) from medications where resident_id = '88000000-0000-4000-8000-000000000010'),1::bigint,'Solo lectura consulta medicación');

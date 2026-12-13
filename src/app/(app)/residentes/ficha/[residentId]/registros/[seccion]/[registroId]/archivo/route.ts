@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerRegistroResidente } from "@/lib/registros-residente-datos";
 import { createClient } from "@/lib/supabase/server";
+import { BUCKET_DOCUMENTOS, extensionDeRuta } from "@/lib/documentos";
 
 export async function GET(
   _peticion: Request,
@@ -16,20 +17,21 @@ export async function GET(
   if (seccion !== "documentos") return fallo(404);
   try {
     const registro = await obtenerRegistroResidente(residentId, "documentos", registroId);
-    if (!registro || !("file_path" in registro)) return fallo(404);
-    const partes = registro.file_path.split("/");
+    if (!registro || !("file_path" in registro) || !registro.file_path) return fallo(404);
+    const ruta = registro.file_path;
+    const partes = ruta.split("/");
+    const extension = extensionDeRuta(ruta);
     if (
       partes.length !== 3 ||
       partes[1] !== residentId ||
-      !/^[0-9a-f-]{36}\.(jpg|png|pdf)$/i.test(partes[2])
+      !extension ||
+      !/^[0-9a-f-]{36}\.(jpg|png|pdf|heic)$/i.test(partes[2])
     )
       return fallo(404);
     const cliente = await createClient();
     const { data, error } = await cliente.storage
-      .from("resident-documents")
-      .createSignedUrl(registro.file_path, 60, {
-        download: `documento.${partes[2].split(".").pop()}`,
-      });
+      .from(BUCKET_DOCUMENTOS)
+      .createSignedUrl(ruta, 60, { download: `documento.${extension}` });
     if (error || !data?.signedUrl) return fallo(503);
     return NextResponse.redirect(data.signedUrl, {
       status: 307,
