@@ -21,7 +21,11 @@ vi.mock("./cuenta-actions", () => ({
   vincularCuenta: vi.fn(),
   desvincularCuenta: vi.fn(),
 }));
-vi.mock("./actions", () => ({ guardarEmpleado: vi.fn(), darBajaEmpleado: vi.fn() }));
+vi.mock("./actions", () => ({
+  guardarEmpleado: vi.fn(),
+  darBajaEmpleado: vi.fn(),
+  borrarEmpleado: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
@@ -62,7 +66,7 @@ it("la ficha activa ofrece editar y baja, con datos escapados", async () => {
   expect(html).toContain("/empleados/empleado/editar");
   expect(html).toContain("/empleados/empleado/baja");
 });
-it("la ficha dada de baja conserva motivo sin ofrecer escrituras", async () => {
+it("la ficha dada de baja conserva motivo y solo ofrece borrarla para siempre", async () => {
   mocks.ficha.mockResolvedValue({
     ...empleado,
     terminated_at: "2025-02-01",
@@ -72,6 +76,7 @@ it("la ficha dada de baja conserva motivo sin ofrecer escrituras", async () => {
   expect(html).toContain("Fin ficticio");
   expect(html).not.toContain("Editar ficha");
   expect(html).not.toContain("Dar de baja");
+  expect(html).toContain("Borrar para siempre");
   const editar = renderToStaticMarkup(await EditarEmpleadoPage(parametros));
   expect(editar).not.toContain("Guardar empleado");
 });

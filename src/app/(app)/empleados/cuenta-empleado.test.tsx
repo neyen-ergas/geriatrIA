@@ -8,7 +8,11 @@ vi.mock("./cuenta-actions", () => ({
   vincularCuenta: vi.fn(),
   desvincularCuenta: vi.fn(),
 }));
-vi.mock("../accesos/actions", () => ({ guardarAcceso: vi.fn() }));
+vi.mock("../accesos/actions", () => ({
+  guardarAcceso: vi.fn(),
+  borrarCuenta: vi.fn(),
+  crearEnlaceContrasena: vi.fn(),
+}));
 const cuenta: Acceso = {
   user_id: "cuenta",
   email: "ficticio@example.invalid",
@@ -84,4 +88,14 @@ it("Accesos enlaza a la ficha e impide elegir habilitado para una baja", () => {
   expect(html).toContain("Persona &lt;script&gt;");
   expect(html).toMatch(/<option value="si" disabled="">Habilitado/);
   expect(html).toContain("debe permanecer suspendida");
+});
+it("Accesos no pide vincular fichas y ofrece borrar solo cuentas suspendidas", () => {
+  const suspendida = renderToStaticMarkup(<FormularioAcceso acceso={cuenta} />);
+  expect(suspendida).not.toContain("Sin ficha vinculada");
+  expect(suspendida).not.toContain("Vincular desde Empleados");
+  expect(suspendida).toContain("Borrar para siempre");
+  const habilitada = renderToStaticMarkup(
+    <FormularioAcceso acceso={{ ...cuenta, enabled: true }} />,
+  );
+  expect(habilitada).not.toContain("Borrar para siempre");
 });

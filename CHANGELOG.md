@@ -6,6 +6,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- Borrar para siempre cuentas suspendidas (en Accesos) y fichas de empleados
+  dados de baja (en Empleados), con confirmación. Sirve para limpiar pruebas:
+  lo que ya cargó datos, turnos o entrevistas se conserva y la pantalla explica
+  por qué. Requiere aplicar la migración
+  `20261213020000_delete_accounts_and_employees.sql`.
+
+### Cambiado
+
+- Accesos ya no muestra «Sin ficha vinculada. Vincular desde Empleados»: una
+  cuenta funciona igual sin ficha, y el vínculo sigue siendo opcional desde la
+  ficha del empleado.
+
 ### Corregido
 
 - El enlace del correo de «Olvidé mi contraseña» fallaba con «El enlace no es

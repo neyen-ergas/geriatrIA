@@ -16,7 +16,8 @@ import {
 import { cn } from "@/lib/utils";
 import { ETIQUETAS_ROL, ROLES, esRol } from "@/lib/permisos";
 import type { Acceso } from "@/lib/accesos-datos";
-import { guardarAcceso } from "./actions";
+import { borrarCuenta, guardarAcceso } from "./actions";
+import { BorrarParaSiempre } from "@/components/borrar-para-siempre";
 import { NuevaContrasenaPorWhatsApp } from "./enlace-nueva-contrasena";
 
 export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
@@ -67,17 +68,7 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
             <span className="font-semibold text-oxido-700">· Dado de baja</span>
           )}
         </p>
-      ) : (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 text-base text-piedra-700">
-          Sin ficha vinculada.{" "}
-          <Link
-            href="/empleados"
-            className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center")}
-          >
-            Vincular desde Empleados
-          </Link>
-        </p>
-      )}
+      ) : null}
       <form action={action} className="mt-4 border-t border-piedra-200 pt-4">
         <fieldset
           disabled={pendiente}
@@ -145,6 +136,13 @@ export function FormularioAcceso({ acceso }: { acceso: Acceso }) {
       </form>
       {acceso.enabled && acceso.email && (
         <NuevaContrasenaPorWhatsApp usuarioId={acceso.user_id} correo={acceso.email} />
+      )}
+      {!acceso.enabled && (
+        <BorrarParaSiempre
+          className="mt-4 border-t border-piedra-200 pt-4"
+          accion={borrarCuenta.bind(null, acceso.user_id, acceso.updated_at)}
+          pregunta={`¿Borrar la cuenta ${acceso.email || "sin correo"} para siempre? No se puede deshacer.`}
+        />
       )}
     </Card>
   );

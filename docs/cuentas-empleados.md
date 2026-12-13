@@ -3,7 +3,8 @@
 Un Administrador puede vincular una cuenta existente con una ficha de empleado
 desde Empleados → ficha → Cuenta de acceso. El selector ofrece cuentas con
 perfil asignado y sin otro vínculo, incluidas las suspendidas. Accesos muestra
-el nombre del empleado y un enlace de vuelta a la ficha.
+el nombre del empleado y un enlace de vuelta a la ficha. Una cuenta sin ficha no
+muestra nada: no es un pendiente y no hay que vincularla para que funcione.
 
 La relación es opcional: el titular puede administrar sin tener una ficha
 laboral. Cada cuenta tiene como máximo un empleado y cada empleado, una cuenta.
@@ -29,6 +30,24 @@ cuenta debe quedar otro habilitado. Las cuentas sin ficha conservan los mismos
 permisos que ya tenían. La desvinculación es una corrección administrativa
 explícita, también disponible para asociaciones históricas; no es un paso de
 la baja ni edita los datos laborales de una ficha inactiva.
+
+## Borrar para siempre
+
+Para limpiar cuentas y fichas de prueba:
+
+- En Accesos, una cuenta **suspendida** muestra «Borrar para siempre». La
+  función `delete_user_account` (solo Administrador, nunca la propia cuenta)
+  borra su perfil, su historial de accesos y vínculos y el usuario de Auth.
+- En Empleados, una ficha **dada de baja** muestra «Borrar para siempre». La
+  función `delete_employee` (solo Administrador) desvincula su cuenta, que queda
+  suspendida y sin ficha, y borra la ficha con su historial de vínculos.
+
+Lo que ya tiene historia no se borra: una cuenta que cargó cuotas, pagos,
+turnos o cambió accesos, o una ficha con turnos o entrevistas, queda como está
+y la pantalla explica por qué. Lo impiden las claves foráneas restrictivas; la
+función devuelve `account_has_history` o `employee_has_history` y no borra
+nada a medias. Ambos borrados quedan en `audit_events`, que no tiene claves
+foráneas. Migración: `20261213020000_delete_accounts_and_employees.sql`.
 
 ## Base y concurrencia
 
