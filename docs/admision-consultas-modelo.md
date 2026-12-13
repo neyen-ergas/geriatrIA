@@ -132,27 +132,30 @@ Los conflictos, turnos ocupados, datos inválidos y problemas de acceso tienen
 mensajes propios. Los errores desconocidos no exponen códigos, datos de la
 familia ni detalles de Supabase. No requiere migraciones.
 
-## Paginación de la bandeja
+## Tablero
 
-La bandeja carga 50 consultas por página, ordenadas por `creado_en desc, id desc`.
-El id desempata fechas coincidentes. Los enlaces Anterior y Siguiente conservan
-el filtro; cambiar de estado desde los filtros vuelve a la primera página.
-Una página inválida se interpreta como la primera y una fuera de rango se
-ajusta a la última disponible.
+Admisión muestra un tablero con una columna por etapa: Nuevas, Contactadas,
+Visita agendada e Ingresaron. Las descartadas quedan en un bloque plegado debajo.
+Cada columna trae hasta 40 tarjetas (`TARJETAS_POR_COLUMNA`), las más nuevas
+arriba; Visita agendada se ordena por día de visita. El total de cada columna se
+pide con `count: exact`, así que el límite de 1.000 filas de la API no lo afecta, y
+si hay más tarjetas que las visibles el tablero lo dice y sugiere la búsqueda.
 
-Cada contador se calcula con una petición HEAD y `count: exact` filtrada por
-estado. No se descargan todas las consultas para contarlas y el límite de 1.000
-filas de la API no afecta los totales. Un error de conteo no se presenta como cero.
+Cada tarjeta usa las mismas escrituras que el detalle (`update_consulta`, con la
+versión que se ve en pantalla): «Ya hablamos», «Agendar visita» (día y franja en
+la misma tarjeta), «No sigue» y «Reabrir». Registrar el ingreso abre su
+formulario porque crea la ficha del residente. En la computadora las tarjetas
+también se arrastran; el tablero solo acepta soltar en una columna a la que la
+consulta puede pasar.
 
-Los conteos y el listado son lecturas separadas: pueden variar si otro operador
-modifica consultas mientras se carga la pantalla. La paginación por desplazamiento
-no conserva una instantánea entre navegaciones; recargar refleja el estado actual.
-Esta entrega no agrega funciones SQL ni necesita migraciones.
+### Borrar una consulta
 
-La regresión usa 1.255 consultas ficticias y el cliente real de Supabase frente
-a una API HTTP simulada con límite de 1.000 filas. Comprueba conteos, filtros,
-desempate, recorrido completo sin duplicados sobre datos estables y límites de
-navegación. No utiliza datos ni escrituras de producción.
+`delete_consulta(p_id, p_expected_updated_at)` borra para siempre una consulta
+cargada por error. Solo el Administrador; rechaza una versión vieja (`40001`) y
+una consulta que ya se convirtió en ingreso (`23503`). Borra con ella su
+historial de visitas (`visit_events`); las entrevistas que la tenían como origen
+la pierden (`on delete set null`) y se conservan. La auditoría operativa guarda
+la fila borrada. Requiere la migración `20261213000000_delete_consultation`.
 
 ## Tabla `consulta`
 

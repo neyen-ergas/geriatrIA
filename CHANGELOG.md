@@ -6,6 +6,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Admisión es un tablero de tarjetas: una columna por etapa (Nuevas,
+  Contactadas, Visita agendada, Ingresaron) y las descartadas aparte. Cada
+  tarjeta tiene el teléfono y el botón del paso siguiente, incluida la visita,
+  que se agenda en la misma tarjeta; en la computadora también se arrastra. Se
+  quitan los filtros por estado y la paginación; la búsqueda sigue igual.
+
+### Agregado
+
+- El Administrador puede borrar para siempre una consulta cargada por error,
+  desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
+  `20261213000000_delete_consultation`.
+
 ### Corregido
 
 - El enlace del correo de «Olvidé mi contraseña» fallaba con «El enlace no es
