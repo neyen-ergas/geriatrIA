@@ -29,7 +29,7 @@ export async function obtenerInicio(hoy: string): Promise<BloqueInicio[]> {
     {
       titulo: "Consultas sin llamar",
       descripcion: "Las más antiguas primero",
-      href: "/admision?estado=nuevo",
+      href: "/admision",
       cargar: sinLlamar,
     },
     {

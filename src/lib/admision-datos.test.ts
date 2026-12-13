@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import { createClient as crearClienteSesion } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
-import { contarPorEstado, listarConsultas } from "./admision-datos";
+import {
+  contarPorEstado,
+  listarConsultas,
+  listarTablero,
+  TARJETAS_POR_COLUMNA,
+} from "./admision-datos";
 import { listarVinculosConsultas } from "@/lib/conversion-consulta-datos";
 
 vi.mock("server-only", () => ({}));
@@ -84,6 +89,34 @@ describe("lecturas de Admisión con más de 1.000 consultas", () => {
         .slice(0, 5)
         .map(f => f.id)
         .reverse(),
+    );
+  });
+
+  it("arma el tablero con las primeras tarjetas de cada etapa y su total real", async () => {
+    vi.mocked(listarVinculosConsultas).mockImplementation(async ids =>
+      ids.includes("00001255")
+        ? ({ "00001255": "ingreso" } as Record<string, string>)
+        : {},
+    );
+    const tablero = await listarTablero();
+    expect(tablero.nuevo.total).toBe(1205);
+    expect(tablero.nuevo.consultas).toHaveLength(TARJETAS_POR_COLUMNA);
+    expect(tablero.contactado.total).toBe(50);
+    expect(tablero.contactado.consultas[0]).toMatchObject({
+      id: "00001255",
+      ingreso_id: "ingreso",
+    });
+    expect(tablero.visita_agendada).toEqual({ consultas: [], total: 0 });
+    // Los vínculos con ingresos se piden de a tandas para no alargar la URL.
+    for (const [ids] of vi.mocked(listarVinculosConsultas).mock.calls) {
+      expect(ids.length).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it("no muestra un tablero a medias si falla una columna", async () => {
+    fallar = true;
+    await expect(listarTablero()).rejects.toThrow(
+      /^No se pudieron leer las consultas\.$/,
     );
   });
 

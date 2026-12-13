@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
-import { MarcaGeriatria } from "@/components/baldosa";
+import { MarcaGeriatria } from "@/components/marca";
 import { MobileNav } from "@/components/mobile-nav";
 import { Button } from "@/components/ui";
 import { ETIQUETAS_ROL, type Rol } from "@/lib/permisos";
@@ -15,7 +15,7 @@ export function Topbar({ rol }: { rol: Rol }) {
             href="/"
             className="-ml-1 rounded-md bg-casona-900 py-1.5 pr-3 pl-1.5 text-white lg:hidden"
           >
-            <MarcaGeriatria className="[&_span]:text-lg" />
+            <MarcaGeriatria compacta />
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-piedra-600 sm:inline lg:hidden">

@@ -60,6 +60,60 @@ export async function obtenerConsulta(id: string): Promise<Consulta | null> {
   return { ...data, ingreso_id: vinculos[id] ?? null } as Consulta;
 }
 
+/** Cuántas tarjetas se muestran por columna del tablero de Admisión. */
+export const TARJETAS_POR_COLUMNA = 40;
+
+/**
+ * Tablero de Admisión: las consultas de cada etapa, las más nuevas arriba.
+ * Cada columna trae como máximo `TARJETAS_POR_COLUMNA`; el conteo dice cuántas
+ * hay en total para avisar cuando quedan más (se encuentran con la búsqueda).
+ */
+export async function listarTablero(
+  busqueda = "",
+): Promise<Record<Estado, { consultas: Consulta[]; total: number }>> {
+  const supabase = await createClient();
+  const filtro = filtroBusquedaConsultas(busqueda);
+  const columnas = await Promise.all(
+    ESTADOS.map(async estado => {
+      let consulta = supabase
+        .from("consulta")
+        .select(COLUMNAS, { count: "exact" })
+        .eq("estado", estado)
+        .order(estado === "visita_agendada" ? "visita_fecha" : "creado_en", {
+          ascending: estado === "visita_agendada",
+        })
+        .order("id", { ascending: false })
+        .range(0, TARJETAS_POR_COLUMNA - 1);
+      if (filtro) consulta = consulta.or(filtro);
+      const { data, error, count } = await consulta;
+      if (error || count === null) throw new Error("No se pudieron leer las consultas.");
+      return [estado, { filas: (data ?? []) as Consulta[], total: count }] as const;
+    }),
+  );
+  // De a tandas cortas: la lista de ids viaja en la URL del pedido.
+  const ids = columnas.flatMap(([, columna]) => columna.filas.map(fila => fila.id));
+  const tandas: string[][] = [];
+  for (let inicio = 0; inicio < ids.length; inicio += 50) {
+    tandas.push(ids.slice(inicio, inicio + 50));
+  }
+  const vinculos = Object.assign(
+    {},
+    ...(await Promise.all(tandas.map(tanda => listarVinculosConsultas(tanda)))),
+  ) as Record<string, string>;
+  return Object.fromEntries(
+    columnas.map(([estado, columna]) => [
+      estado,
+      {
+        total: columna.total,
+        consultas: columna.filas.map(fila => ({
+          ...fila,
+          ingreso_id: vinculos[fila.id] ?? null,
+        })),
+      },
+    ]),
+  ) as Record<Estado, { consultas: Consulta[]; total: number }>;
+}
+
 /** Cuántas consultas hay en cada estado, para las tarjetas del encabezado. */
 export async function contarPorEstado(busqueda = ""): Promise<Record<Estado, number>> {
   const supabase = await createClient();
