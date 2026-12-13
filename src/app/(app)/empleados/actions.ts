@@ -1,4 +1,6 @@
 "use server";
+
+import { mensajeBorradoEmpleado } from "@/lib/borrado-mensajes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requerirSesion } from "@/lib/auth";
@@ -80,4 +82,22 @@ export async function darBajaEmpleado(
   revalidatePath("/empleados");
   revalidatePath(`/empleados/${id}`);
   redirect(`/empleados/${id}`);
+}
+
+export async function borrarEmpleado(
+  id: string,
+  version: string,
+  _anterior: { error: string | null },
+  _datos: FormData,
+): Promise<{ error: string | null }> {
+  await requerirSesion("administration");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_employee", {
+    p_id: id,
+    p_expected_updated_at: version,
+  });
+  if (error) return { error: mensajeBorradoEmpleado(error) };
+  revalidatePath("/empleados");
+  revalidatePath("/accesos");
+  redirect("/empleados?estado=bajas");
 }

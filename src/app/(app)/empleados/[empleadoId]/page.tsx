@@ -7,6 +7,8 @@ import { obtenerEmpleado } from "@/lib/empleados-datos";
 import { listarAccesos } from "@/lib/accesos-datos";
 import { formatearFechaPago } from "@/lib/pagos";
 import { CuentaEmpleado } from "../cuenta-empleado";
+import { borrarEmpleado } from "../actions";
+import { BorrarParaSiempre } from "@/components/borrar-para-siempre";
 
 export const metadata: Metadata = { title: "Ficha de empleado · geriatrIA" };
 export default async function EmpleadoPage({
@@ -46,7 +48,12 @@ export default async function EmpleadoPage({
         titulo={`${empleado.last_name}, ${empleado.first_name}`}
         bajada={empleado.terminated_at ? "Baja · Ficha de consulta" : "Empleado activo"}
         acciones={
-          !empleado.terminated_at && (
+          empleado.terminated_at ? (
+            <BorrarParaSiempre
+              accion={borrarEmpleado.bind(null, empleado.id, empleado.updated_at)}
+              pregunta={`¿Borrar la ficha de ${empleado.first_name} ${empleado.last_name} para siempre? No se puede deshacer.`}
+            />
+          ) : (
             <>
               <BotonEnlace href={`/empleados/${empleado.id}/editar`}>
                 <Pencil className="h-5 w-5" aria-hidden="true" />

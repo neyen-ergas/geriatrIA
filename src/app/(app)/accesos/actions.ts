@@ -1,5 +1,6 @@
 "use server";
 
+import { mensajeBorradoCuenta } from "@/lib/borrado-mensajes";
 import { revalidatePath } from "next/cache";
 import { requerirSesion } from "@/lib/auth";
 import {
@@ -50,6 +51,24 @@ export async function guardarAcceso(
   }
   revalidatePath("/", "layout");
   return { error: null, ok: true };
+}
+
+export async function borrarCuenta(
+  usuarioId: string,
+  version: string | null,
+  _anterior: { error: string | null },
+  _datos: FormData,
+): Promise<{ error: string | null }> {
+  await requerirSesion("administration");
+  const cliente = await createClient();
+  const { error } = await cliente.rpc("delete_user_account", {
+    p_user_id: usuarioId,
+    // Una cuenta que nunca tuvo perfil no tiene versión: la base espera null.
+    p_expected_updated_at: version as string,
+  });
+  if (error) return { error: mensajeBorradoCuenta(error) };
+  revalidatePath("/", "layout");
+  return { error: null };
 }
 
 export type ResultadoInvitacion = {

@@ -6,6 +6,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- El Administrador puede borrar para siempre una consulta cargada por error,
+  desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
+  `20261213000000_delete_consultation`.
+- Borrar para siempre cuentas suspendidas (en Accesos) y fichas de empleados
+  dados de baja (en Empleados), con confirmación. Sirve para limpiar pruebas:
+  lo que ya cargó datos, turnos o entrevistas se conserva y la pantalla explica
+  por qué. Requiere aplicar la migración
+  `20261213020000_delete_accounts_and_employees.sql`.
+
 ### Cambiado
 
 - Admisión es un tablero de tarjetas: una columna por etapa (Nuevas,
@@ -13,17 +24,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   tarjeta tiene el teléfono y el botón del paso siguiente, incluida la visita,
   que se agenda en la misma tarjeta; en la computadora también se arrastra. Se
   quitan los filtros por estado y la paginación; la búsqueda sigue igual.
+- Accesos ya no muestra «Sin ficha vinculada. Vincular desde Empleados»: una
+  cuenta funciona igual sin ficha, y el vínculo sigue siendo opcional desde la
+  ficha del empleado.
 - Las cuotas mensuales se crean solas. Cada estadía activa con cuota mensual
   tiene la cuota de cada mes con ese importe y su día de vencimiento, sin
   cargarla a mano. Cambiar la cuota mensual vale para los meses que vienen. La
   cuenta muestra cuánto se cobra, cuándo vence y un botón para cambiarlo.
   Requiere aplicar la migración `20261213010000_automatic_monthly_charges.sql`.
-
-### Agregado
-
-- El Administrador puede borrar para siempre una consulta cargada por error,
-  desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
-  `20261213000000_delete_consultation`.
 
 ### Corregido
 

@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { crearEnlaceContrasena, guardarAcceso, invitarCuenta } from "./actions";
+import {
+  borrarCuenta,
+  crearEnlaceContrasena,
+  guardarAcceso,
+  invitarCuenta,
+} from "./actions";
 
 const mocks = vi.hoisted(() => ({
   sesion: vi.fn(),
@@ -217,5 +222,39 @@ describe("crearEnlaceContrasena", () => {
       error: expect.stringContaining("No se pudo crear el enlace"),
       enlace: null,
     });
+  });
+});
+
+describe("borrar una cuenta para siempre", () => {
+  it("exige administración y no llama a la base sin permiso", async () => {
+    mocks.sesion.mockRejectedValue(new Error("DENEGADO"));
+    await expect(
+      borrarCuenta("cuenta", "v1", { error: null }, new FormData()),
+    ).rejects.toThrow("DENEGADO");
+    expect(mocks.sesion).toHaveBeenCalledWith("administration");
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("borra con la versión que vio la persona y refresca la navegación", async () => {
+    const version = "2026-12-13T12:00:00.123456Z";
+    expect(
+      await borrarCuenta("cuenta", version, { error: null }, new FormData()),
+    ).toEqual({
+      error: null,
+    });
+    expect(mocks.rpc).toHaveBeenCalledWith("delete_user_account", {
+      p_user_id: "cuenta",
+      p_expected_updated_at: version,
+    });
+    expect(mocks.revalidar).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("explica por qué no se borra una cuenta con datos cargados", async () => {
+    mocks.rpc.mockResolvedValue({
+      error: { code: "23503", message: "account_has_history" },
+    });
+    const resultado = await borrarCuenta("cuenta", null, { error: null }, new FormData());
+    expect(resultado.error).toContain("ya cargó datos");
+    expect(mocks.revalidar).not.toHaveBeenCalled();
   });
 });

@@ -29,7 +29,9 @@ export default async function AccesosPage() {
       </ul>
       <p className="mb-5 max-w-[70ch] text-base leading-relaxed text-piedra-700">
         Los cambios se aplican en el siguiente pedido. Suspender el acceso conserva los
-        registros de la persona. Debe quedar al menos un Administrador habilitado.
+        registros de la persona. Una cuenta suspendida que nunca cargó datos, como una de
+        prueba, se puede borrar para siempre. Debe quedar al menos un Administrador
+        habilitado.
       </p>
       <FormularioInvitacion />
       <h2 className="mt-8 mb-4 text-xl font-bold text-piedra-950">Cuentas</h2>

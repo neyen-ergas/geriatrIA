@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { guardarEmpleado, darBajaEmpleado } from "./actions";
+import { borrarEmpleado, guardarEmpleado, darBajaEmpleado } from "./actions";
 const mocks = vi.hoisted(() => ({
   sesion: vi.fn(),
   cliente: vi.fn(),
@@ -80,3 +80,35 @@ function formulario(): FormData {
     datos.set(campo, valor);
   return datos;
 }
+
+it("borra la ficha de un empleado dado de baja y vuelve al listado de bajas", async () => {
+  mocks.sesion.mockResolvedValue("admin");
+  mocks.cliente.mockResolvedValue({ rpc: mocks.rpc });
+  mocks.rpc.mockResolvedValue({ data: "empleado", error: null });
+  await expect(
+    borrarEmpleado("empleado", VERSION, { error: null }, new FormData()),
+  ).rejects.toThrow("REDIRECT");
+  expect(mocks.sesion).toHaveBeenCalledWith("administration");
+  expect(mocks.rpc).toHaveBeenCalledWith("delete_employee", {
+    p_id: "empleado",
+    p_expected_updated_at: VERSION,
+  });
+  expect(mocks.redirigir).toHaveBeenCalledWith("/empleados?estado=bajas");
+});
+
+it("explica por qué no se borra una ficha con turnos", async () => {
+  mocks.sesion.mockResolvedValue("admin");
+  mocks.cliente.mockResolvedValue({ rpc: mocks.rpc });
+  mocks.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "23503", message: "employee_has_history" },
+  });
+  const resultado = await borrarEmpleado(
+    "empleado",
+    VERSION,
+    { error: null },
+    new FormData(),
+  );
+  expect(resultado.error).toContain("turnos o entrevistas");
+  expect(mocks.redirigir).not.toHaveBeenCalled();
+});
