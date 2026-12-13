@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createClient as crearSupabase } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
-import { listarCuentas, listarCuotas, obtenerCuenta, obtenerCuota } from "./pagos-datos";
+import {
+  listarCuentas,
+  listarCuotas,
+  listarDeudores,
+  obtenerCuenta,
+  obtenerCuota,
+} from "./pagos-datos";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
@@ -47,7 +53,8 @@ beforeEach(() => {
               }),
               { status: 403 },
             );
-          return new Response(metodo === "HEAD" ? null : JSON.stringify(respuesta), {
+          const cuerpo = typeof respuesta === "function" ? respuesta(url) : respuesta;
+          return new Response(metodo === "HEAD" ? null : JSON.stringify(cuerpo), {
             status: 200,
             headers: total === null ? {} : { "content-range": `0-49/${total}` },
           });
@@ -165,5 +172,75 @@ describe("lecturas de cuentas y cuotas", () => {
     expect((await obtenerCuenta(estadia))?.discharged_at).toBe("2026-02-01");
     expect(solicitudes[0].url.searchParams.get("id")).toBe(`eq.${estadia}`);
     expect(solicitudes[0].url.searchParams.has("discharged_at")).toBe(false);
+  });
+
+  it("lista primero a quien más debe, con el teléfono de quien paga", async () => {
+    const otra = "33333333-3333-4333-8333-333333333333";
+    const persona = (id: string, apellido: string) => ({
+      id,
+      resident_id: `r-${id}`,
+      admitted_at: "2026-01-01",
+      discharged_at: null,
+      monthly_fee: 1000,
+      due_day: 10,
+      currency: "ARS",
+      residents: { first_name: "Ejemplo", last_name: apellido, dni: "123" },
+    });
+    respuesta = (url: URL) => {
+      if (url.pathname.endsWith("/admissions"))
+        return [persona(estadia, "Alfa"), persona(otra, "Beta")];
+      if (url.pathname.endsWith("/family_contacts"))
+        return [
+          {
+            resident_id: `r-${otra}`,
+            first_name: "Ana",
+            last_name: "Beta",
+            relationship: "Hija",
+            phone: "1155550101",
+            is_payment_responsible: true,
+            is_emergency_contact: false,
+          },
+        ];
+      if (url.searchParams.get("select") === "admission_id")
+        return [
+          { admission_id: estadia },
+          { admission_id: otra },
+          { admission_id: otra },
+        ];
+      return [
+        { admission_id: estadia, balance: 100, currency: "ARS", is_overdue: true },
+        { admission_id: otra, balance: 900, currency: "ARS", is_overdue: true },
+        { admission_id: otra, balance: 50, currency: "ARS", is_overdue: false },
+      ];
+    };
+    const resultado = await listarDeudores("1");
+    expect(resultado.total).toBe(2);
+    expect(resultado.cuentas.map(cuenta => cuenta.id)).toEqual([otra, estadia]);
+    expect(resultado.cobros[otra]).toEqual({
+      vencido: { ARS: 900 },
+      porVencer: { ARS: 50 },
+      contacto: {
+        nombre: "Ana Beta",
+        relacion: "Hija",
+        telefono: "1155550101",
+        responsable: true,
+      },
+    });
+    const vencidas = solicitudes[0].url.searchParams;
+    expect(vencidas.get("is_overdue")).toBe("eq.true");
+    expect(vencidas.get("balance")).toBe("gt.0");
+    const cuentas = solicitudes.find(s => s.url.pathname.endsWith("/admissions"));
+    expect(cuentas?.url.searchParams.get("id")).toBe(`in.(${estadia},${otra})`);
+  });
+
+  it("no consulta cuentas si nadie tiene cuotas vencidas", async () => {
+    respuesta = [];
+    expect(await listarDeudores("1")).toEqual({
+      cuentas: [],
+      cobros: {},
+      total: 0,
+      pagina: 1,
+    });
+    expect(solicitudes).toHaveLength(1);
   });
 });
