@@ -31,6 +31,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- Logo nuevo: una puerta de casona con la luz prendida en ocre, sobre su umbral,
+  en lugar de la baldosa. El «IA» del nombre ahora mide lo mismo que las
+  minúsculas y ya no queda más alto que «geriatr». El favicon usa la misma
+  puerta. La marca pasa a `src/components/marca.tsx`. No requiere migración.
+
 - Alta guiada para personas que no se manejan con la tecnología: el enlace de
   invitación abre una bienvenida de tres pasos con letra grande (Empezar, elegir
   la contraseña viendo lo escrito y cuántos caracteres faltan, y Listo) y un

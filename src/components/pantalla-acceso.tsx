@@ -1,4 +1,4 @@
-import { MarcaGeriatria } from "@/components/baldosa";
+import { MarcaGeriatria } from "@/components/marca";
 
 /**
  * Marco de las pantallas fuera de la sesión: el riel verde de la app se abre a
