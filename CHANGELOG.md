@@ -12,6 +12,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   reemplazar después, desde «Editar». Se aceptan fotos HEIC del celular y
   archivos de hasta 10 MB; las fotos grandes se achican antes de cargarlas.
   Requiere la migración `20261213040000_resident_document_files`.
+- Pagos muestra en cada cuenta cuánto debe vencido y cuánto está por vencer, y
+  a quién llamar para cobrar: el responsable de pago (o, si no hay, el contacto
+  de emergencia u otro familiar) con su teléfono para tocar y llamar. La nueva
+  lista «Deben» junta las cuentas con cuotas vencidas sin pagar, activas o
+  finalizadas, de la que más debe a la que menos.
+
 - El Administrador puede borrar para siempre una consulta cargada por error,
   desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
   `20261213000000_delete_consultation`.
