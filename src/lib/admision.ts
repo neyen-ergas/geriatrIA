@@ -120,3 +120,52 @@ export function formatearDia(fecha: string): string {
   const [anio, mes, dia] = fecha.split("-").map(Number);
   return fechaLarga.format(new Date(anio, mes - 1, dia));
 }
+
+/**
+ * Columnas del tablero de Admisión, en el orden en que avanza una consulta.
+ * Los títulos coinciden con `ETIQUETAS_ESTADO` para que la consulta se llame
+ * igual en el tablero, en su detalle y en la agenda; la ayuda dice qué falta.
+ */
+export const COLUMNAS_TABLERO: readonly {
+  estado: Estado;
+  titulo: string;
+  ayuda: string;
+  vacia: string;
+  borde: string;
+}[] = [
+  {
+    estado: "nuevo",
+    titulo: "Nuevas",
+    ayuda: "Hay que llamarlas.",
+    vacia: "No hay consultas para llamar.",
+    borde: "border-ocre-300",
+  },
+  {
+    estado: "contactado",
+    titulo: "Contactadas",
+    ayuda: "Ya hablamos; falta agendar la visita.",
+    vacia: "Nadie espera que le agenden la visita.",
+    borde: "border-cobalto-200",
+  },
+  {
+    estado: "visita_agendada",
+    titulo: "Visita agendada",
+    ayuda: "Vienen a conocer la casa.",
+    vacia: "No hay visitas agendadas.",
+    borde: "border-casona-200",
+  },
+  {
+    estado: "ingreso",
+    titulo: "Ingresaron",
+    ayuda: "Ya son residentes.",
+    vacia: "Todavía no ingresó nadie desde una consulta.",
+    borde: "border-casona-300",
+  },
+  {
+    estado: "descartada",
+    titulo: "Descartadas",
+    ayuda: "No siguieron adelante.",
+    vacia: "No hay consultas descartadas.",
+    borde: "border-piedra-300",
+  },
+];

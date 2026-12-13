@@ -145,39 +145,3 @@ export function CircuitoAdmision({ estado }: { estado: Estado }): React.ReactEle
     </div>
   );
 }
-
-/** Marca de geriatrIA: la baldosa completa, en los colores del riel. */
-export function MarcaGeriatria({
-  className,
-}: {
-  className?: string;
-}): React.ReactElement {
-  return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg viewBox="0 0 40 40" className="h-8 w-8 shrink-0" aria-hidden="true">
-        <rect
-          x="0.5"
-          y="0.5"
-          width="39"
-          height="39"
-          rx="3"
-          className="fill-casona-950 stroke-casona-700"
-        />
-        {[0, 90, 180, 270].map(giro => (
-          <g key={giro} transform={`rotate(${giro} 20 20)`}>
-            <path d={HOJA} className="fill-ocre-300" />
-            <path
-              d={ESQUINA}
-              className="fill-casona-300"
-              transform="translate(0.5 0.5)"
-            />
-          </g>
-        ))}
-        <circle cx="20" cy="20" r="2.25" className="fill-casona-950" />
-      </svg>
-      <span className="text-xl font-bold">
-        geriatr<span className="text-ocre-300">IA</span>
-      </span>
-    </span>
-  );
-}

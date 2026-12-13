@@ -1244,6 +1244,10 @@ export type Database = {
         Returns: string
       }
       current_app_role: { Args: never; Returns: string }
+      delete_consulta: {
+        Args: { p_expected_updated_at: string; p_id: string }
+        Returns: string
+      }
       delete_employee: {
         Args: { p_expected_updated_at: string; p_id: string }
         Returns: string

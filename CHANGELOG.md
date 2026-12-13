@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- El Administrador puede borrar para siempre una consulta cargada por error,
+  desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
+  `20261213000000_delete_consultation`.
 - Borrar para siempre cuentas suspendidas (en Accesos) y fichas de empleados
   dados de baja (en Empleados), con confirmación. Sirve para limpiar pruebas:
   lo que ya cargó datos, turnos o entrevistas se conserva y la pantalla explica
@@ -16,6 +19,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Cambiado
 
+- Admisión es un tablero de tarjetas: una columna por etapa (Nuevas,
+  Contactadas, Visita agendada, Ingresaron) y las descartadas aparte. Cada
+  tarjeta tiene el teléfono y el botón del paso siguiente, incluida la visita,
+  que se agenda en la misma tarjeta; en la computadora también se arrastra. Se
+  quitan los filtros por estado y la paginación; la búsqueda sigue igual.
 - Accesos ya no muestra «Sin ficha vinculada. Vincular desde Empleados»: una
   cuenta funciona igual sin ficha, y el vínculo sigue siendo opcional desde la
   ficha del empleado.
@@ -44,6 +52,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Next.js 15.5.29, que corrige tres avisos de seguridad de 15.5.28.
 
 ### Cambiado
+
+- Logo nuevo: una puerta de casona con la luz prendida en ocre, sobre su umbral,
+  en lugar de la baldosa. El «IA» del nombre ahora mide lo mismo que las
+  minúsculas y ya no queda más alto que «geriatr». El favicon usa la misma
+  puerta. La marca pasa a `src/components/marca.tsx`. No requiere migración.
 
 - Alta guiada para personas que no se manejan con la tecnología: el enlace de
   invitación abre una bienvenida de tres pasos con letra grande (Empezar, elegir

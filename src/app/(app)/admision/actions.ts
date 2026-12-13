@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { requerirSesion } from "@/lib/auth";
 import {
+  mensajeErrorBorradoConsulta,
   mensajeErrorGestionConsulta,
+  validarBorradoConsulta,
   validarGestionConsulta,
   type AccionConsulta,
 } from "@/lib/gestion-consulta";
@@ -42,6 +44,29 @@ export async function guardarNotas(
 ): Promise<Resultado> {
   await requerirSesion("operational.write");
   return guardarCambio("save_notes", formData);
+}
+
+/** Borra para siempre una consulta cargada por error. Solo Administrador. */
+export async function borrarConsulta(
+  _previo: Resultado,
+  formData: FormData,
+): Promise<Resultado> {
+  await requerirSesion("administration");
+  const validacion = validarBorradoConsulta(formData);
+  if (!validacion.ok) return { ok: false, error: validacion.error };
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("delete_consulta", validacion.datos);
+    if (error || !data) return { ok: false, error: mensajeErrorBorradoConsulta(error) };
+  } catch (error) {
+    return { ok: false, error: mensajeErrorBorradoConsulta(error) };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admision");
+  revalidatePath("/admision/agenda");
+  return { ok: true, error: null };
 }
 
 async function guardarCambio(
