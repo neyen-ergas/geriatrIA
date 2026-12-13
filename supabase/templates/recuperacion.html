@@ -1,0 +1,36 @@
+<!-- Recuperación pedida desde /recuperar. El enlace usa token_hash y lo recibe
+     /auth/confirmar, que pasa a la bienvenida: funciona en cualquier navegador y
+     la vista previa del correo no lo gasta. No reemplazar por {{ .ConfirmationURL }}:
+     ese enlace usa PKCE y solo sirve en el mismo navegador que hizo el pedido. -->
+<div
+  style="
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #1f1d1a;
+    max-width: 560px;
+  "
+>
+  <h1 style="font-size: 24px">Tu contraseña nueva de geriatrIA</h1>
+  <p>Pediste elegir una contraseña nueva. Tocá el botón y seguí los pasos.</p>
+  <p style="margin: 28px 0">
+    <a
+      href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery"
+      style="
+        background: #2f5d4a;
+        color: #ffffff;
+        padding: 14px 24px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+      "
+      >Elegir mi contraseña nueva</a
+    >
+  </p>
+  <p>Tu usuario sigue siendo este correo: <strong>{{ .Email }}</strong></p>
+  <p style="font-size: 16px; color: #57534e">
+    El enlace sirve por una hora. Si venció, entrá a {{ .SiteURL }}/recuperar y pedí otro.
+    Si no pediste cambiar tu contraseña, podés ignorar este mensaje: tu contraseña sigue
+    igual.
+  </p>
+</div>

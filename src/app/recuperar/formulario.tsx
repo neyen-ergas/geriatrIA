@@ -27,6 +27,10 @@ export function FormularioRecuperacion(): React.ReactElement {
     setMensaje("");
     try {
       const supabase = createClient();
+      // Si había una sesión vieja que ya no se puede renovar, el SDK la borra al
+      // cargarla y borra también los verificadores pendientes. Hay que esperar
+      // eso antes de crear el del pedido nuevo.
+      await supabase.auth.getSession();
       const { error } = await supabase.auth.resetPasswordForEmail(correo.trim(), {
         redirectTo: `${window.location.origin}/auth/recuperar`,
       });

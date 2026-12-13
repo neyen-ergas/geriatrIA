@@ -77,6 +77,15 @@ describe("enlace de contraseña nueva", () => {
     expect(rutaNuevaContrasena(undefined)).toBeNull();
   });
 
+  it("acepta el token del correo de recuperación, que trae el prefijo pkce_", () => {
+    expect(rutaNuevaContrasena(`pkce_${"ab".repeat(28)}`)).toBe(
+      `/bienvenida?token_hash=pkce_${"ab".repeat(28)}&type=recovery`,
+    );
+    expect(rutaNuevaContrasena("pkce_")).toBeNull();
+    expect(rutaNuevaContrasena(`pkce_pkce_${"ab".repeat(28)}`)).toBeNull();
+    expect(rutaNuevaContrasena(`PKCE${"ab".repeat(28)}`)).toBeNull();
+  });
+
   it("acepta solo los dos tipos de enlace que se mandan por WhatsApp", () => {
     expect(esTipoEnlace("invite")).toBe(true);
     expect(esTipoEnlace("recovery")).toBe(true);
