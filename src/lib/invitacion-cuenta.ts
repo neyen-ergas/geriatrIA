@@ -46,9 +46,13 @@ export function mensajeInvitacion(codigo: unknown): string {
     : MENSAJES.fallo;
 }
 
-/** Los tokens de invitación de Supabase son hexadecimales. */
+/**
+ * Los tokens de los enlaces de Supabase son hexadecimales. Los del correo de
+ * recuperación pedido desde `/recuperar` llevan además el prefijo `pkce_`,
+ * porque el pedido usa PKCE; `verifyOtp` los acepta igual con ese prefijo.
+ */
 export function esTokenInvitacion(tokenHash: unknown): tokenHash is string {
-  return typeof tokenHash === "string" && /^[0-9a-f]{20,128}$/i.test(tokenHash);
+  return typeof tokenHash === "string" && /^(pkce_)?[0-9a-f]{20,128}$/i.test(tokenHash);
 }
 
 /**

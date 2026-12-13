@@ -25,6 +25,13 @@ export default function EnlaceVencidoPage(): React.ReactElement {
         <li>Pedile que te mande uno nuevo por WhatsApp.</li>
         <li>Tocá el enlace nuevo apenas te llegue.</li>
       </ol>
+      <p className="mt-6 text-lg text-piedra-700">
+        ¿Lo pediste vos con «Olvidé mi contraseña»?{" "}
+        <Link href="/recuperar" className="font-semibold text-casona-800 underline">
+          Pedí otro correo
+        </Link>
+        .
+      </p>
       <p className="mt-6 text-lg text-piedra-700">¿Ya elegiste tu contraseña antes?</p>
       <Link
         href="/login"

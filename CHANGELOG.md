@@ -6,6 +6,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- El enlace del correo de «Olvidé mi contraseña» fallaba con «El enlace no es
+  válido» si quien lo abría tenía una sesión vieja guardada: al intentar
+  renovarla, el SDK borraba también el verificador del pedido. El middleware ya
+  no toca la sesión en `/auth/recuperar` y el formulario espera esa limpieza.
+- Con la plantilla nueva `supabase/templates/recuperacion.html`, el enlace de
+  recuperación sirve en cualquier navegador o dispositivo y pasa por la misma
+  bienvenida que el enlace por WhatsApp. Hay que pegarla en Supabase
+  (Authentication → Email Templates → Reset Password). No requiere migración.
+
 ### Seguridad
 
 - `/restablecer` ya no cambia la contraseña de una sesión abierta con contraseña:

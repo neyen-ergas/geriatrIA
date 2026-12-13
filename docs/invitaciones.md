@@ -100,7 +100,9 @@ La clave no llega a Vercel, al navegador ni al repositorio.
    `/auth/recuperar` de ese origen, para «Olvidé mi contraseña».
 3. Opcional: subir **Email OTP Expiration** para que el enlace dure más que una
    hora. La plantilla `supabase/templates/invitacion.html` solo se usa en el
-   entorno local o si se vuelve a invitar por correo.
+   entorno local o si se vuelve a invitar por correo. La de recuperación
+   (`supabase/templates/recuperacion.html`) sí hay que pegarla: ver
+   [recuperación de acceso](recuperacion-acceso.md#configuración-por-residencia).
 
 ## Entrega de correos (recuperación de contraseña)
 

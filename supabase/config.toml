@@ -248,6 +248,12 @@ otp_expiry = 3600
 subject = "Te invitaron a geriatrIA"
 content_path = "./supabase/templates/invitacion.html"
 
+# Recuperación desde /recuperar: el enlace usa token_hash para que sirva en
+# cualquier navegador (ver docs/recuperacion-acceso.md).
+[auth.email.template.recovery]
+subject = "Elegí tu contraseña nueva de geriatrIA"
+content_path = "./supabase/templates/recuperacion.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true
