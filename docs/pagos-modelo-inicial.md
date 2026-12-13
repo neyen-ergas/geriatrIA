@@ -42,8 +42,9 @@ El sistema permitirá:
   pero el dueño podrá confirmarlo o ajustarlo antes de guardarla.
 - Una cuota podrá recibir varios pagos parciales.
 - Todos los importes usarán inicialmente pesos argentinos (`ARS`).
-- Las cuotas se generarán manualmente, una por vez. La generación automática y
-  masiva se evaluará cuando el flujo básico esté validado con usuarios reales.
+- Desde diciembre de 2026 las cuotas se generan solas: ver
+  [Cuotas automáticas](#cuotas-automáticas). Sigue existiendo la creación a mano
+  para un mes anulado o un cargo distinto.
 - Los comprobantes serán opcionales y se guardarán como archivos privados.
 
 Quedan fuera de esta versión la facturación fiscal, los egresos, los sueldos,
@@ -348,3 +349,26 @@ Crear cuotas, registrar pagos y anular pagos o cuotas revalida también este
 listado. Conteo y filas son lecturas independientes: un cambio simultáneo de
 otra sesión se refleja al recargar. Los errores usan la pantalla recuperable
 de Contabilidad. No requiere migraciones ni modifica datos remotos.
+
+## Cuotas automáticas
+
+Cada estadía activa con cuota mensual mayor a cero tiene su cuota de cada mes
+sin que nadie la cree. La función `generate_due_monthly_charges()` crea las que
+falten desde el mes de ingreso (o diciembre de 2026, lo que sea más tarde) hasta
+el mes actual en hora de Argentina:
+
+- El importe es `admissions.monthly_fee` en el momento de crearla. Cambiar la
+  cuota mensual vale para los meses siguientes; las cuotas ya creadas no cambian.
+- El vencimiento es `admissions.due_day`, ajustado al último día en los meses
+  más cortos.
+- Nunca duplica un mes y nunca recrea un mes que ya tuvo cuota, aunque esté
+  anulada: una anulación es una decisión y se respeta. Ese mes se crea a mano.
+- Las estadías dadas de baja no generan cuotas.
+- No completa meses anteriores a diciembre de 2026, cuando las cuotas se
+  cargaban a mano, para no inventar deudas viejas.
+
+La aplicación la llama al abrir Inicio, Pagos, una cuenta y Vencimientos, solo
+para perfiles que pueden cargar datos. Es idempotente, así que no importa
+cuántas veces se abra. Si falla, la pantalla sigue y el aviso de cuotas sin
+crear muestra lo pendiente. La cuota queda a nombre de quien abrió la pantalla
+y figura en la auditoría como cualquier otra.

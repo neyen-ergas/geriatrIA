@@ -27,6 +27,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Accesos ya no muestra «Sin ficha vinculada. Vincular desde Empleados»: una
   cuenta funciona igual sin ficha, y el vínculo sigue siendo opcional desde la
   ficha del empleado.
+- Las cuotas mensuales se crean solas. Cada estadía activa con cuota mensual
+  tiene la cuota de cada mes con ese importe y su día de vencimiento, sin
+  cargarla a mano. Cambiar la cuota mensual vale para los meses que vienen. La
+  cuenta muestra cuánto se cobra, cuándo vence y un botón para cambiarlo.
+  Requiere aplicar la migración `20261213010000_automatic_monthly_charges.sql`.
 
 ### Corregido
 
