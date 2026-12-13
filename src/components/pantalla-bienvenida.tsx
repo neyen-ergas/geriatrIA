@@ -1,4 +1,4 @@
-import { MarcaGeriatria } from "@/components/baldosa";
+import { MarcaGeriatria } from "@/components/marca";
 import { TOTAL_PASOS_BIENVENIDA } from "@/lib/bienvenida";
 import { cn } from "@/lib/utils";
 

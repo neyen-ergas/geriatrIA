@@ -315,7 +315,11 @@ Todos salen de `src/components/ui.tsx`; ninguna pantalla arma los suyos.
 
 ### Baldosa de progreso
 
-Firma del sistema. Un cuadrado de 40×40 con cuatro hojas que forman una flor y cuatro triángulos en las esquinas; cada paso del circuito de admisión completa un cuarto en sentido horario. Los cuartos llenos van en `ocre-500` mientras el circuito sigue y pasan a `casona-600` al ingresar; los vacíos quedan en `piedra-100` con contorno `piedra-300`. Una consulta descartada conserva la baldosa en contorno punteado, sin relleno. Mide 28px en las filas, 36px en la bandeja y 56px en el detalle y la próxima acción. Siempre va acompañada del estado en texto o en `aria-label`. La marca geriatrIA es la misma baldosa completa en los colores del riel.
+Firma del sistema. Un cuadrado de 40×40 con cuatro hojas que forman una flor y cuatro triángulos en las esquinas; cada paso del circuito de admisión completa un cuarto en sentido horario. Los cuartos llenos van en `ocre-500` mientras el circuito sigue y pasan a `casona-600` al ingresar; los vacíos quedan en `piedra-100` con contorno `piedra-300`. Una consulta descartada conserva la baldosa en contorno punteado, sin relleno. Mide 28px en las filas, 36px en la bandeja y 56px en el detalle y la próxima acción. Siempre va acompañada del estado en texto o en `aria-label`.
+
+### Marca
+
+`MarcaGeriatria` (`src/components/marca.tsx`): sobre una baldosa `casona-950` con borde `casona-700`, la puerta de dos hojas de una casona, con el abanico arriba y la luz prendida en `ocre-300`, apoyada en un umbral `casona-300`. Mide 32px en el riel y las pantallas de acceso, y 28px (`compacta`) en la pastilla de la barra superior del celular. El nombre va en texto: «geriatr» en 700 y blanco; «IA» en 800 y `ocre-300` al 75% del cuerpo, para que sus mayúsculas midan lo mismo que la altura de x (496/668 en Atkinson Hyperlegible Next) y no queden más altas que el resto de la palabra. Es la única excepción a la regla de la minúscula de oración. El favicon (`src/app/icon.tsx`) es la misma puerta, más ancha y sin el abanico, para leerse a 16px.
 
 ### Banda de la próxima acción
 

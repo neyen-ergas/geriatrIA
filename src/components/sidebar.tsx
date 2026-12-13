@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MarcaGeriatria } from "@/components/baldosa";
+import { MarcaGeriatria } from "@/components/marca";
 import { cn } from "@/lib/utils";
 import { NAV } from "@/lib/nav";
 import { ETIQUETAS_ROL, puedeVerSeccion, type Rol } from "@/lib/permisos";
