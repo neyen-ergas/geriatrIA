@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CircleAlert, Search, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  CircleAlert,
+  CircleCheck,
+  Phone,
+  Search,
+  Wallet,
+} from "lucide-react";
 import {
   Aviso,
   Badge,
@@ -15,11 +23,24 @@ import {
 } from "@/components/ui";
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
-import { listarCuentas } from "@/lib/pagos-datos";
+import {
+  listarCobros,
+  listarCuentas,
+  listarDeudores,
+  type Cuenta,
+} from "@/lib/pagos-datos";
 import { listarCuotasSinCrear } from "@/lib/cuotas-sin-crear";
 import { generarCuotasPendientes } from "@/lib/cuotas-automaticas";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
-import { enlaceContabilidad, formatearFechaPago } from "@/lib/pagos";
+import {
+  enlaceContabilidad,
+  enlaceTelefono,
+  formatearFechaPago,
+  formatearMontos,
+  vistaCuentas,
+  type Cobro,
+  type VistaCuentas,
+} from "@/lib/pagos";
 import { cn } from "@/lib/utils";
 import { busquedaPersonas } from "@/lib/busqueda-personas";
 
@@ -37,16 +58,34 @@ export default async function ContabilidadPage({
   const rol = await requerirSesion("operational.read");
   await generarCuotasPendientes(rol);
   const parametros = await searchParams;
-  const bajas = parametros.estado === "bajas";
+  const vista = vistaCuentas(parametros.estado);
+  const bajas = vista === "bajas";
   const busqueda = busquedaPersonas(parametros.buscar);
-  const { cuentas, total, pagina } = await listarCuentas(
-    bajas,
-    parametros.pagina,
-    busqueda,
-  );
+  let cuentas: Cuenta[];
+  let total: number;
+  let pagina: number;
+  let cobros: Record<string, Cobro> = {};
+  let errorCobros = false;
+  if (vista === "deben") {
+    ({ cuentas, cobros, total, pagina } = await listarDeudores(
+      parametros.pagina,
+      busqueda,
+    ));
+  } else {
+    ({ cuentas, total, pagina } = await listarCuentas(
+      bajas,
+      parametros.pagina,
+      busqueda,
+    ));
+    try {
+      cobros = await listarCobros(cuentas);
+    } catch {
+      errorCobros = true;
+    }
+  }
   let sinCrear = new Set<string>();
   let errorCuotas = false;
-  if (!bajas) {
+  if (vista === "activos") {
     try {
       sinCrear = new Set(
         (await listarCuotasSinCrear(hoyEnArgentina().slice(0, 7))).map(
@@ -70,7 +109,12 @@ export default async function ContabilidadPage({
         }
       />
 
-      {!bajas && errorCuotas && (
+      {errorCobros && (
+        <Aviso tono="error" titulo="No pudimos calcular lo que debe cada cuenta">
+          Abrí cada cuenta para ver sus saldos.
+        </Aviso>
+      )}
+      {vista === "activos" && errorCuotas && (
         <Aviso
           tono="error"
           titulo="No pudimos comprobar si faltan cuotas por crear este mes"
@@ -78,7 +122,7 @@ export default async function ContabilidadPage({
           Revisá cada cuenta.
         </Aviso>
       )}
-      {!bajas && !errorCuotas && sinCrear.size > 0 && (
+      {vista === "activos" && !errorCuotas && sinCrear.size > 0 && (
         <Aviso
           tono="pendiente"
           titulo={`${sinCrear.size} ${sinCrear.size === 1 ? "cuenta no tiene" : "cuentas no tienen"} la cuota de este mes`}
@@ -88,23 +132,39 @@ export default async function ContabilidadPage({
         </Aviso>
       )}
 
-      <nav aria-label="Estado de las estadías" className="flex flex-wrap gap-2">
-        {[false, true].map(finalizada => (
+      <nav aria-label="Qué cuentas ver" className="flex flex-wrap gap-2">
+        {(
+          [
+            ["activos", "Residentes activos"],
+            ["deben", "Deben"],
+            ["bajas", "Estadías finalizadas"],
+          ] as const satisfies readonly (readonly [VistaCuentas, string])[]
+        ).map(([destino, etiqueta]) => (
           <Link
-            key={String(finalizada)}
-            href={enlaceContabilidad(1, finalizada, busqueda)}
-            aria-current={bajas === finalizada ? "page" : undefined}
+            key={destino}
+            href={enlaceContabilidad(1, destino, busqueda)}
+            aria-current={vista === destino ? "page" : undefined}
             className={cn(
               "inline-flex min-h-11 items-center rounded-md border px-4 text-base font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 focus-visible:ring-offset-2",
-              bajas === finalizada
+              vista === destino
                 ? "border-ocre-400 bg-ocre-300 text-casona-950"
                 : "border-piedra-200 bg-white text-piedra-700 hover:bg-piedra-50 hover:text-piedra-900",
             )}
           >
-            {finalizada ? "Estadías finalizadas" : "Residentes activos"}
+            {etiqueta}
           </Link>
         ))}
       </nav>
+
+      {vista === "deben" && total > 0 && (
+        <p role="status" className="text-base text-piedra-700">
+          {total === 1
+            ? "Una cuenta tiene cuotas vencidas sin pagar."
+            : `${total} cuentas tienen cuotas vencidas sin pagar.`}{" "}
+          Están ordenadas de la que más debe a la que menos, con el teléfono de quien
+          paga.
+        </p>
+      )}
 
       <Card className="p-4 sm:p-5">
         <form
@@ -112,7 +172,7 @@ export default async function ContabilidadPage({
           role="search"
           className="flex flex-col gap-3 sm:flex-row sm:items-end"
         >
-          {bajas && <input type="hidden" name="estado" value="bajas" />}
+          {vista !== "activos" && <input type="hidden" name="estado" value={vista} />}
           <div className="min-w-0 flex-1">
             <Label htmlFor="buscar">Buscar cuenta por nombre, apellido o DNI</Label>
             <Input
@@ -131,7 +191,7 @@ export default async function ContabilidadPage({
             </Button>
             {busqueda && (
               <Link
-                href={enlaceContabilidad(1, bajas)}
+                href={enlaceContabilidad(1, vista)}
                 className={cn(CLASES_ENLACE, "inline-flex min-h-11 items-center px-2")}
               >
                 Limpiar
@@ -148,6 +208,11 @@ export default async function ContabilidadPage({
             titulo={`No encontramos cuentas para “${busqueda}”`}
           >
             Probá con otro nombre o DNI.
+          </EstadoVacio>
+        ) : vista === "deben" ? (
+          <EstadoVacio icono={CircleCheck} titulo="Nadie tiene cuotas vencidas sin pagar">
+            Cuando una cuota pase su vencimiento sin pagarse completa, la cuenta aparece
+            acá.
           </EstadoVacio>
         ) : bajas ? (
           <EstadoVacio
@@ -173,43 +238,11 @@ export default async function ContabilidadPage({
           <ul className="divide-y divide-piedra-200">
             {cuentas.map(cuenta => (
               <li key={cuenta.id}>
-                <Link
-                  href={`/contabilidad/${cuenta.id}`}
-                  className="group flex flex-col gap-4 p-4 transition-colors duration-150 hover:bg-piedra-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-casona-700 sm:flex-row sm:items-center sm:justify-between sm:p-5"
-                >
-                  <div className="flex min-w-0 items-start gap-3.5">
-                    <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-casona-100 text-base font-bold text-casona-900"
-                      aria-hidden="true"
-                    >
-                      {cuenta.residents.last_name.slice(0, 1)}
-                      {cuenta.residents.first_name.slice(0, 1)}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="break-words text-lg font-bold text-piedra-900 group-hover:text-casona-800">
-                        {cuenta.residents.last_name}, {cuenta.residents.first_name}
-                      </p>
-                      <p className="mt-0.5 text-base tabular-nums text-piedra-700">
-                        DNI {cuenta.residents.dni}
-                      </p>
-                      <p className="text-base tabular-nums text-piedra-600">
-                        Ingreso {formatearFechaPago(cuenta.admitted_at)}
-                        {cuenta.discharged_at &&
-                          ` · Baja ${formatearFechaPago(cuenta.discharged_at)}`}
-                      </p>
-                      {sinCrear.has(cuenta.id) && (
-                        <Badge className="mt-2 border-ocre-400 bg-ocre-100 text-ocre-950">
-                          <CircleAlert className="h-4 w-4" aria-hidden="true" />
-                          Falta la cuota de este mes
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                  <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md border border-piedra-300 bg-white px-4 text-base font-semibold text-casona-800 transition-colors duration-150 group-hover:border-piedra-400 sm:w-auto">
-                    Ver cuenta
-                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                </Link>
+                <FilaCuenta
+                  cuenta={cuenta}
+                  cobro={cobros[cuenta.id]}
+                  sinCuotaDelMes={sinCrear.has(cuenta.id)}
+                />
               </li>
             ))}
           </ul>
@@ -219,9 +252,110 @@ export default async function ContabilidadPage({
         pagina={pagina}
         total={total}
         etiqueta="cuentas"
-        anterior={enlaceContabilidad(pagina - 1, bajas, busqueda)}
-        siguiente={enlaceContabilidad(pagina + 1, bajas, busqueda)}
+        anterior={enlaceContabilidad(pagina - 1, vista, busqueda)}
+        siguiente={enlaceContabilidad(pagina + 1, vista, busqueda)}
       />
+    </div>
+  );
+}
+
+function FilaCuenta({
+  cuenta,
+  cobro,
+  sinCuotaDelMes,
+}: {
+  cuenta: Cuenta;
+  cobro: Cobro | undefined;
+  sinCuotaDelMes: boolean;
+}): React.ReactElement {
+  const nombre = `${cuenta.residents.last_name}, ${cuenta.residents.first_name}`;
+  const debeVencido = cobro !== undefined && Object.keys(cobro.vencido).length > 0;
+  const debePorVencer = cobro !== undefined && Object.keys(cobro.porVencer).length > 0;
+  const telefono = cobro?.contacto ? enlaceTelefono(cobro.contacto.telefono) : null;
+  return (
+    <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="flex min-w-0 items-start gap-3.5">
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-casona-100 text-base font-bold text-casona-900"
+          aria-hidden="true"
+        >
+          {cuenta.residents.last_name.slice(0, 1)}
+          {cuenta.residents.first_name.slice(0, 1)}
+        </div>
+        <div className="min-w-0 space-y-1">
+          <Link
+            href={`/contabilidad/${cuenta.id}`}
+            className="block break-words rounded-sm text-lg font-bold text-piedra-900 hover:text-casona-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700"
+          >
+            {nombre}
+          </Link>
+          <p className="text-base tabular-nums text-piedra-600">
+            DNI {cuenta.residents.dni} · Ingreso {formatearFechaPago(cuenta.admitted_at)}
+            {cuenta.discharged_at &&
+              ` · Baja ${formatearFechaPago(cuenta.discharged_at)}`}
+          </p>
+          {cobro && (
+            <p
+              className={cn(
+                "text-base font-semibold tabular-nums",
+                debeVencido ? "text-oxido-800" : "text-casona-800",
+              )}
+            >
+              {debeVencido
+                ? `Debe ${formatearMontos(cobro.vencido)} vencido`
+                : debePorVencer
+                  ? "Al día"
+                  : "Al día, sin saldo pendiente"}
+              {debePorVencer && (
+                <span className="font-normal text-piedra-700">
+                  {" "}
+                  · {formatearMontos(cobro.porVencer)} por vencer
+                </span>
+              )}
+            </p>
+          )}
+          {cobro?.contacto && (
+            <p className="text-base text-piedra-700">
+              {cobro.contacto.responsable ? "Paga" : "Familiar"}: {cobro.contacto.nombre}{" "}
+              ({cobro.contacto.relacion})
+              {telefono && (
+                <>
+                  {" · "}
+                  <a
+                    href={telefono}
+                    className={cn(
+                      CLASES_ENLACE,
+                      "inline-flex min-h-11 items-center gap-1 tabular-nums",
+                    )}
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    {cobro.contacto.telefono}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+          {cobro && !cobro.contacto && (
+            <p className="text-base text-piedra-600">
+              No tiene familiares cargados para llamar.
+            </p>
+          )}
+          {sinCuotaDelMes && (
+            <Badge className="mt-1 border-ocre-400 bg-ocre-100 text-ocre-950">
+              <CircleAlert className="h-4 w-4" aria-hidden="true" />
+              Falta la cuota de este mes
+            </Badge>
+          )}
+        </div>
+      </div>
+      <Link
+        href={`/contabilidad/${cuenta.id}`}
+        aria-label={`Ver la cuenta de ${nombre}`}
+        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md border border-piedra-300 bg-white px-4 text-base font-semibold text-casona-800 transition-colors duration-150 hover:border-piedra-400 hover:bg-piedra-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-casona-700 sm:w-auto"
+      >
+        Ver cuenta
+        <ArrowRight className="h-5 w-5" aria-hidden="true" />
+      </Link>
     </div>
   );
 }
