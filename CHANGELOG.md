@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- En Residentes, pestaña de bajas, cada baja tiene «Corregir o deshacer la
+  baja»: se cambia la fecha o el motivo, o se deshace la última baja si fue un
+  error y la persona vuelve a estar activa. No necesita migración.
 - El Administrador puede borrar para siempre una consulta cargada por error,
   desde su tarjeta, salvo que ya haya ingresado. Requiere la migración
   `20261213000000_delete_consultation`.

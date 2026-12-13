@@ -58,6 +58,18 @@ export type ResidenteDadoDeBaja = {
   resident: DatosResidente;
 };
 
+export type BajaParaCorregir = {
+  admissionId: string;
+  admittedAt: string;
+  dischargedAt: string;
+  dischargeReason: string | null;
+  /** Versión de la estadía, para no pisar un cambio hecho por otra persona. */
+  version: string;
+  /** Solo la última estadía de alguien sin otra activa se puede reabrir. */
+  canBeUndone: boolean;
+  resident: DatosResidente;
+};
+
 export type ResidenteParaReingreso = {
   lastAdmission: {
     admittedAt: string;
@@ -369,5 +381,64 @@ export async function obtenerIngresoActivoParaEditar(
     admission,
     resident: residentResult.data,
     contact: contactResult.data,
+  };
+}
+
+/**
+ * Estadía finalizada que se puede corregir. Para reabrirla tiene que ser la
+ * última de la persona y no puede haber otra activa; la base lo vuelve a
+ * comprobar al guardar (índice único de estadía activa y superposición).
+ */
+export async function obtenerBajaParaCorregir(
+  admissionId: string,
+): Promise<BajaParaCorregir | null> {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(admissionId)
+  )
+    return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("admissions")
+    .select(
+      `
+        id,
+        admitted_at,
+        discharged_at,
+        discharge_reason,
+        updated_at,
+        residents!inner (
+          id,
+          first_name,
+          last_name,
+          dni,
+          birth_date
+        )
+      `,
+    )
+    .eq("id", admissionId)
+    .not("discharged_at", "is", null)
+    .maybeSingle();
+  if (error) throw new Error(`No se pudo leer la baja: ${error.message}`);
+  if (!data?.discharged_at) return null;
+
+  const { data: posteriores, error: errorPosteriores } = await supabase
+    .from("admissions")
+    .select("id")
+    .eq("resident_id", data.residents.id)
+    .neq("id", data.id)
+    .or(`discharged_at.is.null,admitted_at.gte.${data.admitted_at}`)
+    .limit(1);
+  if (errorPosteriores) {
+    throw new Error(`No se pudo comprobar el historial: ${errorPosteriores.message}`);
+  }
+
+  return {
+    admissionId: data.id,
+    admittedAt: data.admitted_at,
+    dischargedAt: data.discharged_at,
+    dischargeReason: data.discharge_reason,
+    version: data.updated_at,
+    canBeUndone: (posteriores ?? []).length === 0,
+    resident: data.residents,
   };
 }

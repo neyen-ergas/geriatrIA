@@ -6,6 +6,7 @@ import {
   History,
   LogOut,
   Pencil,
+  PencilLine,
   Plus,
   RotateCcw,
   Search,
@@ -61,9 +62,11 @@ export default async function ResidentesPage({
   searchParams: Promise<{
     actualizado?: string;
     baja?: string;
+    corregida?: string;
     creado?: string;
     estado?: string;
     reingreso?: string;
+    reabierta?: string;
     pagina?: string | string[];
     buscar?: string | string[];
   }>;
@@ -72,9 +75,11 @@ export default async function ResidentesPage({
   const {
     actualizado,
     baja,
+    corregida,
     creado,
     estado,
     reingreso,
+    reabierta,
     pagina: paginaParam,
     buscar,
   } = await searchParams;
@@ -132,6 +137,17 @@ export default async function ResidentesPage({
       {reingreso && (
         <Aviso tono="exito" titulo="Reingreso confirmado">
           La persona vuelve a figurar con estadía activa.
+        </Aviso>
+      )}
+      {corregida && (
+        <Aviso tono="exito" titulo="Baja corregida">
+          La fecha y el motivo de la baja quedaron guardados.
+        </Aviso>
+      )}
+      {reabierta && (
+        <Aviso tono="exito" titulo="Baja deshecha">
+          La persona vuelve a figurar como residente activo, con la misma estadía y su
+          cuenta.
         </Aviso>
       )}
 
@@ -514,17 +530,26 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
                   )}
                 </dl>
 
-                {canBeReadmitted && (
-                  <SoloGestion>
+                <SoloGestion>
+                  <div className="flex flex-col gap-2">
+                    {canBeReadmitted && (
+                      <Link
+                        href={`/residentes/reingreso/${resident.id}`}
+                        className={clasesBoton("outline", "md", "w-full")}
+                      >
+                        <RotateCcw className="h-5 w-5" aria-hidden="true" />
+                        Reingresar
+                      </Link>
+                    )}
                     <Link
-                      href={`/residentes/reingreso/${resident.id}`}
-                      className={clasesBoton("outline", "md", "w-full")}
+                      href={`/residentes/${admissionId}/baja/corregir`}
+                      className={clasesBoton("ghost", "md", "w-full")}
                     >
-                      <RotateCcw className="h-5 w-5" aria-hidden="true" />
-                      Reingresar
+                      <PencilLine className="h-5 w-5" aria-hidden="true" />
+                      Corregir o deshacer la baja
                     </Link>
-                  </SoloGestion>
-                )}
+                  </div>
+                </SoloGestion>
               </li>
             );
           },
@@ -598,22 +623,27 @@ function TablaBajas({ residentes }: { residentes: ResidenteDadoDeBaja[] }) {
                       )}
                     </td>
                     <td className="px-5 py-3">
-                      {canBeReadmitted ? (
-                        <SoloGestion>
+                      <SoloGestion>
+                        <div className="flex flex-wrap gap-2">
+                          {canBeReadmitted && (
+                            <Link
+                              href={`/residentes/reingreso/${resident.id}`}
+                              className={clasesBoton("outline")}
+                            >
+                              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                              Reingresar
+                            </Link>
+                          )}
                           <Link
-                            href={`/residentes/reingreso/${resident.id}`}
-                            className={clasesBoton("outline")}
+                            href={`/residentes/${admissionId}/baja/corregir`}
+                            aria-label={`Corregir o deshacer la baja de ${nombreCompleto}`}
+                            className={clasesBoton("ghost")}
                           >
-                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                            Reingresar
+                            <PencilLine className="h-4 w-4" aria-hidden="true" />
+                            Corregir
                           </Link>
-                        </SoloGestion>
-                      ) : (
-                        <span className="text-piedra-600">
-                          <span aria-hidden="true">—</span>
-                          <span className="sr-only">Sin acciones disponibles</span>
-                        </span>
-                      )}
+                        </div>
+                      </SoloGestion>
                     </td>
                   </tr>
                 );
