@@ -5,6 +5,7 @@ import {
   esFranja,
   formatearDia,
   TRANSICIONES,
+  visitaPasada,
 } from "./admision";
 
 describe("admision (funciones puras y type guards)", () => {
@@ -48,5 +49,14 @@ describe("admision (funciones puras y type guards)", () => {
     // "martes, 15 de septiembre"
     expect(formateado.toLowerCase()).toContain("15");
     expect(formateado.toLowerCase()).toContain("septiembre");
+  });
+
+  it("detecta una visita agendada con fecha pasada", () => {
+    const agendada = { estado: "visita_agendada" as const, visita_fecha: "2026-12-10" };
+    expect(visitaPasada(agendada, "2026-12-13")).toBe(true);
+    expect(visitaPasada(agendada, "2026-12-10")).toBe(false);
+    expect(visitaPasada({ ...agendada, estado: "contactado" }, "2026-12-13")).toBe(false);
+    expect(visitaPasada({ ...agendada, visita_fecha: null }, "2026-12-13")).toBe(false);
+    expect(visitaPasada(agendada, "")).toBe(false);
   });
 });

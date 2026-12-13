@@ -39,6 +39,7 @@ import {
   MOMENTOS_LLAMADO,
   TRANSICIONES,
   formatearDia,
+  visitaPasada,
   type Consulta,
   type EstadoDirecto,
 } from "@/lib/admision";
@@ -106,6 +107,7 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
   }, []);
 
   const agendada = consulta.estado === "visita_agendada";
+  const pasada = visitaPasada(consulta, hoy);
   const cerrada = consulta.estado === "ingreso" || consulta.estado === "descartada";
   const mostrarFormulario = puedeGestionar && !cerrada && (!agendada || reprogramando);
 
@@ -166,7 +168,18 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
       {/* ── Visita presencial ─────────────────────────────────────────── */}
 
       {agendada && consulta.visita_fecha && consulta.visita_franja && (
-        <div className="mt-5 rounded-md border border-casona-200 bg-casona-50 p-4">
+        <div
+          className={cn(
+            "mt-5 rounded-md border p-4",
+            pasada ? "border-oxido-200 bg-oxido-50" : "border-casona-200 bg-casona-50",
+          )}
+        >
+          {pasada && (
+            <p className="mb-2 text-base font-semibold text-oxido-900">
+              Esta visita ya pasó. Si la familia vino, registrá el ingreso. Si no vino,
+              tocá «Cancelar visita» y la consulta vuelve a Contactadas.
+            </p>
+          )}
           <p className="flex items-start gap-2 text-base text-casona-900">
             <CalendarCheck
               className="mt-0.5 h-5 w-5 shrink-0 text-casona-700"
@@ -289,11 +302,14 @@ export function ConsultaCard({ consulta }: { consulta: Consulta }) {
             Ver cuenta del ingreso
           </Link>
         ) : (
-          (consulta.estado === "visita_agendada" || consulta.estado === "ingreso") && (
+          (consulta.estado === "contactado" ||
+            consulta.estado === "visita_agendada" ||
+            consulta.estado === "ingreso") && (
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <SoloGestion>
                 <BotonEnlace
                   size="lg"
+                  variant={consulta.estado === "contactado" ? "outline" : "primary"}
                   className="w-full sm:w-auto"
                   href={`/admision/${consulta.id}/ingreso`}
                 >

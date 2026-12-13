@@ -7,6 +7,7 @@ import {
   obtenerConsultaConversion,
   listarVinculosConsultas,
 } from "@/lib/conversion-consulta-datos";
+import { ESTADOS_PARA_INGRESO } from "@/lib/admision";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { obtenerResidenteParaReingreso } from "@/lib/residentes-datos";
 import { FormularioPrimerIngreso } from "@/app/(app)/residentes/nuevo/formulario-primer-ingreso";
@@ -40,12 +41,12 @@ export default async function IngresoConsultaPage({
         />
       </div>
     );
-  if (!["visita_agendada", "ingreso"].includes(consulta.estado))
+  if (!(ESTADOS_PARA_INGRESO as readonly string[]).includes(consulta.estado))
     return (
       <div className="mx-auto max-w-4xl">
         <EncabezadoPagina
           titulo="La consulta no está disponible para registrar un ingreso"
-          bajada="El ingreso se registra cuando la consulta tiene una visita agendada."
+          bajada="El ingreso se registra cuando ya se habló con la familia. Pasá la consulta a Contactada y volvé a intentarlo."
           volver={{ href: "/admision", texto: "Volver a Admisión" }}
           acciones={
             <BotonEnlace href={`/admision/${consultaId}`} variant="outline">

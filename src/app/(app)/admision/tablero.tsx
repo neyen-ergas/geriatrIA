@@ -10,9 +10,11 @@ import {
   type DragEvent,
 } from "react";
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarCheck,
   CalendarClock,
+  CalendarX,
   Phone,
   PhoneCall,
   RotateCcw,
@@ -37,10 +39,17 @@ import {
   TRANSICIONES,
   esEstadoDirecto,
   formatearDia,
+  visitaPasada,
   type Consulta,
   type Estado,
 } from "@/lib/admision";
-import { agendarVisita, borrarConsulta, cambiarEstado, type Resultado } from "./actions";
+import {
+  agendarVisita,
+  borrarConsulta,
+  cambiarEstado,
+  cancelarVisita,
+  type Resultado,
+} from "./actions";
 
 const INICIAL: Resultado = { error: null, ok: false };
 
@@ -61,9 +70,12 @@ export type ColumnaTablero = { consultas: Consulta[]; total: number };
 export function TableroAdmision({
   columnas,
   porColumna,
+  hoy,
 }: {
   columnas: Record<Estado, ColumnaTablero>;
   porColumna: number;
+  /** Fecha de Argentina (AAAA-MM-DD), calculada en el servidor. */
+  hoy: string;
 }): React.ReactElement {
   const router = useRouter();
   const puedeGestionar = usePuedeGestionar();
@@ -78,7 +90,9 @@ export function TableroAdmision({
     if (destino === "visita_agendada") {
       return consulta.estado === "nuevo" || consulta.estado === "contactado";
     }
-    if (destino === "ingreso") return consulta.estado === "visita_agendada";
+    if (destino === "ingreso") {
+      return consulta.estado === "contactado" || consulta.estado === "visita_agendada";
+    }
     return esEstadoDirecto(destino) && TRANSICIONES[consulta.estado].includes(destino);
   }
 
@@ -105,8 +119,26 @@ export function TableroAdmision({
     });
   }
 
+  const pasadas = columnas.visita_agendada.consultas.filter(consulta =>
+    visitaPasada(consulta, hoy),
+  ).length;
+
   return (
     <div className="space-y-6">
+      {pasadas > 0 && (
+        <Aviso
+          tono="pendiente"
+          titulo={
+            pasadas === 1
+              ? "Hay 1 visita con fecha pasada que sigue como agendada."
+              : `Hay ${pasadas} visitas con fecha pasada que siguen como agendadas.`
+          }
+        >
+          Están marcadas en la columna «Visita agendada». Si la familia vino, registrá el
+          ingreso o tocá «No sigue». Si no vino, tocá «No vino» y la consulta vuelve a
+          Contactadas para agendar otro día.
+        </Aviso>
+      )}
       {errorArrastre && (
         <Aviso
           tono="error"
@@ -185,6 +217,7 @@ export function TableroAdmision({
                       >
                         <TarjetaConsulta
                           consulta={consulta}
+                          hoy={hoy}
                           agendando={agendarId === consulta.id}
                           onAgendar={abierto =>
                             setAgendarId(abierto ? consulta.id : null)
@@ -205,12 +238,12 @@ export function TableroAdmision({
           },
         )}
       </div>
-      <Descartadas columna={columnas.descartada} />
+      <Descartadas columna={columnas.descartada} hoy={hoy} />
     </div>
   );
 }
 
-function Descartadas({ columna }: { columna: ColumnaTablero }) {
+function Descartadas({ columna, hoy }: { columna: ColumnaTablero; hoy: string }) {
   if (columna.total === 0) return null;
   return (
     <details className="rounded-md border border-piedra-200 bg-white">
@@ -224,7 +257,12 @@ function Descartadas({ columna }: { columna: ColumnaTablero }) {
       <ul className="grid gap-3 border-t border-piedra-200 p-3 md:grid-cols-2 xl:grid-cols-4">
         {columna.consultas.map(consulta => (
           <li key={`${consulta.id}-${consulta.actualizado_en}`}>
-            <TarjetaConsulta consulta={consulta} agendando={false} onAgendar={() => {}} />
+            <TarjetaConsulta
+              consulta={consulta}
+              hoy={hoy}
+              agendando={false}
+              onAgendar={() => {}}
+            />
           </li>
         ))}
       </ul>
@@ -234,10 +272,12 @@ function Descartadas({ columna }: { columna: ColumnaTablero }) {
 
 function TarjetaConsulta({
   consulta,
+  hoy: hoyServidor,
   agendando,
   onAgendar,
 }: {
   consulta: Consulta;
+  hoy: string;
   agendando: boolean;
   onAgendar: (abierto: boolean) => void;
 }) {
@@ -247,8 +287,12 @@ function TarjetaConsulta({
     INICIAL,
   );
   const [resBorrar, enviarBorrar, borrando] = useActionState(borrarConsulta, INICIAL);
+  const [resCancelar, enviarCancelar, cancelando] = useActionState(
+    cancelarVisita,
+    INICIAL,
+  );
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
-  const [hoy, setHoy] = useState("");
+  const [hoy, setHoy] = useState(hoyServidor);
   useEffect(() => {
     setHoy(
       new Intl.DateTimeFormat("en-CA", {
@@ -259,8 +303,11 @@ function TarjetaConsulta({
 
   const { estado } = consulta;
   const convertida = Boolean(consulta.ingreso_id);
-  const ocupado = cambiando || guardandoAgenda || borrando;
-  const error = resEstado.error ?? resAgenda.error ?? resBorrar.error;
+  const ocupado = cambiando || guardandoAgenda || borrando || cancelando;
+  const error =
+    resEstado.error ?? resAgenda.error ?? resBorrar.error ?? resCancelar.error;
+  // Se usa la fecha del servidor para que el aviso coincida con el de arriba.
+  const pasada = visitaPasada(consulta, hoyServidor);
   const telefono = consulta.telefono.replace(/[^+\d]/g, "");
 
   return (
@@ -288,7 +335,19 @@ function TarjetaConsulta({
 
       {estado === "visita_agendada" &&
         consulta.visita_fecha &&
-        consulta.visita_franja && (
+        consulta.visita_franja &&
+        (pasada ? (
+          <p className="mt-2 flex items-start gap-1.5 rounded-md border border-oxido-200 bg-oxido-50 px-2.5 py-2 text-base font-semibold text-oxido-900">
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-oxido-700"
+              aria-hidden="true"
+            />
+            <span>
+              La visita era el {formatearDia(consulta.visita_fecha)} ·{" "}
+              {FRANJAS[consulta.visita_franja].split(" (")[0]}. ¿Vino?
+            </span>
+          </p>
+        ) : (
           <p className="mt-2 flex items-start gap-1.5 text-base font-semibold text-casona-900">
             <CalendarCheck
               className="mt-0.5 h-5 w-5 shrink-0 text-casona-700"
@@ -299,7 +358,7 @@ function TarjetaConsulta({
               {FRANJAS[consulta.visita_franja].split(" (")[0]}
             </span>
           </p>
-        )}
+        ))}
 
       {consulta.mensaje && (
         <p className="mt-2 line-clamp-2 text-base text-piedra-800">{consulta.mensaje}</p>
@@ -327,6 +386,22 @@ function TarjetaConsulta({
               <PhoneCall className="h-5 w-5" aria-hidden="true" />
               Ya hablamos
             </MoverA>
+          )}
+
+          {pasada && !convertida && (
+            <>
+              <BotonEnlace href={`/admision/${consulta.id}/ingreso`}>
+                <UserPlus className="h-5 w-5" aria-hidden="true" />
+                Vino: registrar ingreso
+              </BotonEnlace>
+              <form action={enviarCancelar}>
+                <Version consulta={consulta} />
+                <Button type="submit" variant="outline" className="w-full">
+                  <CalendarX className="h-5 w-5" aria-hidden="true" />
+                  {cancelando ? "Guardando…" : "No vino"}
+                </Button>
+              </form>
+            </>
           )}
 
           {(estado === "contactado" || estado === "visita_agendada") && !agendando && (
@@ -397,10 +472,17 @@ function TarjetaConsulta({
             </form>
           )}
 
-          {estado === "visita_agendada" && !convertida && (
+          {estado === "visita_agendada" && !pasada && !convertida && (
             <BotonEnlace href={`/admision/${consulta.id}/ingreso`}>
               <UserPlus className="h-5 w-5" aria-hidden="true" />
               Registrar ingreso
+            </BotonEnlace>
+          )}
+
+          {estado === "contactado" && !convertida && !agendando && (
+            <BotonEnlace href={`/admision/${consulta.id}/ingreso`} variant="outline">
+              <UserPlus className="h-5 w-5" aria-hidden="true" />
+              Registrar ingreso sin visita
             </BotonEnlace>
           )}
 
