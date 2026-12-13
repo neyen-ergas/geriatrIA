@@ -17,6 +17,7 @@ import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { listarCuentas } from "@/lib/pagos-datos";
 import { listarCuotasSinCrear } from "@/lib/cuotas-sin-crear";
+import { generarCuotasPendientes } from "@/lib/cuotas-automaticas";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { enlaceContabilidad, formatearFechaPago } from "@/lib/pagos";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,8 @@ export default async function ContabilidadPage({
     buscar?: string | string[];
   }>;
 }): Promise<React.ReactElement> {
-  await requerirSesion("operational.read");
+  const rol = await requerirSesion("operational.read");
+  await generarCuotasPendientes(rol);
   const parametros = await searchParams;
   const bajas = parametros.estado === "bajas";
   const busqueda = busquedaPersonas(parametros.buscar);
@@ -79,9 +81,10 @@ export default async function ContabilidadPage({
       {!bajas && !errorCuotas && sinCrear.size > 0 && (
         <Aviso
           tono="pendiente"
-          titulo={`${sinCrear.size} ${sinCrear.size === 1 ? "cuenta necesita" : "cuentas necesitan"} crear la cuota de este mes`}
+          titulo={`${sinCrear.size} ${sinCrear.size === 1 ? "cuenta no tiene" : "cuentas no tienen"} la cuota de este mes`}
         >
-          Una cuota sin crear no aparece entre las vencidas.
+          Las cuotas se crean solas cada mes. Si falta una, suele ser porque se anuló:
+          creá la nueva desde la cuenta.
         </Aviso>
       )}
 
@@ -197,7 +200,7 @@ export default async function ContabilidadPage({
                       {sinCrear.has(cuenta.id) && (
                         <Badge className="mt-2 border-ocre-400 bg-ocre-100 text-ocre-950">
                           <CircleAlert className="h-4 w-4" aria-hidden="true" />
-                          Falta crear la cuota de este mes
+                          Falta la cuota de este mes
                         </Badge>
                       )}
                     </div>

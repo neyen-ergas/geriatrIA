@@ -13,8 +13,10 @@ import {
 import { PaginacionListado } from "@/components/paginacion-listado";
 import { requerirSesion } from "@/lib/auth";
 import { listarCuotas, obtenerCuenta } from "@/lib/pagos-datos";
+import { generarCuotasPendientes } from "@/lib/cuotas-automaticas";
 import { enlaceContabilidad, formatearFechaPago } from "@/lib/pagos";
 import { TablaCuotas } from "./tabla-cuotas";
+import { CuotaMensual } from "./cuota-mensual";
 
 export const metadata: Metadata = { title: "Cuenta corriente · geriatrIA" };
 
@@ -25,7 +27,8 @@ export default async function CuentaPage({
   params: Promise<{ admissionId: string }>;
   searchParams: Promise<{ pagina?: string | string[]; cuota?: string; pago?: string }>;
 }): Promise<React.ReactElement> {
-  await requerirSesion("operational.read");
+  const rol = await requerirSesion("operational.read");
+  await generarCuotasPendientes(rol);
   const { admissionId } = await params;
   const cuenta = await obtenerCuenta(admissionId);
   if (!cuenta) notFound();
@@ -79,12 +82,17 @@ export default async function CuentaPage({
           </div>
 
           <SoloGestion>
-            <BotonEnlace href={`${ruta}/nueva-cuota`} className="w-full sm:w-auto">
+            <BotonEnlace
+              href={`${ruta}/nueva-cuota`}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
               <Plus className="h-5 w-5" aria-hidden="true" />
-              Crear cuota
+              Cuota a mano
             </BotonEnlace>
           </SoloGestion>
         </div>
+        <CuotaMensual cuenta={cuenta} />
       </Card>
 
       {(parametros.cuota === "1" || parametros.pago === "1") && (
@@ -104,7 +112,7 @@ export default async function CuentaPage({
             <SoloGestion>
               <BotonEnlace href={`${ruta}/nueva-cuota`} variant="outline">
                 <Plus className="h-5 w-5" aria-hidden="true" />
-                Crear la primera cuota
+                Crear una cuota a mano
               </BotonEnlace>
             </SoloGestion>
           }

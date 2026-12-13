@@ -7,6 +7,7 @@ import { requerirSesion } from "@/lib/auth";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { enlaceVencimientos, mesVencimientos } from "@/lib/vencimientos";
 import { listarVencimientos } from "@/lib/vencimientos-datos";
+import { generarCuotasPendientes } from "@/lib/cuotas-automaticas";
 import { cn } from "@/lib/utils";
 import { ListaVencimientos } from "./lista-vencimientos";
 
@@ -28,7 +29,8 @@ export default async function VencimientosPage({
     alcance?: string | string[];
   }>;
 }): Promise<React.ReactElement> {
-  await requerirSesion("operational.read");
+  const rol = await requerirSesion("operational.read");
+  await generarCuotasPendientes(rol);
   const parametros = await searchParams;
   const mes = mesVencimientos(parametros.mes, hoyEnArgentina());
   const todosLosMeses = parametros.alcance === "todas";
