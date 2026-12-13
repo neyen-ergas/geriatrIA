@@ -76,6 +76,39 @@ export function validarGestionConsulta(
   return { ok: true, datos };
 }
 
+type ArgumentosBorrado = Database["public"]["Functions"]["delete_consulta"]["Args"];
+
+/** El borrado definitivo solo necesita saber qué consulta y qué versión se vio. */
+export function validarBorradoConsulta(
+  formData: FormData,
+): { ok: true; datos: ArgumentosBorrado } | { ok: false; error: string } {
+  const validacion = validarGestionConsulta("save_notes", formData, "");
+  if (!validacion.ok) return validacion;
+  return {
+    ok: true,
+    datos: {
+      p_id: validacion.datos.p_id,
+      p_expected_updated_at: validacion.datos.p_expected_updated_at,
+    },
+  };
+}
+
+export function mensajeErrorBorradoConsulta(error: unknown): string {
+  const codigo =
+    typeof error === "object" && error !== null && "code" in error ? error.code : null;
+  if (codigo === "23503") {
+    return "Esta consulta ya ingresó como residente y no se puede borrar.";
+  }
+  if (codigo === "42501" || codigo === "PGRST301") {
+    return "Solo el Administrador puede borrar consultas.";
+  }
+  if (codigo === "P0002") return "La consulta ya estaba borrada.";
+  if (codigo === "40001") {
+    return "La consulta cambió desde que abriste esta página. Recargala antes de borrarla.";
+  }
+  return "No se pudo confirmar el borrado. Recargá la página para ver si se borró.";
+}
+
 export function mensajeErrorGestionConsulta(error: unknown): string {
   const codigo =
     typeof error === "object" && error !== null && "code" in error ? error.code : null;

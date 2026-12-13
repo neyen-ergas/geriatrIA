@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { agendarVisita, cambiarEstado, cancelarVisita, guardarNotas } from "./actions";
+import {
+  agendarVisita,
+  borrarConsulta,
+  cambiarEstado,
+  cancelarVisita,
+  guardarNotas,
+} from "./actions";
 
 const mocks = vi.hoisted(() => ({
   sesion: vi.fn(),
@@ -109,6 +115,48 @@ describe("Server Actions de Admisión", () => {
     mocks.rpc.mockResolvedValue(respuesta);
     expect((await guardarNotas(INICIAL, formulario())).ok).toBe(false);
     expect(mocks.revalidar).not.toHaveBeenCalled();
+  });
+});
+
+describe("Borrar una consulta", () => {
+  it("exige permiso de Administrador antes de abrir el cliente", async () => {
+    mocks.sesion.mockRejectedValue(new Error("sin permiso"));
+    await expect(borrarConsulta(INICIAL, formulario())).rejects.toThrow("sin permiso");
+    expect(mocks.sesion).toHaveBeenCalledWith("administration");
+    expect(mocks.cliente).not.toHaveBeenCalled();
+  });
+
+  it("borra con la versión vista y actualiza el tablero", async () => {
+    expect(await borrarConsulta(INICIAL, formulario())).toEqual({
+      ok: true,
+      error: null,
+    });
+    expect(mocks.rpc).toHaveBeenCalledWith("delete_consulta", {
+      p_id: "00000000-0000-4000-8000-000000000001",
+      p_expected_updated_at: VERSION,
+    });
+    expect(mocks.revalidar).toHaveBeenCalledWith("/admision");
+  });
+
+  it("explica que una consulta que ya ingresó no se borra", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: "23503" } });
+    expect(await borrarConsulta(INICIAL, formulario())).toEqual({
+      ok: false,
+      error: "Esta consulta ya ingresó como residente y no se puede borrar.",
+    });
+    expect(mocks.revalidar).not.toHaveBeenCalled();
+  });
+
+  it("no informa éxito si se perdió la respuesta", async () => {
+    mocks.rpc.mockRejectedValue(new Error("red"));
+    expect((await borrarConsulta(INICIAL, formulario())).error).toContain("Recargá");
+  });
+
+  it("rechaza un formulario sin versión", async () => {
+    const datos = formulario();
+    datos.delete("actualizado_en");
+    expect((await borrarConsulta(INICIAL, datos)).ok).toBe(false);
+    expect(mocks.cliente).not.toHaveBeenCalled();
   });
 });
 
