@@ -5,6 +5,7 @@ import { SoloGestion } from "@/components/permisos";
 import { requerirSesion } from "@/lib/auth";
 import { obtenerInicio, type BloqueInicio } from "@/lib/inicio-datos";
 import { listarCuotasSinCrear, type CuotaSinCrear } from "@/lib/cuotas-sin-crear";
+import { generarCuotasPendientes } from "@/lib/cuotas-automaticas";
 import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { formatearFechaPago } from "@/lib/pagos";
 import { cn } from "@/lib/utils";
@@ -198,7 +199,8 @@ export default async function InicioPage({
 }: {
   searchParams: Promise<{ bienvenida?: string }>;
 }): Promise<React.ReactElement> {
-  await requerirSesion("operational.read");
+  const rol = await requerirSesion("operational.read");
+  await generarCuotasPendientes(rol);
   const recienInvitada = (await searchParams).bienvenida === "1";
   const hoy = hoyEnArgentina();
   const bloques = await obtenerInicio(hoy);
@@ -283,7 +285,8 @@ export default async function InicioPage({
             {mesActual}
           </h2>
           <p className="mt-1 text-base text-ocre-900">
-            No aparecen como deuda vencida hasta que se crean.
+            Las cuotas se crean solas cada mes. Si falta una, suele ser porque se anuló:
+            creá la nueva desde la cuenta.
           </p>
           <ul className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {cuotasSinCrear.slice(0, 5).map(cuota => (

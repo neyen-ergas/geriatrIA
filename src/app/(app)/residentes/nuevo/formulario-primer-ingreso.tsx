@@ -399,7 +399,8 @@ export function FormularioPrimerIngreso({
             </div>
             <ErrorCampo id="monthly_fee-error" mensaje={estado.errores.monthly_fee} />
             <p id="monthly_fee-help" className="mt-1.5 text-base text-piedra-600">
-              Podés usar formato argentino, con puntos de miles y coma decimal.
+              Se cobra sola todos los meses. Si la cambiás, vale para las cuotas que
+              vienen. Podés usar puntos de miles y coma decimal.
             </p>
           </div>
 

@@ -6,6 +6,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Las cuotas mensuales se crean solas. Cada estadía activa con cuota mensual
+  tiene la cuota de cada mes con ese importe y su día de vencimiento, sin
+  cargarla a mano. Cambiar la cuota mensual vale para los meses que vienen. La
+  cuenta muestra cuánto se cobra, cuándo vence y un botón para cambiarlo.
+  Requiere aplicar la migración `20261213010000_automatic_monthly_charges.sql`.
+
 ### Corregido
 
 - El enlace del correo de «Olvidé mi contraseña» fallaba con «El enlace no es

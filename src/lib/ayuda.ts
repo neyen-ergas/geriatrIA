@@ -43,7 +43,8 @@ export const GLOSARIO: readonly Termino[] = [
   },
   {
     palabra: "Cuota",
-    significado: "Lo que se cobra por un mes de estadía. Se crea en Pagos.",
+    significado:
+      "Lo que se cobra por un mes de estadía. Se crea sola cada mes con la cuota mensual del residente.",
   },
   {
     palabra: "Vencimiento",
@@ -100,7 +101,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
   {
     pregunta: "Una familia debe un mes, pero no aparece en cuotas vencidas.",
     respuesta:
-      "Solo cuentan las cuotas que ya se crearon. Inicio avisa qué cuentas no tienen la cuota del mes; creala desde la cuenta de esa persona.",
+      "Las cuotas se crean solas cada mes con la cuota mensual y el día de vencimiento del residente. Si una cuenta no tiene la del mes, suele ser porque se anuló o porque la cuota mensual está en cero: Inicio avisa cuáles son, y la creás desde la cuenta de esa persona.",
   },
   {
     pregunta: "¿Se puede deshacer una baja o un pago?",

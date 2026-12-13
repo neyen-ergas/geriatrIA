@@ -1244,6 +1244,7 @@ export type Database = {
         Returns: string
       }
       current_app_role: { Args: never; Returns: string }
+      generate_due_monthly_charges: { Args: never; Returns: number }
       has_permission: { Args: { p_permission: string }; Returns: boolean }
       list_user_access: {
         Args: never
