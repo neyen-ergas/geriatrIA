@@ -155,6 +155,49 @@ select throws_ok($$
 $$, '23P01', 'admissions_stays_overlap', 'SET CONSTRAINTS IMMEDIATE no permite eludir el control');
 set constraints all deferred;
 
+-- Corregir y deshacer una baja son escrituras directas protegidas por RLS, el
+-- índice de estadía activa única y el control de superposición.
+select lives_ok($$select pg_temp.comprobar($q$
+  insert into residents (id, first_name, last_name, dni, birth_date)
+  values ('10000000-0000-4000-8000-000000000003', 'Persona ficticia', 'Cuatro', 'TEST-FECHAS-4', '1940-01-01');
+  insert into admissions (id, resident_id, admitted_at, discharged_at, discharge_reason,
+    monthly_fee, due_day)
+  values ('10000000-0000-4000-8000-000000000021', '10000000-0000-4000-8000-000000000003', '2026-01-01', '2026-02-01', 'Baja de prueba', 100, 10)
+$q$)$$, 'prepara una estadía con baja');
+select lives_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = '2026-01-20', discharge_reason = 'Corregida'
+  where id = '10000000-0000-4000-8000-000000000021'
+$q$)$$, 'corrige la fecha y el motivo de una baja');
+select lives_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = null, discharge_reason = null
+  where id = '10000000-0000-4000-8000-000000000021'
+$q$)$$, 'deshace la última baja y la estadía vuelve a estar activa');
+select is((select count(*) from admissions
+  where resident_id = '10000000-0000-4000-8000-000000000003' and discharged_at is null),
+  1::bigint, 'queda una sola estadía activa');
+select lives_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = '2026-01-20', discharge_reason = 'Baja de prueba'
+  where id = '10000000-0000-4000-8000-000000000021';
+  insert into admissions (id, resident_id, admitted_at, monthly_fee, due_day)
+  values ('10000000-0000-4000-8000-000000000022', '10000000-0000-4000-8000-000000000003', '2026-02-10', 100, 10)
+$q$)$$, 'la persona vuelve a ingresar después de la baja');
+select throws_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = null, discharge_reason = null
+  where id = '10000000-0000-4000-8000-000000000021'
+$q$)$$, '23505', null, 'no reabre una baja si la persona tiene otra estadía activa');
+select lives_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = '2026-02-15', discharge_reason = 'Segunda baja'
+  where id = '10000000-0000-4000-8000-000000000022'
+$q$)$$, 'da de baja la estadía posterior');
+select throws_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = null, discharge_reason = null
+  where id = '10000000-0000-4000-8000-000000000021'
+$q$)$$, '23P01', 'admissions_stays_overlap', 'no reabre una baja anterior a otra estadía');
+select throws_ok($$select pg_temp.comprobar($q$
+  update admissions set discharged_at = '2026-02-12'
+  where id = '10000000-0000-4000-8000-000000000021'
+$q$)$$, '23P01', 'admissions_stays_overlap', 'no corrige la baja para que pise la estadía siguiente');
+
 select set_config('request.jwt.claim.sub', '', true);
 select throws_ok($$
   insert into admissions (resident_id, admitted_at, monthly_fee, due_day)
