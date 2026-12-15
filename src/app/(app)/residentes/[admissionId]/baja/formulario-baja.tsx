@@ -2,7 +2,7 @@
 
 import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
 import { useActionState } from "react";
-import { LoaderCircle, LogOut } from "lucide-react";
+import { LoaderCircle, LogOut, Save } from "lucide-react";
 import {
   Aviso,
   BotonEnlace,
@@ -29,17 +29,28 @@ function ErrorCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   );
 }
 
+/**
+ * Formulario de fecha y motivo de la baja. Sirve para registrarla y, con
+ * `correccion`, para corregir una baja ya registrada con sus valores actuales.
+ */
 export function FormularioBaja({
   formAction,
   hoy,
+  correccion,
 }: {
   formAction: AccionBaja;
   hoy: string;
+  correccion?: { dischargedAt: string; dischargeReason: string | null };
 }) {
   const [estado, action, pendiente] = useActionState(formAction, {
     errores: {},
     mensaje: null,
-    valores: { discharged_at: hoy },
+    valores: correccion
+      ? {
+          discharged_at: correccion.dischargedAt,
+          discharge_reason: correccion.dischargeReason ?? "",
+        }
+      : { discharged_at: hoy },
   } satisfies EstadoBajaResidente);
 
   return (
@@ -47,7 +58,11 @@ export function FormularioBaja({
       {estado.mensaje && (
         <Aviso
           tono="error"
-          titulo="No se pudo registrar la baja"
+          titulo={
+            correccion
+              ? "No se pudo guardar la corrección"
+              : "No se pudo registrar la baja"
+          }
           accion={
             pideRecargar(estado.mensaje) ? (
               <BotonRecargar mensaje={estado.mensaje} />
@@ -100,16 +115,33 @@ export function FormularioBaja({
       </Card>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <BotonEnlace href="/residentes" variant="outline" size="lg">
+        <BotonEnlace
+          href={correccion ? "/residentes?estado=bajas" : "/residentes"}
+          variant="outline"
+          size="lg"
+        >
           Cancelar
         </BotonEnlace>
-        <Button type="submit" size="lg" variant="danger" disabled={pendiente}>
+        <Button
+          type="submit"
+          size="lg"
+          variant={correccion ? "primary" : "danger"}
+          disabled={pendiente}
+        >
           {pendiente ? (
             <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+          ) : correccion ? (
+            <Save className="h-5 w-5" aria-hidden="true" />
           ) : (
             <LogOut className="h-5 w-5" aria-hidden="true" />
           )}
-          {pendiente ? "Registrando…" : "Confirmar baja"}
+          {pendiente
+            ? correccion
+              ? "Guardando…"
+              : "Registrando…"
+            : correccion
+              ? "Guardar corrección"
+              : "Confirmar baja"}
         </Button>
       </div>
     </form>

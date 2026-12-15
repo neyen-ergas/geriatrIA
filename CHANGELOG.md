@@ -12,6 +12,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   reemplazar después, desde «Editar». Se aceptan fotos HEIC del celular y
   archivos de hasta 10 MB; las fotos grandes se achican antes de cargarlas.
   Requiere la migración `20261213040000_resident_document_files`.
+- En Residentes, pestaña de bajas, cada baja tiene «Corregir o deshacer la
+  baja»: se cambia la fecha o el motivo, o se deshace la última baja si fue un
+  error y la persona vuelve a estar activa. No necesita migración.
 - Pagos muestra en cada cuenta cuánto debe vencido y cuánto está por vencer, y
   a quién llamar para cobrar: el responsable de pago (o, si no hay, el contacto
   de emergencia u otro familiar) con su teléfono para tocar y llamar. La nueva
