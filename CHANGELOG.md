@@ -13,6 +13,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   vino» en la tarjeta.
 - El ingreso se puede registrar desde una consulta Contactada, sin agendar una
   visita. Requiere la migración `20261213030000_admission_from_contacted`.
+- En Residentes, pestaña de bajas, cada baja tiene «Corregir o deshacer la
+  baja»: se cambia la fecha o el motivo, o se deshace la última baja si fue un
+  error y la persona vuelve a estar activa. No necesita migración.
 - Pagos muestra en cada cuenta cuánto debe vencido y cuánto está por vencer, y
   a quién llamar para cobrar: el responsable de pago (o, si no hay, el contacto
   de emergencia u otro familiar) con su teléfono para tocar y llamar. La nueva
