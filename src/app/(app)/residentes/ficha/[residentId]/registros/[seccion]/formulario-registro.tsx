@@ -1,13 +1,14 @@
 "use client";
 import { BotonRecargar, pideRecargar } from "@/components/boton-recargar";
-import { useActionState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Aviso, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
 import {
   camposRegistro,
   type EstadoRegistro,
   type SeccionRegistro,
 } from "@/lib/registros-residente";
-import { TIPOS_COMPROBANTE } from "@/lib/comprobantes";
+import { TIPOS_DOCUMENTO } from "@/lib/documentos";
+import { cargarDocumento } from "@/lib/documentos-navegador";
 import { archivarRegistro, guardarRegistro } from "./actions";
 
 export function FormularioRegistro({
@@ -17,6 +18,7 @@ export function FormularioRegistro({
   version,
   iniciales,
   archivar = false,
+  tieneArchivo = false,
 }: {
   residenteId: string;
   seccion: SeccionRegistro;
@@ -24,15 +26,46 @@ export function FormularioRegistro({
   version: string | null;
   iniciales: Record<string, string>;
   archivar?: boolean;
+  /** Si el documento que se edita ya tiene un archivo adjunto. */
+  tieneArchivo?: boolean;
 }): React.ReactElement {
   const inicial: EstadoRegistro = { valores: iniciales, errores: {}, mensaje: null };
   const accion = archivar
     ? archivarRegistro.bind(null, residenteId, seccion, registroId, version ?? "")
     : guardarRegistro.bind(null, residenteId, seccion, registroId, version);
-  const [estado, enviar, pendiente] = useActionState(accion, inicial);
+  const [estado, enviar, guardando] = useActionState(accion, inicial);
+  const [cargando, setCargando] = useState(false);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const pendiente = guardando || cargando;
+  const conArchivo = seccion === "documentos" && !archivar;
+  const errorArchivo = errorCarga ?? estado.errores.archivo;
+
+  // El archivo va directo del navegador al almacenamiento; el formulario solo
+  // manda la ruta. Así una foto o un PDF grande no choca con el límite del
+  // servidor.
+  async function alEnviar(evento: FormEvent<HTMLFormElement>) {
+    if (!conArchivo) return;
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    const archivo = datos.get("archivo");
+    datos.delete("archivo");
+    setErrorCarga(null);
+    if (archivo instanceof File && archivo.size > 0) {
+      setCargando(true);
+      const carga = await cargarDocumento(residenteId, archivo);
+      setCargando(false);
+      if (!carga.ok) {
+        setErrorCarga(carga.error);
+        return;
+      }
+      datos.set("archivo_ruta", carga.ruta);
+    }
+    startTransition(() => enviar(datos));
+  }
+
   return (
     <Card className="mt-6 p-5 sm:p-6">
-      <form action={enviar}>
+      <form action={enviar} onSubmit={alEnviar}>
         <fieldset disabled={pendiente} className="space-y-4">
           <legend className="sr-only">Datos del registro</legend>
           {archivar ? (
@@ -132,29 +165,38 @@ export function FormularioRegistro({
                   </div>
                 ),
               )}
-              {seccion === "documentos" && !version && (
+              {conArchivo && (
                 <div>
-                  <Label htmlFor="archivo">Archivo JPG, PNG o PDF (hasta 3 MB)</Label>
+                  <Label htmlFor="archivo">
+                    {!version
+                      ? "Archivo (opcional)"
+                      : tieneArchivo
+                        ? "Reemplazar el archivo (opcional)"
+                        : "Adjuntar el archivo (opcional)"}
+                  </Label>
                   <Input
                     id="archivo"
                     name="archivo"
                     type="file"
-                    accept={TIPOS_COMPROBANTE}
-                    required
+                    accept={TIPOS_DOCUMENTO}
                     className="py-2"
-                    aria-invalid={!!estado.errores.archivo}
+                    aria-invalid={!!errorArchivo}
                     aria-describedby={
-                      estado.errores.archivo
-                        ? "archivo-error archivo-ayuda"
-                        : "archivo-ayuda"
+                      errorArchivo ? "archivo-error archivo-ayuda" : "archivo-ayuda"
                     }
                   />
                   <p id="archivo-ayuda" className="mt-1.5 text-base text-piedra-600">
-                    Si ocurre un error, volvé a seleccionar el archivo.
+                    Foto del celular (JPG, PNG o HEIC) o PDF, hasta 10 MB. Las fotos
+                    grandes se achican solas.{" "}
+                    {!version
+                      ? "Si todavía no lo tenés, guardá el documento y adjuntalo después."
+                      : tieneArchivo
+                        ? "Si no elegís nada, se conserva el archivo actual."
+                        : ""}
                   </p>
-                  {estado.errores.archivo && (
+                  {errorArchivo && (
                     <p id="archivo-error" className="mt-1 text-base text-oxido-700">
-                      {estado.errores.archivo}
+                      {errorArchivo}
                     </p>
                   )}
                 </div>
@@ -181,7 +223,13 @@ export function FormularioRegistro({
           </Aviso>
         )}
         <Button type="submit" disabled={pendiente} className="mt-5 w-full sm:w-auto">
-          {pendiente ? "Guardando…" : archivar ? "Confirmar archivo" : "Guardar registro"}
+          {cargando
+            ? "Cargando el archivo…"
+            : guardando
+              ? "Guardando…"
+              : archivar
+                ? "Confirmar archivo"
+                : "Guardar registro"}
         </Button>
       </form>
     </Card>

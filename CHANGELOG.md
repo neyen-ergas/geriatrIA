@@ -8,6 +8,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Documentos de la ficha: el archivo es opcional y se puede adjuntar o
+  reemplazar después, desde «Editar». Se aceptan fotos HEIC del celular y
+  archivos de hasta 10 MB; las fotos grandes se achican antes de cargarlas.
+  Requiere la migración `20261213040000_resident_document_files`.
 - Admisión marca las visitas con fecha pasada que siguen como agendadas, con
   un aviso arriba del tablero y los botones «Vino: registrar ingreso» y «No
   vino» en la tarjeta.

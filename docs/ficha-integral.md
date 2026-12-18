@@ -23,8 +23,16 @@ Archivar conserva el registro y su motivo como solo de consulta. La pestaña
 Sin archivar incluye registros cuya vigencia terminó, para permitir revisar su
 historia sin hacerlos pasar por vigentes. Archivados es una selección separada.
 Las pertenencias devueltas permanecen visibles con estado Devuelto. No se elimina
-ningún registro, no se reasigna una pertenencia a otra estadía y no se reemplaza
-el archivo original de un documento: una nueva imagen requiere otro documento.
+ningún registro y no se reasigna una pertenencia a otra estadía.
+
+El archivo de un documento es opcional: se puede registrar el documento y
+adjuntarlo después, o reemplazarlo editando el documento (el cambio queda en la
+auditoría y el archivo anterior se conserva en el almacenamiento). Una vez
+adjunto no se puede quitar. Se aceptan JPG, PNG, HEIC (fotos del celular) y PDF
+de hasta 10 MB. El navegador achica las fotos grandes, carga el archivo directo
+al almacenamiento privado y el servidor lo vuelve a leer antes de registrarlo
+para comprobar carpeta, tamaño y formato real
+(`20261213040000_resident_document_files.sql`).
 
 ## Modelo y garantías
 
