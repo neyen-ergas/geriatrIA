@@ -83,6 +83,11 @@ Las transiciones directas son: `nuevo` → `contactado` o `descartada`,
 permitido desde `nuevo`, `contactado` y `visita_agendada`; cancelar solo desde
 `visita_agendada`. Las notas se pueden modificar en cualquier estado.
 
+Registrar el ingreso no es una transición directa: lo hace
+`convert_consultation_admission` desde `contactado` o `visita_agendada`. Una
+visita agendada con fecha pasada se marca en el tablero hasta que alguien
+registra el ingreso, la descarta o toca «No vino» (cancelar la visita).
+
 ## Escrituras y concurrencia
 
 Las cuatro acciones del CRM llaman a `update_consulta`, con la identidad,
