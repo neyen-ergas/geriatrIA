@@ -5,8 +5,9 @@ La consulta se vincula a una única estadía mediante `consultation_admissions`.
 registra persona/contacto/estadía, vínculo y cierre de visita en una transacción.
 Si ya existe un vínculo, devuelve la estadía anterior sin repetir escrituras.
 
-Se permite convertir consultas con visita agendada y consultas históricas en
-estado ingreso sin vínculo. No se inventan relaciones para el historial previo.
+Se permite convertir consultas contactadas (la familia puede ingresar sin
+visita previa), con visita agendada y consultas históricas en estado ingreso
+sin vínculo (migración `20261213030000_admission_from_contacted`). No se inventan relaciones para el historial previo.
 Una persona nueva usa el alta existente; una persona identificada por DNI usa
 su ficha y contactos, y abre otra estadía si no tiene un ingreso activo. El
 reingreso no puede ser anterior a la última baja. Los controles existentes de

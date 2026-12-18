@@ -12,6 +12,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
   reemplazar después, desde «Editar». Se aceptan fotos HEIC del celular y
   archivos de hasta 10 MB; las fotos grandes se achican antes de cargarlas.
   Requiere la migración `20261213040000_resident_document_files`.
+- Admisión marca las visitas con fecha pasada que siguen como agendadas, con
+  un aviso arriba del tablero y los botones «Vino: registrar ingreso» y «No
+  vino» en la tarjeta.
+- El ingreso se puede registrar desde una consulta Contactada, sin agendar una
+  visita. Requiere la migración `20261213030000_admission_from_contacted`.
 - En Residentes, pestaña de bajas, cada baja tiene «Corregir o deshacer la
   baja»: se cambia la fecha o el motivo, o se deshace la última baja si fue un
   error y la persona vuelve a estar activa. No necesita migración.

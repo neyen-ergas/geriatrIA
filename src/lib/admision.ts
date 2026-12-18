@@ -122,6 +122,29 @@ export function formatearDia(fecha: string): string {
 }
 
 /**
+ * Una visita agendada para un día que ya pasó sigue en «Visita agendada» hasta
+ * que alguien la resuelve. `hoy` es la fecha de Argentina en formato AAAA-MM-DD.
+ */
+export function visitaPasada(
+  consulta: Pick<Consulta, "estado" | "visita_fecha">,
+  hoy: string,
+): boolean {
+  return (
+    consulta.estado === "visita_agendada" &&
+    Boolean(consulta.visita_fecha) &&
+    Boolean(hoy) &&
+    (consulta.visita_fecha as string) < hoy
+  );
+}
+
+/** Desde estos estados se puede registrar el ingreso de la consulta. */
+export const ESTADOS_PARA_INGRESO: readonly Estado[] = [
+  "contactado",
+  "visita_agendada",
+  "ingreso",
+];
+
+/**
  * Columnas del tablero de Admisión, en el orden en que avanza una consulta.
  * Los títulos coinciden con `ETIQUETAS_ESTADO` para que la consulta se llame
  * igual en el tablero, en su detalle y en la agenda; la ayuda dice qué falta.
@@ -143,7 +166,7 @@ export const COLUMNAS_TABLERO: readonly {
   {
     estado: "contactado",
     titulo: "Contactadas",
-    ayuda: "Ya hablamos; falta agendar la visita.",
+    ayuda: "Ya hablamos; falta agendar la visita o registrar el ingreso.",
     vacia: "Nadie espera que le agenden la visita.",
     borde: "border-cobalto-200",
   },

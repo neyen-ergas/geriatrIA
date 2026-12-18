@@ -9,6 +9,7 @@ vi.mock("./actions", () => ({
   agendarVisita: vi.fn(),
   borrarConsulta: vi.fn(),
   cambiarEstado: vi.fn(),
+  cancelarVisita: vi.fn(),
 }));
 
 const BASE: Consulta = {
@@ -56,7 +57,9 @@ const TODAS: Consulta[] = [
 ];
 
 it("muestra una columna por etapa y las descartadas aparte", () => {
-  const html = render(<TableroAdmision columnas={tablero(TODAS)} porColumna={40} />);
+  const html = render(
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
+  );
   for (const titulo of ["Nuevas", "Contactadas", "Visita agendada", "Ingresaron"]) {
     expect(html).toContain(titulo);
   }
@@ -65,7 +68,9 @@ it("muestra una columna por etapa y las descartadas aparte", () => {
 });
 
 it("cada tarjeta ofrece el paso siguiente sin entrar a la consulta", () => {
-  const html = render(<TableroAdmision columnas={tablero(TODAS)} porColumna={40} />);
+  const html = render(
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
+  );
   expect(html).toContain("Ya hablamos");
   expect(html).toContain('name="estado" value="contactado"');
   expect(html).toContain("Agendar visita");
@@ -75,7 +80,9 @@ it("cada tarjeta ofrece el paso siguiente sin entrar a la consulta", () => {
 });
 
 it("el Administrador puede borrar, salvo una consulta que ya ingresó", () => {
-  const html = render(<TableroAdmision columnas={tablero(TODAS)} porColumna={40} />);
+  const html = render(
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
+  );
   // Cuatro tarjetas sin ingreso vinculado ofrecen borrar; la que ingresó no.
   expect(html.match(/>Borrar</g)).toHaveLength(4);
   expect(html).toContain('href="/contabilidad/estadia"');
@@ -83,7 +90,7 @@ it("el Administrador puede borrar, salvo una consulta que ya ingresó", () => {
 
 it("Gestión mueve tarjetas pero no borra", () => {
   const html = render(
-    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} />,
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
     "management",
   );
   expect(html).toContain("Ya hablamos");
@@ -92,7 +99,7 @@ it("Gestión mueve tarjetas pero no borra", () => {
 
 it("Solo lectura ve el tablero sin botones que cambien datos", () => {
   const html = render(
-    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} />,
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
     "readonly",
   );
   expect(html).toContain("Familia ficticia");
@@ -104,6 +111,47 @@ it("Solo lectura ve el tablero sin botones que cambien datos", () => {
 it("avisa cuando una columna tiene más tarjetas de las que entran", () => {
   const columnas = tablero([BASE]);
   columnas.nuevo.total = 55;
-  const html = render(<TableroAdmision columnas={columnas} porColumna={40} />);
+  const html = render(
+    <TableroAdmision columnas={columnas} porColumna={40} hoy="2026-12-13" />,
+  );
   expect(html).toContain("Se ven las primeras 40 de 55");
+});
+
+it("desde Contactadas se puede registrar el ingreso sin agendar visita", () => {
+  const html = render(
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
+  );
+  expect(html).toContain('href="/admision/c-contactada/ingreso"');
+  expect(html).toContain("Registrar ingreso sin visita");
+});
+
+it("marca las visitas con fecha pasada y ofrece resolverlas", () => {
+  const pasada: Consulta = {
+    ...BASE,
+    id: "c-pasada",
+    estado: "visita_agendada",
+    visita_fecha: "2026-12-10",
+    visita_franja: "manana",
+  };
+  const html = render(
+    <TableroAdmision
+      columnas={tablero([...TODAS, pasada])}
+      porColumna={40}
+      hoy="2026-12-13"
+    />,
+  );
+  expect(html).toContain("Hay 1 visita con fecha pasada que sigue como agendada.");
+  expect(html).toContain("¿Vino?");
+  expect(html).toContain("Vino: registrar ingreso");
+  expect(html).toContain("No vino");
+  // La visita del 20 todavía no pasó: no se marca.
+  expect(html.match(/¿Vino\?/g)).toHaveLength(1);
+});
+
+it("sin visitas pasadas no muestra el aviso", () => {
+  const html = render(
+    <TableroAdmision columnas={tablero(TODAS)} porColumna={40} hoy="2026-12-13" />,
+  );
+  expect(html).not.toContain("fecha pasada");
+  expect(html).not.toContain("No vino");
 });

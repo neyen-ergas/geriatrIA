@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { requerirSesion } from "@/lib/auth";
 import { listarTablero, TARJETAS_POR_COLUMNA } from "@/lib/admision-datos";
 import { busquedaConsultas } from "@/lib/busqueda-consultas";
+import { hoyEnArgentina } from "@/lib/primer-ingreso";
 import { SoloGestion } from "@/components/permisos";
 import { TableroAdmision } from "./tablero";
 
@@ -119,7 +120,11 @@ export default async function AdmisionPage({
           </EstadoVacio>
         )
       ) : (
-        <TableroAdmision columnas={columnas} porColumna={TARJETAS_POR_COLUMNA} />
+        <TableroAdmision
+          columnas={columnas}
+          porColumna={TARJETAS_POR_COLUMNA}
+          hoy={hoyEnArgentina()}
+        />
       )}
     </div>
   );
